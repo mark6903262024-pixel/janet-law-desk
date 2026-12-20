@@ -33767,4 +33767,4 @@ react-router/dist/development/index.mjs:
    *)
 */
 
-;(function(){try{var l=document.createElement("link");l.rel="stylesheet";l.href="app-app.css?v=110";document.head.appendChild(l);}catch(e){}})();
+;(function(){try{var l=document.createElement("link");l.rel="stylesheet";l.href="app-app2.css?v=111";document.head.appendChild(l);}catch(e){}})();
