@@ -64,7 +64,7 @@
   function loadApp(key, errBox) {
     if (started) return Promise.resolve();
     started = true;
-    return fetch('main-95d3070e.js', { cache: 'no-cache' }).then(function (r) {
+    return fetch('main-95d3070e.js?v=160').then(function (r) {
       if (!r.ok) throw new Error('bundle ' + r.status);
       return r.arrayBuffer();
     }).then(function (buf) {
