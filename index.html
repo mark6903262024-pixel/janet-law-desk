@@ -24,11 +24,18 @@
   body:not(.unlocked) #root{display:none}
   body.unlocked{display:block;padding:0;background:#FAF8F4}
   body.unlocked .card{display:none}
+  #load{display:none;text-align:center;padding:8px 0 4px}
+  body.loading #load{display:block}
+  body.loading #f{display:none}
+  .spin{width:34px;height:34px;margin:6px auto 12px;border:3px solid #E4D9BF;border-top-color:#1B2A41;border-radius:50%;animation:sp 0.9s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .loadmsg{font-size:13.5px;color:#1B2A41;font-weight:700}
+  .loadhint{font-size:12px;color:#6B7280;margin-top:6px}
 </style>
 </head>
 <body>
 <div class="card">
-  <h1>لوحة جانيت القانونية</h1>
+  <h1>لوحة عمل قانونية</h1>
   <p>اللوحة مقفولة. اكتبي كلمة السر عشان تفتحيها.</p>
   <form id="f" autocomplete="on">
     <label for="pw">كلمة السر</label>
@@ -37,6 +44,11 @@
     <button id="go" type="submit">فتح اللوحة</button>
     <div class="err" id="err"></div>
   </form>
+  <div id="load">
+    <div class="spin"></div>
+    <div class="loadmsg">بنجهّز اللوحة…</div>
+    <div class="loadhint">أول فتح بياخد شوية ثواني على الشبكة الضعيفة. سيبيه لحد ما تظهر.</div>
+  </div>
 </div>
 <div id="root"></div>
 <script>
@@ -64,13 +76,17 @@
   function loadApp(key, errBox) {
     if (started) return Promise.resolve();
     started = true;
-    document.body.classList.add('unlocked');
+    document.body.classList.add('loading');
     var s = document.createElement('script');
-    s.src = 'main-650eeae9.js?v=161';
+    s.src = 'main-650eeae9.js?v=162';
+    s.onload = function () {
+      document.body.classList.remove('loading');
+      document.body.classList.add('unlocked');
+    };
     s.onerror = function () {
       started = false;
-      document.body.classList.remove('unlocked');
-      if (errBox) errBox.textContent = 'حصلت مشكلة في فتح اللوحة. حدّثي الصفحة وجرّبي تاني.';
+      document.body.classList.remove('loading');
+      if (errBox) errBox.textContent = 'حصلت مشكلة في تحميل اللوحة. اتأكدي من النت وحدّثي الصفحة.';
     };
     document.body.appendChild(s);
     return Promise.resolve();
@@ -115,8 +131,10 @@
       go.textContent = 'فتح اللوحة';
       var i = document.getElementById('pw'); if (i) { i.value = ''; i.focus(); }
     }).then(function () {
-      go.disabled = false;
-      go.textContent = 'فتح اللوحة';
+      if (!document.body.classList.contains('loading')) {
+        go.disabled = false;
+        go.textContent = 'فتح اللوحة';
+      }
     });
   });
 })();
