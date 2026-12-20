@@ -39,9 +39,9 @@
 <div id="root"></div>
 <script>
 (function () {
-  var SALT = "j8//EddZedmk0+aL9UAAtw==";
-  var IVTOK = "QlVxuPC9+W45N11e";
-  var CTTOK = "5W2F39Z8rd8beFIhcr9lc7PQVv9yXXQqecJuGCM=";
+  var SALT = "fgYJ7mpDufBbWVGNtwgusQ==";
+  var IVTOK = "SpWIIT96AP79k8nX";
+  var CTTOK = "0oa1E+1H9mZWssdy5dH4cliCd3ZWiXdA3QUlyK4=";
   var ITER = 250000;
   var STORE = 'janet-gate-key-v2';
   var started = false;
@@ -62,7 +62,7 @@
   function loadApp(key, errBox) {
     if (started) return Promise.resolve();
     started = true;
-    return fetch('main-9c41e7b2.js', { cache: 'no-cache' }).then(function (r) {
+    return fetch('main-2193ba9f.js', { cache: 'no-cache' }).then(function (r) {
       if (!r.ok) throw new Error('bundle ' + r.status);
       return r.arrayBuffer();
     }).then(function (buf) {
