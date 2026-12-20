@@ -31453,8 +31453,9 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
           const open = openId === c.id;
           const linked = casesOf(c.name);
           const fees = feesOf(c.name);
-          const extra = c.entries.reduce((s, e2) => s + (e2.dir === "\u0648\u0627\u0631\u062F" ? num(e2.amount) : -num(e2.amount)), 0);
-          const balance = fees.agreed - fees.paid + extra;
+          const received = c.entries.filter((e2) => e2.dir === "\u0648\u0627\u0631\u062F").reduce((s, e2) => s + num(e2.amount), 0);
+          const spent = c.entries.filter((e2) => e2.dir === "\u0645\u0635\u0631\u0648\u0641").reduce((s, e2) => s + num(e2.amount), 0);
+          const balance = fees.agreed - fees.paid - received + spent;
           return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-client" + (open ? " is-open" : ""), children: [
             /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("button", { type: "button", className: "qanun-client-head", onClick: () => setOpenId(open ? "" : c.id), "aria-expanded": open, children: [
               /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "qanun-client-name", children: c.name }),
@@ -31544,8 +31545,12 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
                     /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("b", { children: money2(fees.paid) })
                   ] }),
                   /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { children: [
-                    "\u062D\u0631\u0643\u0627\u062A \u0625\u0636\u0627\u0641\u064A\u0629: ",
-                    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("b", { children: money2(extra) })
+                    "\u0648\u0627\u0631\u062F \u0625\u0636\u0627\u0641\u064A: ",
+                    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("b", { children: money2(received) })
+                  ] }),
+                  /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { children: [
+                    "\u0645\u0635\u0631\u0648\u0641 \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0643\u0644: ",
+                    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("b", { children: money2(spent) })
                   ] }),
                   /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { className: balance > 0 ? "qanun-due" : "", children: [
                     "\u0627\u0644\u0628\u0627\u0642\u064A: ",
