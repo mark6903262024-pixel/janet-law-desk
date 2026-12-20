@@ -28508,7 +28508,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   var import_jsx_runtime33 = __toESM(require_jsx_runtime());
   var KEY2 = "janet-obligations-v1";
   var MAX_PROOF = 300 * 1024;
-  function seed() {
+  function obligationSeed() {
     const base = [
       { title: "\u0627\u0644\u0625\u0642\u0631\u0627\u0631 \u0627\u0644\u0634\u0647\u0631\u064A \u0644\u0644\u0642\u064A\u0645\u0629 \u0627\u0644\u0645\u0636\u0627\u0641\u0629", rule: "\u062A\u0642\u062F\u064A\u0645 \u0627\u0644\u0625\u0642\u0631\u0627\u0631 \u0627\u0644\u0634\u0647\u0631\u064A \u0644\u0644\u0636\u0631\u064A\u0628\u0629 \u0639\u0644\u0649 \u0627\u0644\u0642\u064A\u0645\u0629 \u0627\u0644\u0645\u0636\u0627\u0641\u0629 \u0648\u0633\u062F\u0627\u062F \u0627\u0644\u0645\u0633\u062A\u062D\u0642 \u0641\u064A \u0627\u0644\u0645\u064A\u0639\u0627\u062F.", law: "\u0642\u0627\u0646\u0648\u0646 \u0627\u0644\u0636\u0631\u064A\u0628\u0629 \u0639\u0644\u0649 \u0627\u0644\u0642\u064A\u0645\u0629 \u0627\u0644\u0645\u0636\u0627\u0641\u0629 67 \u0644\u0633\u0646\u0629 2016", article: "", period: "monthly", dueDay: "15", dueMonth: "", owner: "\u0627\u0644\u0645\u062D\u0627\u0633\u0628" },
       { title: "\u0627\u0644\u062A\u0623\u0645\u064A\u0646\u0627\u062A \u0627\u0644\u0627\u062C\u062A\u0645\u0627\u0639\u064A\u0629 \u0627\u0644\u0634\u0647\u0631\u064A\u0629", rule: "\u0633\u062F\u0627\u062F \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643\u0627\u062A \u0627\u0644\u0634\u0647\u0631\u064A\u0629 \u0639\u0646 \u0627\u0644\u0639\u0627\u0645\u0644\u064A\u0646 \u0648\u0623\u0635\u062D\u0627\u0628 \u0627\u0644\u0623\u0639\u0645\u0627\u0644 \u0641\u064A \u0627\u0644\u0645\u064A\u0639\u0627\u062F.", law: "\u0642\u0627\u0646\u0648\u0646 \u0627\u0644\u062A\u0623\u0645\u064A\u0646\u0627\u062A \u0627\u0644\u0627\u062C\u062A\u0645\u0627\u0639\u064A\u0629 \u0648\u0627\u0644\u0645\u0639\u0627\u0634\u0627\u062A 148 \u0644\u0633\u0646\u0629 2019", article: "", period: "monthly", dueDay: "15", dueMonth: "", owner: "\u0627\u0644\u0645\u062D\u0627\u0633\u0628" },
@@ -28538,11 +28538,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   function load2() {
     try {
       const raw = store.getItem(KEY2);
-      if (!raw) return seed();
+      if (!raw) return obligationSeed();
       const arr = JSON.parse(raw);
-      return Array.isArray(arr) && arr.length ? arr : seed();
+      return Array.isArray(arr) && arr.length ? arr : obligationSeed();
     } catch {
-      return seed();
+      return obligationSeed();
     }
   }
   function persist2(list) {
@@ -31092,7 +31092,9 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         to: "/cases"
       });
     }
-    for (const o of readList("janet-obligations-v1")) {
+    const oblRaw = readList("janet-obligations-v1");
+    const oblRows = oblRaw.length ? oblRaw : obligationSeed();
+    for (const o of oblRows) {
       const period = str(o.period) === "annual" ? "annual" : "monthly";
       const dueMonth = Number(str(o.dueMonth)) || 0;
       if (period === "annual" && dueMonth !== m) continue;
