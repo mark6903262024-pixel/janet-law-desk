@@ -28747,472 +28747,10 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   }
 
   // src/judgments.tsx
-  var import_react36 = __toESM(require_react());
-  var import_jsx_runtime34 = __toESM(require_jsx_runtime());
-  var KEY3 = "janet-judgments-v1";
-  function load3() {
-    try {
-      const raw = store.getItem(KEY3);
-      const arr = raw ? JSON.parse(raw) : [];
-      return Array.isArray(arr) ? arr : [];
-    } catch {
-      return [];
-    }
-  }
-  function persist3(list) {
-    store.setItem(KEY3, JSON.stringify(list));
-  }
-  function uid2() {
-    return "j" + Math.random().toString(36).slice(2, 9);
-  }
-  function loadCases() {
-    try {
-      const raw = store.getItem("janet-cases-v1");
-      const arr = raw ? JSON.parse(raw) : [];
-      return Array.isArray(arr) ? arr : [];
-    } catch {
-      return [];
-    }
-  }
-  function arDate3(iso2) {
-    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso2 || "");
-    if (!m) return "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F";
-    const months = ["\u064A\u0646\u0627\u064A\u0631", "\u0641\u0628\u0631\u0627\u064A\u0631", "\u0645\u0627\u0631\u0633", "\u0623\u0628\u0631\u064A\u0644", "\u0645\u0627\u064A\u0648", "\u064A\u0648\u0646\u064A\u0648", "\u064A\u0648\u0644\u064A\u0648", "\u0623\u063A\u0633\u0637\u0633", "\u0633\u0628\u062A\u0645\u0628\u0631", "\u0623\u0643\u062A\u0648\u0628\u0631", "\u0646\u0648\u0641\u0645\u0628\u0631", "\u062F\u064A\u0633\u0645\u0628\u0631"];
-    return `${Number(m[3])} ${months[Number(m[2]) - 1]} ${m[1]}`;
-  }
-  function monthKey(iso2) {
-    const m = /^(\d{4})-(\d{2})/.exec(iso2 || "");
-    return m ? `${m[1]}-${m[2]}` : "";
-  }
-  function money(v3) {
-    const n = Number(String(v3 || "").replace(/[^\d.]/g, ""));
-    if (!isFinite(n) || n <= 0) return "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F";
-    return n.toLocaleString("ar-EG");
-  }
-  var EMPTY3 = {
-    id: "",
-    ref: "",
-    court: "",
-    judgmentDate: "",
-    operative: "",
-    appealKind: "\u0644\u0627 \u064A\u0648\u062C\u062F",
-    appealDate: "",
-    appealResult: "",
-    amount: "",
-    favor: "\u0644\u0635\u0627\u0644\u062D \u0627\u0644\u0639\u0645\u064A\u0644",
-    notes: "",
-    updatedAt: ""
-  };
-  var FAVORS = ["\u0644\u0635\u0627\u0644\u062D \u0627\u0644\u0639\u0645\u064A\u0644", "\u0636\u062F \u0627\u0644\u0639\u0645\u064A\u0644", "\u062C\u0632\u0626\u064A"];
-  var APPEALS = ["\u0644\u0627 \u064A\u0648\u062C\u062F", "\u0627\u0633\u062A\u0626\u0646\u0627\u0641", "\u0646\u0642\u0636", "\u0627\u0644\u062A\u0645\u0627\u0633", "\u0637\u0639\u0646 \u062F\u0633\u062A\u0648\u0631\u064A"];
-  function Judgments() {
-    const [list, setList] = import_react36.default.useState(() => load3());
-    const [draft, setDraft] = import_react36.default.useState(null);
-    const [msg, setMsg] = import_react36.default.useState("");
-    const [month, setMonth] = import_react36.default.useState(() => {
-      const d = /* @__PURE__ */ new Date();
-      const p = (n) => n < 10 ? "0" + n : String(n);
-      return `${d.getFullYear()}-${p(d.getMonth() + 1)}`;
-    });
-    const save3 = (next) => {
-      setList(next);
-      persist3(next);
-    };
-    const submit = () => {
-      if (!draft) return;
-      if (!draft.ref.trim() || !draft.judgmentDate) {
-        setMsg("\u0645\u0631\u062C\u0639 \u0627\u0644\u0642\u0636\u064A\u0629 \u0648\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u062D\u0643\u0645 \u0645\u0637\u0644\u0648\u0628\u064A\u0646.");
-        return;
-      }
-      const rec = { ...draft, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
-      if (rec.id) {
-        save3(list.map((x2) => x2.id === rec.id ? rec : x2));
-        setMsg("\u0627\u062A\u062D\u062F\u0651\u062B \u0627\u0644\u062D\u0643\u0645.");
-      } else {
-        save3([{ ...rec, id: uid2() }, ...list]);
-        setMsg("\u0627\u062A\u0636\u0627\u0641 \u0627\u0644\u062D\u0643\u0645.");
-      }
-      setDraft(null);
-    };
-    const remove = (id2) => {
-      save3(list.filter((x2) => x2.id !== id2));
-      setMsg("\u0627\u062A\u0645\u0633\u062D \u0645\u0646 \u0627\u0644\u0633\u062C\u0644.");
-    };
-    const inMonth = list.filter((x2) => monthKey(x2.judgmentDate) === month);
-    const cases = loadCases();
-    const newCases = cases.filter((c) => monthKey(c.firstSession) === month);
-    const forClient = inMonth.filter((x2) => x2.favor === "\u0644\u0635\u0627\u0644\u062D \u0627\u0644\u0639\u0645\u064A\u0644");
-    const against = inMonth.filter((x2) => x2.favor === "\u0636\u062F \u0627\u0644\u0639\u0645\u064A\u0644");
-    const partial = inMonth.filter((x2) => x2.favor === "\u062C\u0632\u0626\u064A");
-    const exposure = against.reduce((s, x2) => s + (Number(String(x2.amount || "").replace(/[^\d.]/g, "")) || 0), 0);
-    const pendingAppeals = list.filter((x2) => x2.appealKind && x2.appealKind !== "\u0644\u0627 \u064A\u0648\u062C\u062F" && !x2.appealResult);
-    const exportReport = () => {
-      const blocks = [
-        { text: "\u062A\u0642\u0631\u064A\u0631 \u0634\u0647\u0631\u064A \u2014 \u0627\u0644\u0623\u062D\u0643\u0627\u0645 \u0648\u0627\u0644\u0637\u0639\u0648\u0646", kind: "title" },
-        { text: `\u0627\u0644\u0634\u0647\u0631: ${month}`, kind: "small" },
-        { text: `\u0627\u0644\u0642\u0636\u0627\u064A\u0627 \u0627\u0644\u062C\u062F\u064A\u062F\u0629 \u0641\u064A \u0627\u0644\u0634\u0647\u0631: ${newCases.length}`, kind: "body" },
-        { text: `\u0627\u0644\u0623\u062D\u0643\u0627\u0645 \u0627\u0644\u0635\u0627\u062F\u0631\u0629 \u0641\u064A \u0627\u0644\u0634\u0647\u0631: ${inMonth.length}`, kind: "body" },
-        { text: `\u0623\u062D\u0643\u0627\u0645 \u0644\u0635\u0627\u0644\u062D \u0627\u0644\u0639\u0645\u064A\u0644: ${forClient.length} \xB7 \u062C\u0632\u0626\u064A\u0629: ${partial.length} \xB7 \u0636\u062F \u0627\u0644\u0639\u0645\u064A\u0644: ${against.length}`, kind: "body" },
-        { text: `\u0627\u0644\u062A\u0639\u0631\u0636 \u0627\u0644\u0645\u0627\u0644\u064A (\u0623\u062D\u0643\u0627\u0645 \u0636\u062F \u0627\u0644\u0639\u0645\u064A\u0644): ${exposure ? exposure.toLocaleString("ar-EG") : "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F"}`, kind: "body" },
-        { text: `\u0637\u0639\u0648\u0646 \u0645\u0641\u062A\u0648\u062D\u0629 \u0628\u062F\u0648\u0646 \u0646\u062A\u064A\u062C\u0629: ${pendingAppeals.length}`, kind: "body" },
-        { text: "\u062A\u0641\u0635\u064A\u0644 \u0627\u0644\u0623\u062D\u0643\u0627\u0645", kind: "head" }
-      ];
-      for (const j of inMonth) {
-        blocks.push({ text: `${j.ref} \u2014 ${j.court || "\u0645\u062D\u0643\u0645\u0629 \u063A\u064A\u0631 \u0645\u062D\u062F\u062F\u0629"} \u2014 ${arDate3(j.judgmentDate)} \u2014 ${j.favor}${j.amount ? " \u2014 " + j.amount : ""}`, kind: "body" });
-        if (j.operative) blocks.push({ text: `\u0627\u0644\u0645\u0646\u0637\u0648\u0642: ${j.operative}`, kind: "small" });
-        if (j.appealKind !== "\u0644\u0627 \u064A\u0648\u062C\u062F") blocks.push({ text: `\u0627\u0644\u0637\u0639\u0646: ${j.appealKind}${j.appealResult ? " \u2014 \u0627\u0644\u0646\u062A\u064A\u062C\u0629: " + j.appealResult : " \u2014 \u0644\u0633\u0647 \u0628\u062F\u0648\u0646 \u0646\u062A\u064A\u062C\u0629"}`, kind: "small" });
-      }
-      if (pendingAppeals.length) {
-        blocks.push({ text: "\u0637\u0639\u0648\u0646 \u0645\u0641\u062A\u0648\u062D\u0629", kind: "head" });
-        for (const p of pendingAppeals) blocks.push({ text: `${p.ref} \u2014 ${p.appealKind}${p.appealDate ? " \u2014 " + arDate3(p.appealDate) : ""}`, kind: "body" });
-      }
-      downloadDocx(`\u062A\u0642\u0631\u064A\u0631-${month}`, blocks);
-      setMsg("\u0627\u062A\u0648\u0644\u0651\u062F \u0627\u0644\u062A\u0642\u0631\u064A\u0631 \u0648\u0646\u0632\u0644 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632.");
-    };
-    const field = (label, node) => /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("label", { className: "qanun-field", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("span", { className: "qanun-field-label", children: label }),
-      node
-    ] });
-    return /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)(import_jsx_runtime34.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(Go, { title: "\u0627\u0644\u062A\u0642\u0631\u064A\u0631 \u0628\u064A\u062A\u0648\u0644\u062F \u0645\u0646 \u0627\u0644\u0633\u062C\u0644", tone: "note", children: "\u0643\u0644 \u062D\u0643\u0645 \u0628\u062A\u0633\u062C\u0651\u0644\u064A\u0647 \u0647\u0646\u0627 \u0628\u064A\u062F\u062E\u0644 \u062A\u0642\u0631\u064A\u0631 \u0627\u0644\u0634\u0647\u0631 \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627. \xAB\u0627\u0644\u0642\u0636\u0627\u064A\u0627 \u0627\u0644\u062C\u062F\u064A\u062F\u0629\xBB \u0628\u062A\u062A\u062D\u0633\u0628 \u0645\u0646 \u062A\u0627\u0631\u064A\u062E \u0623\u0648\u0644 \u062C\u0644\u0633\u0629 \u0641\u064A \u062A\u0627\u0628 \xAB\u0642\u0636\u0627\u064A\u0627\u064A\xBB\u060C \u0641\u0644\u0648 \u0627\u0644\u0633\u062C\u0644\u064A\u0646 \u0645\u062A\u0643\u0627\u0645\u0644\u064A\u0646 \u0627\u0644\u062A\u0642\u0631\u064A\u0631 \u064A\u0637\u0644\u0639 \u062C\u0627\u0647\u0632 \u0645\u0646 \u063A\u064A\u0631 \u0623\u064A \u0625\u062F\u062E\u0627\u0644 \u0625\u0636\u0627\u0641\u064A." }),
-      /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)(Vo, { label: `${list.length} \u062D\u0643\u0645\u064B\u0627`, heading: "\u0633\u062C\u0644 \u0627\u0644\u0623\u062D\u0643\u0627\u0645 \u0648\u0627\u0644\u0637\u0639\u0648\u0646", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("div", { className: "qanun-contract-actions", children: /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("button", { type: "button", className: "qanun-textbtn is-strong", onClick: () => {
-          setDraft({ ...EMPTY3 });
-          setMsg("");
-        }, children: "\u0625\u0636\u0627\u0641\u0629 \u062D\u0643\u0645" }) }),
-        msg ? /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("div", { className: "qanun-contract-msg", children: msg }) : null,
-        draft ? /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "qanun-card-box", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "qanun-form-grid", children: [
-            field("\u0645\u0631\u062C\u0639 \u0627\u0644\u0642\u0636\u064A\u0629", /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("input", { className: "qanun-ask-input", value: draft.ref, onChange: (e2) => setDraft({ ...draft, ref: e2.target.value }), placeholder: "\u0631\u0642\u0645 \u0627\u0644\u0642\u0636\u064A\u0629 \u0623\u0648 \u0645\u0631\u062C\u0639 \u0627\u0644\u0645\u0644\u0641" })),
-            field("\u0627\u0644\u0645\u062D\u0643\u0645\u0629", /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("input", { className: "qanun-ask-input", value: draft.court, onChange: (e2) => setDraft({ ...draft, court: e2.target.value }) })),
-            field("\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u062D\u0643\u0645", /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("input", { className: "qanun-ask-input", type: "date", value: draft.judgmentDate, onChange: (e2) => setDraft({ ...draft, judgmentDate: e2.target.value }) })),
-            field("\u0627\u0644\u0645\u0628\u0644\u063A \u0627\u0644\u0645\u062D\u0643\u0648\u0645 \u0628\u0647", /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("input", { className: "qanun-ask-input", inputMode: "decimal", value: draft.amount, onChange: (e2) => setDraft({ ...draft, amount: e2.target.value }), placeholder: "\u0623\u0631\u0642\u0627\u0645 \u0628\u0633" })),
-            field("\u0641\u064A \u0635\u0627\u0644\u062D \u0645\u064A\u0646", /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("select", { className: "qanun-ask-input", value: draft.favor, onChange: (e2) => setDraft({ ...draft, favor: e2.target.value }), children: FAVORS.map((f3) => /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("option", { value: f3, children: f3 }, f3)) })),
-            field("\u0646\u0648\u0639 \u0627\u0644\u0637\u0639\u0646", /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("select", { className: "qanun-ask-input", value: draft.appealKind, onChange: (e2) => setDraft({ ...draft, appealKind: e2.target.value }), children: APPEALS.map((a) => /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("option", { value: a, children: a }, a)) })),
-            field("\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0637\u0639\u0646", /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("input", { className: "qanun-ask-input", type: "date", value: draft.appealDate, onChange: (e2) => setDraft({ ...draft, appealDate: e2.target.value }) })),
-            field("\u0646\u062A\u064A\u062C\u0629 \u0627\u0644\u0637\u0639\u0646", /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("input", { className: "qanun-ask-input", value: draft.appealResult, onChange: (e2) => setDraft({ ...draft, appealResult: e2.target.value }), placeholder: "\u062A\u0623\u064A\u064A\u062F / \u0625\u0644\u063A\u0627\u0621 / \u062A\u0639\u062F\u064A\u0644 / \u0642\u064A\u062F \u0627\u0644\u0646\u0638\u0631" }))
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("label", { className: "qanun-field", style: { marginTop: 8 }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("span", { className: "qanun-field-label", children: "\u0645\u0646\u0637\u0648\u0642 \u0627\u0644\u062D\u0643\u0645" }),
-            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("textarea", { className: "qanun-textarea", rows: 3, value: draft.operative, onChange: (e2) => setDraft({ ...draft, operative: e2.target.value }) })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "qanun-contract-actions", style: { marginTop: 10 }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("button", { type: "button", className: "qanun-textbtn is-strong", onClick: submit, children: draft.id ? "\u062D\u0641\u0638 \u0627\u0644\u062A\u0639\u062F\u064A\u0644" : "\u062D\u0641\u0638 \u0627\u0644\u062D\u0643\u0645" }),
-            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => {
-              setDraft(null);
-              setMsg("");
-            }, children: "\u0625\u0644\u063A\u0627\u0621" })
-          ] })
-        ] }) : null,
-        !list.length && !draft ? /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("div", { className: "qanun-svc-empty", children: "\u0645\u0641\u064A\u0634 \u0623\u062D\u0643\u0627\u0645 \u0645\u0633\u062C\u0644\u0629. \u0627\u0636\u063A\u0637\u064A \xAB\u0625\u0636\u0627\u0641\u0629 \u062D\u0643\u0645\xBB." }) : null,
-        list.map((j) => /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "qanun-card-box qanun-contract", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "qanun-contract-head", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("b", { children: j.ref }),
-            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("span", { className: `qanun-law-state ${j.favor === "\u0644\u0635\u0627\u0644\u062D \u0627\u0644\u0639\u0645\u064A\u0644" ? "is-ok" : j.favor === "\u0636\u062F \u0627\u0644\u0639\u0645\u064A\u0644" ? "is-dead" : "is-pending"}`, children: j.favor })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "qanun-contract-meta", children: [
-            j.court || "\u0645\u062D\u0643\u0645\u0629 \u063A\u064A\u0631 \u0645\u062D\u062F\u062F\u0629",
-            " \xB7 \u062D\u0643\u0645 \u0628\u062A\u0627\u0631\u064A\u062E ",
-            arDate3(j.judgmentDate),
-            " \xB7 \u0627\u0644\u0645\u0628\u0644\u063A: ",
-            money(j.amount)
-          ] }),
-          j.operative ? /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("div", { className: "qanun-contract-duties", children: j.operative }) : null,
-          /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "qanun-contract-meta", children: [
-            "\u0627\u0644\u0637\u0639\u0646: ",
-            j.appealKind,
-            j.appealKind !== "\u0644\u0627 \u064A\u0648\u062C\u062F" ? ` \xB7 ${j.appealDate ? arDate3(j.appealDate) : "\u062A\u0627\u0631\u064A\u062E \u063A\u064A\u0631 \u0645\u062D\u062F\u062F"} \xB7 \u0627\u0644\u0646\u062A\u064A\u062C\u0629: ${j.appealResult || "\u0644\u0633\u0647 \u0628\u062F\u0648\u0646 \u0646\u062A\u064A\u062C\u0629"}` : ""
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "qanun-contract-actions", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => {
-              setDraft({ ...j });
-              setMsg("");
-            }, children: "\u062A\u0639\u062F\u064A\u0644" }),
-            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => remove(j.id), children: "\u0645\u0633\u062D" })
-          ] })
-        ] }, j.id))
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)(Vo, { label: `\u0634\u0647\u0631 ${month}`, heading: "\u0627\u0644\u062A\u0642\u0631\u064A\u0631 \u0627\u0644\u0634\u0647\u0631\u064A \u0644\u0644\u0625\u062F\u0627\u0631\u0629", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "qanun-contract-actions", children: [
-          field("\u0627\u0644\u0634\u0647\u0631", /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("input", { className: "qanun-ask-input", type: "month", value: month, onChange: (e2) => setMonth(e2.target.value) })),
-          /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("button", { type: "button", className: "qanun-textbtn is-strong", onClick: exportReport, children: "\u0648\u0644\u0651\u062F\u064A \u0627\u0644\u062A\u0642\u0631\u064A\u0631 (Word)" })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "qanun-card-box", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "qanun-contract-meta", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("b", { children: "\u0627\u0644\u0642\u0636\u0627\u064A\u0627 \u0627\u0644\u062C\u062F\u064A\u062F\u0629:" }),
-            " ",
-            newCases.length
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "qanun-contract-meta", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("b", { children: "\u0627\u0644\u0623\u062D\u0643\u0627\u0645 \u0627\u0644\u0635\u0627\u062F\u0631\u0629:" }),
-            " ",
-            inMonth.length,
-            " \u2014 \u0644\u0635\u0627\u0644\u062D \u0627\u0644\u0639\u0645\u064A\u0644 ",
-            forClient.length,
-            " \xB7 \u062C\u0632\u0626\u064A\u0629 ",
-            partial.length,
-            " \xB7 \u0636\u062F \u0627\u0644\u0639\u0645\u064A\u0644 ",
-            against.length
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "qanun-contract-meta", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("b", { children: "\u0627\u0644\u062A\u0639\u0631\u0636 \u0627\u0644\u0645\u0627\u0644\u064A:" }),
-            " ",
-            exposure ? exposure.toLocaleString("ar-EG") : "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F",
-            " ",
-            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("span", { className: "qanun-src", children: "(\u0645\u062C\u0645\u0648\u0639 \u0645\u0628\u0627\u0644\u063A \u0627\u0644\u0623\u062D\u0643\u0627\u0645 \u0636\u062F \u0627\u0644\u0639\u0645\u064A\u0644 \u0641\u064A \u0627\u0644\u0634\u0647\u0631)" })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "qanun-contract-meta", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("b", { children: "\u0637\u0639\u0648\u0646 \u0645\u0641\u062A\u0648\u062D\u0629 \u0628\u062F\u0648\u0646 \u0646\u062A\u064A\u062C\u0629:" }),
-            " ",
-            pendingAppeals.length
-          ] })
-        ] }),
-        newCases.length ? /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)(import_jsx_runtime34.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(Zo, { children: "\u0627\u0644\u0642\u0636\u0627\u064A\u0627 \u0627\u0644\u062C\u062F\u064A\u062F\u0629 \u0641\u064A \u0627\u0644\u0634\u0647\u0631 (\u0645\u0646 \u062A\u0627\u0628 \xAB\u0642\u0636\u0627\u064A\u0627\u064A\xBB)" }),
-          newCases.map((c) => /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "qanun-contract-meta", children: [
-            c.number,
-            " \u2014 ",
-            c.court,
-            " \u2014 \u0623\u0648\u0644 \u062C\u0644\u0633\u0629 ",
-            arDate3(c.firstSession)
-          ] }, c.id))
-        ] }) : null
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(Zo, { children: "\xAB\u0627\u0644\u062A\u0639\u0631\u0636 \u0627\u0644\u0645\u0627\u0644\u064A\xBB \u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u0645\u0628\u0627\u0644\u063A \u0627\u0644\u0645\u0633\u062C\u0644\u0629 \u0639\u0644\u0649 \u0627\u0644\u0623\u062D\u0643\u0627\u0645 \u0627\u0644\u0644\u064A \u0636\u062F \u0627\u0644\u0639\u0645\u064A\u0644 \u0641\u064A \u0627\u0644\u0634\u0647\u0631 \u0627\u0644\u0645\u062E\u062A\u0627\u0631\u061B \u0627\u0644\u0645\u0628\u0627\u0644\u063A \u0627\u0644\u0644\u064A \u0645\u0634 \u0645\u0643\u062A\u0648\u0628\u0629 \u0628\u062A\u062A\u0633\u062C\u0644 \xAB\u063A\u064A\u0631 \u0645\u062D\u062F\u062F\xBB \u0648\u0645\u0634 \u0628\u062A\u062A\u062D\u0633\u0628." })
-    ] });
-  }
-
-  // src/docs.tsx
   var import_react37 = __toESM(require_react());
-  var import_jsx_runtime35 = __toESM(require_jsx_runtime());
-  var BLANK = "................";
-  var DRAFT_KEY = "janet-docs-v1";
-  function v(map, k3) {
-    const s = (map[k3] || "").trim();
-    return s || BLANK;
-  }
-  var POA = {
-    key: "poa",
-    title: "\u062A\u0648\u0643\u064A\u0644 \u062E\u0627\u0635",
-    sub: "\u0644\u0645\u0648\u0643\u0644 \u064A\u0641\u0648\u0651\u0636 \u0645\u062D\u0627\u0645\u064A\u064B\u0627 \u0641\u064A \u0648\u0627\u0642\u0639\u0629 \u0623\u0648 \u062F\u0639\u0648\u0649 \u0645\u062D\u062F\u062F\u0629.",
-    basis: "\u0647\u064A\u0643\u0644 \u0639\u0627\u0645 \u0644\u0644\u062A\u062D\u0631\u064A\u0631\u060C \u0648\u0644\u0627 \u064A\u064F\u063A\u0646\u064A \u0639\u0646 \u0635\u064A\u063A\u0629 \u0645\u0643\u062A\u0628 \u0627\u0644\u062A\u0648\u062B\u064A\u0642. \u0627\u0644\u062A\u0648\u0643\u064A\u0644 \u0644\u0627 \u064A\u064F\u0633\u062A\u062E\u062F\u0645 \u0625\u0644\u0627 \u0628\u0639\u062F \u062A\u0648\u062B\u064A\u0642\u0647.",
-    fileBase: "\u062A\u0648\u0643\u064A\u0644-\u062E\u0627\u0635",
-    fields: [
-      { key: "mName", label: "\u0627\u0633\u0645 \u0627\u0644\u0645\u0648\u0643\u0650\u0651\u0644", placeholder: "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0631\u0628\u0627\u0639\u064A" },
-      { key: "mId", label: "\u0628\u0637\u0627\u0642\u0629 \u0627\u0644\u0645\u0648\u0643\u0650\u0651\u0644", placeholder: "14 \u0631\u0642\u0645\u064B\u0627" },
-      { key: "mAddr", label: "\u0645\u062D\u0644 \u0625\u0642\u0627\u0645\u0629 \u0627\u0644\u0645\u0648\u0643\u0650\u0651\u0644", placeholder: "\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0628\u0627\u0644\u062A\u0641\u0635\u064A\u0644", wide: true },
-      { key: "aName", label: "\u0627\u0633\u0645 \u0627\u0644\u0645\u0648\u0643\u064E\u0651\u0644 \u0644\u0647 (\u0627\u0644\u0645\u062D\u0627\u0645\u064A)", placeholder: "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0631\u0628\u0627\u0639\u064A" },
-      { key: "aId", label: "\u0628\u0637\u0627\u0642\u0629 \u0627\u0644\u0645\u0648\u0643\u064E\u0651\u0644 \u0644\u0647", placeholder: "14 \u0631\u0642\u0645\u064B\u0627" },
-      { key: "aAddr", label: "\u0645\u062D\u0644 \u0625\u0642\u0627\u0645\u0629 \u0627\u0644\u0645\u0648\u0643\u064E\u0651\u0644 \u0644\u0647", placeholder: "\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0628\u0627\u0644\u062A\u0641\u0635\u064A\u0644", wide: true },
-      { key: "subject", label: "\u0627\u0644\u0645\u0648\u0636\u0648\u0639", placeholder: "\u0627\u0644\u0642\u0636\u064A\u0629 \u0623\u0648 \u0627\u0644\u0648\u0627\u0642\u0639\u0629 \u0627\u0644\u0645\u062D\u062F\u062F\u0629", wide: true },
-      { key: "scope", label: "\u0646\u0637\u0627\u0642 \u0627\u0644\u062A\u0648\u0643\u064A\u0644", placeholder: "\u0645\u062B\u0627\u0644: \u0627\u0644\u0642\u0636\u064A\u0629 \u0631\u0642\u0645 \u2026 \u0644\u0633\u0646\u0629 \u2026 \u0623\u0645\u0627\u0645 \u0645\u062D\u0643\u0645\u0629 \u2026", wide: true, area: true },
-      { key: "powers", label: "\u0627\u0644\u0635\u0644\u0627\u062D\u064A\u0627\u062A", placeholder: "\u062D\u0636\u0648\u0631 \u0627\u0644\u062C\u0644\u0633\u0627\u062A\u060C \u062A\u0642\u062F\u064A\u0645 \u0627\u0644\u0645\u0630\u0643\u0631\u0627\u062A\u060C \u0627\u0644\u0637\u0639\u0646\u060C \u0627\u0644\u0635\u0644\u062D\u2026", wide: true, area: true },
-      { key: "term", label: "\u0627\u0644\u0645\u062F\u0629", placeholder: "\u062D\u062A\u0649 \u0627\u0646\u062A\u0647\u0627\u0621 \u0627\u0644\u0642\u0636\u064A\u0629 / \u0633\u0646\u0629" },
-      { key: "notary", label: "\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u062A\u0648\u062B\u064A\u0642", placeholder: "\u0645\u0643\u062A\u0628 \u062A\u0648\u062B\u064A\u0642 \u2026 / \u0645\u0646\u0635\u0629 \u0645\u0635\u0631 \u0627\u0644\u0631\u0642\u0645\u064A\u0629" },
-      { key: "date", label: "\u0627\u0644\u062A\u0627\u0631\u064A\u062E", placeholder: "\u0645\u062B\u0627\u0644: 20 \u062F\u064A\u0633\u0645\u0628\u0631 2026", wide: true }
-    ],
-    build: (m) => `\u062A\u0648\u0643\u064A\u0644 \u062E\u0627\u0635
 
-\u0627\u0644\u0645\u0648\u0643\u0650\u0651\u0644: ${v(m, "mName")} \u2014 \u0628\u0637\u0627\u0642\u0629 \u0631\u0642\u0645 \u0642\u0648\u0645\u064A: ${v(m, "mId")} \u2014 \u0627\u0644\u0645\u0642\u064A\u0645: ${v(m, "mAddr")}
-\u0627\u0644\u0645\u0648\u0643\u064E\u0651\u0644 \u0644\u0647: ${v(m, "aName")} \u2014 \u0628\u0637\u0627\u0642\u0629 \u0631\u0642\u0645 \u0642\u0648\u0645\u064A: ${v(m, "aId")} \u2014 \u0627\u0644\u0645\u0642\u064A\u0645: ${v(m, "aAddr")}
-\u0627\u0644\u0645\u0648\u0636\u0648\u0639: ${v(m, "subject")}
-\u0646\u0637\u0627\u0642 \u0627\u0644\u062A\u0648\u0643\u064A\u0644: ${v(m, "scope")}
-\u0627\u0644\u0635\u0644\u0627\u062D\u064A\u0627\u062A: ${v(m, "powers")}
-\u0627\u0644\u0645\u062F\u0629: ${v(m, "term")}
-\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u062A\u0648\u062B\u064A\u0642: ${v(m, "notary")}
-\u0627\u0644\u062A\u0627\u0631\u064A\u062E: ${v(m, "date")}
-
-\u062A\u0648\u0642\u064A\u0639 \u0627\u0644\u0645\u0648\u0643\u0644: ${BLANK}`
-  };
-  var NOTICE = {
-    key: "notice",
-    title: "\u0625\u0646\u0630\u0627\u0631 \u0639\u0644\u0649 \u064A\u062F \u0645\u062D\u0636\u0631",
-    sub: "\u0644\u0625\u062B\u0628\u0627\u062A \u0645\u0637\u0627\u0644\u0628\u0629 \u0623\u0648 \u0625\u062E\u0644\u0627\u0644 \u0642\u0628\u0644 \u0631\u0641\u0639 \u0627\u0644\u062F\u0639\u0648\u0649.",
-    basis: "\u0647\u064A\u0643\u0644 \u0639\u0627\u0645 \u0644\u0644\u062A\u062D\u0631\u064A\u0631. \u0627\u0644\u0625\u0646\u0630\u0627\u0631 \u064A\u064F\u0639\u0644\u0646 \u0639\u0646 \u0637\u0631\u064A\u0642 \u0645\u062D\u0636\u0631 \u0627\u0644\u0645\u062D\u0643\u0645\u0629\u060C \u0648\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u064F\u0646\u0630\u064E\u0631 \u0625\u0644\u064A\u0647 \u0644\u0627\u0632\u0645 \u062A\u0643\u0648\u0646 \u0645\u0637\u0627\u0628\u0642\u0629 \u0644\u0644\u0645\u0633\u062A\u0646\u062F\u0627\u062A.",
-    fileBase: "\u0625\u0646\u0630\u0627\u0631",
-    fields: [
-      { key: "fromName", label: "\u0627\u0633\u0645 \u0627\u0644\u0645\u064F\u0646\u0630\u0650\u0631", placeholder: "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0631\u0628\u0627\u0639\u064A" },
-      { key: "fromId", label: "\u0628\u0637\u0627\u0642\u0629 \u0627\u0644\u0645\u064F\u0646\u0630\u0650\u0631", placeholder: "14 \u0631\u0642\u0645\u064B\u0627" },
-      { key: "fromAddr", label: "\u0645\u062D\u0644 \u0625\u0642\u0627\u0645\u0629 \u0627\u0644\u0645\u064F\u0646\u0630\u0650\u0631", placeholder: "\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0628\u0627\u0644\u062A\u0641\u0635\u064A\u0644", wide: true },
-      { key: "toName", label: "\u0627\u0633\u0645 \u0627\u0644\u0645\u064F\u0646\u0630\u064E\u0631 \u0625\u0644\u064A\u0647", placeholder: "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0631\u0628\u0627\u0639\u064A" },
-      { key: "toId", label: "\u0628\u0637\u0627\u0642\u0629 \u0627\u0644\u0645\u064F\u0646\u0630\u064E\u0631 \u0625\u0644\u064A\u0647", placeholder: "\u0625\u0646 \u0648\u064F\u062C\u062F\u062A" },
-      { key: "toAddr", label: "\u0645\u062D\u0644 \u0625\u0642\u0627\u0645\u0629 \u0627\u0644\u0645\u064F\u0646\u0630\u064E\u0631 \u0625\u0644\u064A\u0647", placeholder: "\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0644\u064A \u0647\u064A\u064F\u0639\u0644\u0646 \u0639\u0644\u064A\u0647", wide: true },
-      { key: "subject", label: "\u0627\u0644\u0645\u0648\u0636\u0648\u0639", placeholder: "\u0645\u062B\u0627\u0644: \u0645\u0637\u0627\u0644\u0628\u0629 \u0628\u0633\u062F\u0627\u062F / \u0625\u062E\u0644\u0627\u0621", wide: true },
-      { key: "facts", label: "\u0627\u0644\u0648\u0642\u0627\u0626\u0639", placeholder: "\u0645\u0627 \u062D\u062F\u062B \u0628\u0627\u0644\u062A\u0631\u062A\u064A\u0628 \u0648\u0628\u0627\u0644\u062A\u0648\u0627\u0631\u064A\u062E", wide: true, area: true },
-      { key: "demand", label: "\u0627\u0644\u0645\u0637\u0644\u0648\u0628", placeholder: "\u0645\u0627 \u062A\u0637\u0627\u0644\u0628 \u0628\u0647 \u0628\u0627\u0644\u062A\u0641\u0635\u064A\u0644", wide: true, area: true },
-      { key: "days", label: "\u0627\u0644\u0645\u062F\u0629 \u0627\u0644\u0645\u0645\u0646\u0648\u062D\u0629 (\u0628\u0627\u0644\u0623\u064A\u0627\u0645)", placeholder: "\u0645\u062B\u0627\u0644: 15" },
-      { key: "after", label: "\u0645\u0627 \u064A\u062A\u0631\u062A\u0628 \u0639\u0644\u0649 \u0639\u062F\u0645 \u0627\u0644\u0627\u0633\u062A\u062C\u0627\u0628\u0629", placeholder: "\u0645\u062B\u0627\u0644: \u0631\u0641\u0639 \u0627\u0644\u062F\u0639\u0648\u0649 \u0648\u0627\u0644\u0645\u0637\u0627\u0644\u0628\u0629 \u0628\u0627\u0644\u062A\u0639\u0648\u064A\u0636", wide: true },
-      { key: "office", label: "\u0627\u0644\u0645\u0643\u062A\u0628 \u0623\u0648 \u0627\u0644\u0645\u062D\u0627\u0645\u064A \u0627\u0644\u0645\u0634\u0631\u0641", placeholder: "\u0645\u0643\u062A\u0628 \u0623/ \u2026" },
-      { key: "date", label: "\u0627\u0644\u062A\u0627\u0631\u064A\u062E", placeholder: "\u0645\u062B\u0627\u0644: 20 \u062F\u064A\u0633\u0645\u0628\u0631 2026" }
-    ],
-    build: (m) => `\u0625\u0646\u0630\u0627\u0631 \u0631\u0633\u0645\u064A \u0639\u0644\u0649 \u064A\u062F \u0645\u062D\u0636\u0631
-
-\u0627\u0644\u0645\u064F\u0646\u0630\u0650\u0631: ${v(m, "fromName")} \u2014 \u0628\u0637\u0627\u0642\u0629 \u0631\u0642\u0645 \u0642\u0648\u0645\u064A: ${v(m, "fromId")} \u2014 \u0627\u0644\u0645\u0642\u064A\u0645: ${v(m, "fromAddr")}
-\u0627\u0644\u0645\u064F\u0646\u0630\u064E\u0631 \u0625\u0644\u064A\u0647: ${v(m, "toName")} \u2014 \u0628\u0637\u0627\u0642\u0629 \u0631\u0642\u0645 \u0642\u0648\u0645\u064A: ${v(m, "toId")} \u2014 \u0627\u0644\u0645\u0642\u064A\u0645: ${v(m, "toAddr")}
-
-\u0627\u0644\u0645\u0648\u0636\u0648\u0639: ${v(m, "subject")}
-
-\u0627\u0644\u0648\u0642\u0627\u0626\u0639: ${v(m, "facts")}
-
-\u0648\u0628\u0645\u0648\u062C\u0628 \u0647\u0630\u0627 \u0627\u0644\u0625\u0646\u0630\u0627\u0631 \u0623\u0637\u0627\u0644\u0628\u0643\u0645 \u0628\u0640: ${v(m, "demand")} \u062E\u0644\u0627\u0644 ${v(m, "days")} \u064A\u0648\u0645\u064B\u0627 \u0645\u0646 \u062A\u0627\u0631\u064A\u062E \u0625\u0639\u0644\u0627\u0646 \u0647\u0630\u0627 \u0627\u0644\u0625\u0646\u0630\u0627\u0631\u060C \u0648\u0625\u0644\u0627 \u0643\u0646\u062A \u0645\u0636\u0637\u0631\u064B\u0627 \u0625\u0644\u0649 \u0627\u062A\u062E\u0627\u0630 \u0627\u0644\u0625\u062C\u0631\u0627\u0621\u0627\u062A \u0627\u0644\u0642\u0627\u0646\u0648\u0646\u064A\u0629 \u0643\u0627\u0641\u0629: ${v(m, "after")}\u060C \u0645\u0639 \u062A\u062D\u0645\u064A\u0644\u0643\u0645 \u0627\u0644\u0645\u0635\u0631\u0648\u0641\u0627\u062A \u0648\u0645\u0627 \u064A\u062A\u0631\u062A\u0628 \u0639\u0644\u0649 \u0630\u0644\u0643 \u0645\u0646 \u062A\u0639\u0648\u064A\u0636.
-
-\u062A\u062D\u062A \u0625\u0634\u0631\u0627\u0641: ${v(m, "office")}
-\u0627\u0644\u062A\u0627\u0631\u064A\u062E: ${v(m, "date")}`
-  };
-  var LEASE = {
-    key: "lease",
-    title: "\u0639\u0642\u062F \u0625\u064A\u062C\u0627\u0631 \u0633\u0643\u0646\u064A",
-    sub: "\u0639\u0642\u062F \u0625\u064A\u062C\u0627\u0631 \u0648\u062D\u062F\u0629 \u0633\u0643\u0646\u064A\u0629 \u0628\u064A\u0646 \u0645\u0624\u062C\u0631 \u0648\u0645\u0633\u062A\u0623\u062C\u0631.",
-    basis: "\u0647\u064A\u0643\u0644 \u0628\u0646\u0648\u062F \u0639\u0627\u0645 \u0645\u0633\u062A\u0646\u062F \u0625\u0644\u0649 \u0642\u0627\u0646\u0648\u0646 \u0633\u0631\u064A\u0627\u0646 \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0627\u0644\u0645\u062F\u0646\u064A \u0639\u0644\u0649 \u0627\u0644\u0623\u0645\u0627\u0643\u0646 4 \u0644\u0633\u0646\u0629 1996 \u0648\u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0627\u0644\u0645\u062F\u0646\u064A\u060C \u0648\u0644\u064A\u0633 \u0635\u064A\u063A\u0629 \u0645\u0639\u062A\u0645\u062F\u0629. \u0631\u0627\u062C\u0639\u064A \u0627\u0644\u0628\u0646\u0648\u062F \u0645\u0639 \u0627\u0644\u0637\u0631\u0641\u064A\u0646.",
-    fileBase: "\u0639\u0642\u062F-\u0625\u064A\u062C\u0627\u0631",
-    fields: [
-      { key: "date", label: "\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0639\u0642\u062F", placeholder: "\u0645\u062B\u0627\u0644: 20 \u062F\u064A\u0633\u0645\u0628\u0631 2026", wide: true },
-      { key: "lName", label: "\u0627\u0633\u0645 \u0627\u0644\u0645\u0624\u062C\u0631", placeholder: "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0631\u0628\u0627\u0639\u064A" },
-      { key: "lId", label: "\u0628\u0637\u0627\u0642\u0629 \u0627\u0644\u0645\u0624\u062C\u0631", placeholder: "14 \u0631\u0642\u0645\u064B\u0627" },
-      { key: "lAddr", label: "\u0645\u062D\u0644 \u0625\u0642\u0627\u0645\u0629 \u0627\u0644\u0645\u0624\u062C\u0631", placeholder: "\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0628\u0627\u0644\u062A\u0641\u0635\u064A\u0644", wide: true },
-      { key: "tName", label: "\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u0623\u062C\u0631", placeholder: "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0631\u0628\u0627\u0639\u064A" },
-      { key: "tId", label: "\u0628\u0637\u0627\u0642\u0629 \u0627\u0644\u0645\u0633\u062A\u0623\u062C\u0631", placeholder: "14 \u0631\u0642\u0645\u064B\u0627" },
-      { key: "tAddr", label: "\u0645\u062D\u0644 \u0625\u0642\u0627\u0645\u0629 \u0627\u0644\u0645\u0633\u062A\u0623\u062C\u0631", placeholder: "\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0628\u0627\u0644\u062A\u0641\u0635\u064A\u0644", wide: true },
-      { key: "unit", label: "\u0627\u0644\u0639\u064A\u0646 \u0627\u0644\u0645\u0624\u062C\u0631\u0629", placeholder: "\u0627\u0644\u0639\u0646\u0648\u0627\u0646\u060C \u0627\u0644\u062F\u0648\u0631\u060C \u0631\u0642\u0645 \u0627\u0644\u0648\u062D\u062F\u0629\u060C \u0639\u062F\u062F \u0627\u0644\u063A\u0631\u0641", wide: true, area: true },
-      { key: "years", label: "\u0627\u0644\u0645\u062F\u0629 (\u0633\u0646\u0648\u0627\u062A)", placeholder: "\u0645\u062B\u0627\u0644: \u0633\u0646\u0629 / 3" },
-      { key: "start", label: "\u0628\u062F\u0627\u064A\u0629 \u0627\u0644\u0645\u062F\u0629", placeholder: "\u0645\u062B\u0627\u0644: 1 \u064A\u0646\u0627\u064A\u0631 2027" },
-      { key: "end", label: "\u0646\u0647\u0627\u064A\u0629 \u0627\u0644\u0645\u062F\u0629", placeholder: "\u0645\u062B\u0627\u0644: 31 \u062F\u064A\u0633\u0645\u0628\u0631 2027" },
-      { key: "rent", label: "\u0627\u0644\u0623\u062C\u0631\u0629 \u0627\u0644\u0634\u0647\u0631\u064A\u0629 (\u062C\u0646\u064A\u0647)", placeholder: "\u0645\u062B\u0627\u0644: 5000", wide: true },
-      { key: "payDay", label: "\u064A\u0648\u0645 \u0627\u0644\u0633\u062F\u0627\u062F \u0641\u064A \u0627\u0644\u0634\u0647\u0631", placeholder: "\u0645\u062B\u0627\u0644: \u0627\u0644\u062E\u0627\u0645\u0633" },
-      { key: "deposit", label: "\u0627\u0644\u062A\u0623\u0645\u064A\u0646 (\u062C\u0646\u064A\u0647)", placeholder: "\u0645\u062B\u0627\u0644: 10000" },
-      { key: "notice", label: "\u0645\u0647\u0644\u0629 \u0627\u0644\u0625\u062E\u0637\u0627\u0631 \u0628\u0627\u0644\u0625\u0646\u0647\u0627\u0621 (\u0623\u064A\u0627\u0645)", placeholder: "\u0645\u062B\u0627\u0644: 60" },
-      { key: "court", label: "\u0645\u062D\u0643\u0645\u0629 \u0627\u0644\u0627\u062E\u062A\u0635\u0627\u0635", placeholder: "\u0645\u062B\u0627\u0644: \u0645\u062D\u0643\u0645\u0629 \u2026 \u0627\u0644\u062C\u0632\u0626\u064A\u0629" }
-    ],
-    build: (m) => `\u0639\u0642\u062F \u0625\u064A\u062C\u0627\u0631 \u0648\u062D\u062F\u0629 \u0633\u0643\u0646\u064A\u0629
-
-\u0625\u0646\u0647 \u0641\u064A \u064A\u0648\u0645 ${v(m, "date")}\u060C \u062A\u062D\u0631\u0631 \u0647\u0630\u0627 \u0627\u0644\u0639\u0642\u062F \u0628\u064A\u0646:
-\u0627\u0644\u0645\u0624\u062C\u0631: \u0627\u0644\u0633\u064A\u062F/ ${v(m, "lName")}\u060C \u0628\u0637\u0627\u0642\u0629 \u0631\u0642\u0645 \u0642\u0648\u0645\u064A ${v(m, "lId")}\u060C \u0627\u0644\u0645\u0642\u064A\u0645 ${v(m, "lAddr")}
-\u0627\u0644\u0645\u0633\u062A\u0623\u062C\u0631: \u0627\u0644\u0633\u064A\u062F/ ${v(m, "tName")}\u060C \u0628\u0637\u0627\u0642\u0629 \u0631\u0642\u0645 \u0642\u0648\u0645\u064A ${v(m, "tId")}\u060C \u0627\u0644\u0645\u0642\u064A\u0645 ${v(m, "tAddr")}
-
-\u0627\u0644\u0628\u0646\u062F \u0627\u0644\u0623\u0648\u0644: \u0627\u0644\u0639\u064A\u0646 \u0627\u0644\u0645\u0624\u062C\u0631\u0629: ${v(m, "unit")} (\u0627\u0644\u0639\u0646\u0648\u0627\u0646\u060C \u0627\u0644\u062F\u0648\u0631\u060C \u0631\u0642\u0645 \u0627\u0644\u0648\u062D\u062F\u0629\u060C \u0639\u062F\u062F \u0627\u0644\u063A\u0631\u0641\u060C \u0627\u0644\u0645\u0631\u0627\u0641\u0642).
-\u0627\u0644\u0628\u0646\u062F \u0627\u0644\u062B\u0627\u0646\u064A: \u0627\u0644\u063A\u0631\u0636: \u0627\u0644\u0633\u0643\u0646 \u0641\u0642\u0637\u060C \u0648\u0644\u0627 \u064A\u062C\u0648\u0632 \u062A\u063A\u064A\u064A\u0631\u0647 \u0623\u0648 \u0627\u0644\u062A\u0623\u062C\u064A\u0631 \u0645\u0646 \u0627\u0644\u0628\u0627\u0637\u0646 \u0623\u0648 \u0627\u0644\u062A\u0646\u0627\u0632\u0644 \u062F\u0648\u0646 \u0645\u0648\u0627\u0641\u0642\u0629 \u0643\u062A\u0627\u0628\u064A\u0629 \u0645\u0646 \u0627\u0644\u0645\u0624\u062C\u0631.
-\u0627\u0644\u0628\u0646\u062F \u0627\u0644\u062B\u0627\u0644\u062B: \u0627\u0644\u0645\u062F\u0629: ${v(m, "years")} \u062A\u0628\u062F\u0623 \u0645\u0646 ${v(m, "start")} \u0648\u062A\u0646\u062A\u0647\u064A \u0641\u064A ${v(m, "end")}\u060C \u0648\u062A\u064F\u062C\u062F\u062F \u0628\u0627\u0644\u0627\u062A\u0641\u0627\u0642 \u0627\u0644\u0643\u062A\u0627\u0628\u064A.
-\u0627\u0644\u0628\u0646\u062F \u0627\u0644\u0631\u0627\u0628\u0639: \u0627\u0644\u0623\u062C\u0631\u0629: ${v(m, "rent")} \u062C\u0646\u064A\u0647\u064B\u0627 \u0634\u0647\u0631\u064A\u064B\u0627\u060C \u062A\u064F\u0633\u062F\u062F \u0641\u064A \u0645\u0648\u0639\u062F \u0623\u0642\u0635\u0627\u0647 \u0627\u0644\u064A\u0648\u0645 ${v(m, "payDay")} \u0645\u0646 \u0643\u0644 \u0634\u0647\u0631.
-\u0627\u0644\u0628\u0646\u062F \u0627\u0644\u062E\u0627\u0645\u0633: \u0627\u0644\u062A\u0623\u0645\u064A\u0646: \u064A\u062F\u0641\u0639 \u0627\u0644\u0645\u0633\u062A\u0623\u062C\u0631 \u0645\u0628\u0644\u063A ${v(m, "deposit")} \u062C\u0646\u064A\u0647\u064B\u0627 \u062A\u0623\u0645\u064A\u0646\u064B\u0627\u060C \u064A\u064F\u0631\u062F \u0639\u0646\u062F \u0627\u0646\u062A\u0647\u0627\u0621 \u0627\u0644\u0639\u0642\u062F \u0628\u0639\u062F \u0633\u062F\u0627\u062F \u0627\u0644\u0645\u0633\u062A\u062D\u0642\u0627\u062A \u0648\u062A\u0642\u062F\u064A\u0645 \u0627\u0644\u0639\u064A\u0646 \u0628\u062D\u0627\u0644\u062A\u0647\u0627.
-\u0627\u0644\u0628\u0646\u062F \u0627\u0644\u0633\u0627\u062F\u0633: \u0627\u0644\u0645\u0631\u0627\u0641\u0642: \u064A\u062A\u062D\u0645\u0644 \u0627\u0644\u0645\u0633\u062A\u0623\u062C\u0631 \u0641\u0648\u0627\u062A\u064A\u0631 \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0621 \u0648\u0627\u0644\u0645\u064A\u0627\u0647 \u0648\u0627\u0644\u063A\u0627\u0632 \u0648\u0627\u0644\u0635\u064A\u0627\u0646\u0629 \u0627\u0644\u064A\u0648\u0645\u064A\u0629\u060C \u0648\u064A\u062A\u062D\u0645\u0644 \u0627\u0644\u0645\u0624\u062C\u0631 \u0627\u0644\u0635\u064A\u0627\u0646\u0629 \u0627\u0644\u0625\u0646\u0634\u0627\u0626\u064A\u0629.
-\u0627\u0644\u0628\u0646\u062F \u0627\u0644\u0633\u0627\u0628\u0639: \u062D\u0627\u0644\u0629 \u0627\u0644\u0639\u064A\u0646: \u0639\u0627\u064A\u0646 \u0627\u0644\u0645\u0633\u062A\u0623\u062C\u0631 \u0627\u0644\u0639\u064A\u0646 \u0648\u0631\u0636\u064A\u0647\u0627\u060C \u0648\u064A\u0644\u062A\u0632\u0645 \u0628\u0631\u062F\u0647\u0627 \u0628\u062D\u0627\u0644\u0629 \u0645\u0645\u0627\u062B\u0644\u0629 \u0645\u0627 \u0644\u0645 \u064A\u0643\u0646 \u0627\u0644\u062A\u0644\u0641 \u0628\u0641\u0639\u0644 \u0627\u0644\u0632\u0645\u0646 \u0623\u0648 \u0633\u0628\u0628 \u0644\u0627 \u064A\u0639\u0648\u062F \u0625\u0644\u064A\u0647.
-\u0627\u0644\u0628\u0646\u062F \u0627\u0644\u062B\u0627\u0645\u0646: \u0627\u0644\u0625\u0646\u0647\u0627\u0621: \u064A\u062C\u0648\u0632 \u0644\u0623\u064A \u0637\u0631\u0641 \u0625\u0646\u0647\u0627\u0621 \u0627\u0644\u0639\u0642\u062F \u0642\u0628\u0644 \u0645\u062F\u062A\u0647 \u0628\u0625\u062E\u0637\u0627\u0631 \u0643\u062A\u0627\u0628\u064A \u0645\u062F\u062A\u0647 ${v(m, "notice")} \u064A\u0648\u0645\u064B\u0627\u060C \u0645\u0639 \u0633\u062F\u0627\u062F \u0645\u0627 \u0627\u0633\u062A\u062D\u0642.
-\u0627\u0644\u0628\u0646\u062F \u0627\u0644\u062A\u0627\u0633\u0639: \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0648\u0627\u0644\u0627\u062E\u062A\u0635\u0627\u0635: \u064A\u062E\u0636\u0639 \u0627\u0644\u0639\u0642\u062F \u0644\u0623\u062D\u0643\u0627\u0645 \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0627\u0644\u0645\u0635\u0631\u064A\u060C \u0648\u062A\u062E\u062A\u0635 \u0645\u062D\u0627\u0643\u0645 ${v(m, "court")} \u0628\u0623\u064A \u0646\u0632\u0627\u0639.
-
-\u062A\u0648\u0642\u064A\u0639 \u0627\u0644\u0645\u0624\u062C\u0631: ${BLANK}    \u062A\u0648\u0642\u064A\u0639 \u0627\u0644\u0645\u0633\u062A\u0623\u062C\u0631: ${BLANK}
-\u0627\u0644\u0634\u0647\u0648\u062F: 1- ${BLANK}  2- ${BLANK}`
-  };
-  var DOCS = [POA, NOTICE, LEASE];
-  function loadDrafts() {
-    try {
-      const raw = store.getItem(DRAFT_KEY);
-      const obj = raw ? JSON.parse(raw) : {};
-      return obj && typeof obj === "object" ? obj : {};
-    } catch {
-      return {};
-    }
-  }
-  function saveDrafts(d) {
-    store.setItem(DRAFT_KEY, JSON.stringify(d));
-  }
-  function downloadPrintHtml(title, text, fileBase) {
-    const esc3 = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    const html = '<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc3(title) + '</title><style>@page{size:A4;margin:18mm}body{font-family:Arial,Tahoma,"Segoe UI",sans-serif;line-height:1.95;font-size:14pt;color:#1a1a1a;margin:0;padding:18px}h1{font-size:16pt;text-align:center;margin:0 0 18px}.body{white-space:pre-wrap}.foot{margin-top:24px;padding-top:10px;border-top:1px solid #bbb;font-size:9pt;color:#555}.bar{display:flex;gap:8px;align-items:center;margin:0 0 18px;padding:10px 12px;background:#F6F2E7;border:1px solid #DCCBA0;border-radius:10px;font-size:12pt}.bar button{font-family:inherit;font-size:12pt;font-weight:700;padding:8px 14px;border:0;border-radius:8px;background:#1B2A41;color:#fff;cursor:pointer}@media print{.bar{display:none}body{padding:0}}</style></head><body><div class="bar"><button onclick="window.print()">\u0627\u0637\u0628\u0639\u064A \u0623\u0648 \u0627\u062D\u0641\u0638\u064A PDF</button><span>\u0645\u0646 \u0646\u0627\u0641\u0630\u0629 \u0627\u0644\u0637\u0628\u0627\u0639\u0629 \u0627\u062E\u062A\u0627\u0631\u064A \xAB\u062D\u0641\u0638 \u0643\u0640 PDF\xBB \u0623\u0648 \xABSave as PDF\xBB.</span></div><h1>' + esc3(title) + '</h1><div class="body">' + esc3(text) + '</div><div class="foot">\u0645\u0633\u0648\u062F\u0629 \u0623\u0648\u0644\u064A\u0629 \u062A\u064F\u0631\u0627\u062C\u0639 \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u2014 \u0644\u064A\u0633\u062A \u0635\u064A\u063A\u0629 \u0645\u0639\u062A\u0645\u062F\u0629 \u0648\u0644\u0627 \u0631\u0623\u064A\u064B\u0627 \u0642\u0627\u0646\u0648\u0646\u064A\u064B\u0627. \u0623\u064F\u0639\u062F\u0651\u062A \u0645\u0646 \u0644\u0648\u062D\u0629 \u0623/ \u062C\u0627\u0646\u064A\u062A \u0631\u0624\u0648\u0641.</div></body></html>';
-    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${fileBase}-\u0644\u0644\u0637\u0628\u0627\u0639\u0629.html`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4e3);
-  }
-  function blocksFor(def, text) {
-    return [
-      { text: def.title, kind: "title" },
-      { text: def.sub, kind: "small" },
-      { text: "\u0645\u0633\u0648\u062F\u0629 \u0623\u0648\u0644\u064A\u0629 \u2014 \u0631\u0627\u062C\u0639\u064A\u0647\u0627 \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645. " + def.basis, kind: "small" },
-      { text, kind: "body" }
-    ];
-  }
-  function Docs() {
-    const [picked, setPicked] = import_react37.default.useState(DOCS[0].key);
-    const [drafts, setDrafts] = import_react37.default.useState(() => loadDrafts());
-    const def = DOCS.find((d) => d.key === picked) || DOCS[0];
-    const values = drafts[def.key] || {};
-    const text = def.build(values);
-    const setValue = (k3, val) => {
-      setDrafts((prev) => {
-        const next = { ...prev, [def.key]: { ...prev[def.key] || {}, [k3]: val } };
-        saveDrafts(next);
-        return next;
-      });
-    };
-    const clearAll = () => {
-      setDrafts((prev) => {
-        const next = { ...prev, [def.key]: {} };
-        saveDrafts(next);
-        return next;
-      });
-    };
-    const word = () => downloadDocx(def.fileBase, blocksFor(def, text));
-    const printCopy = () => downloadPrintHtml(def.title, text, def.fileBase);
-    return /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)(import_jsx_runtime35.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)(Vo, { label: "\u0642\u0628\u0644 \u0645\u0627 \u062A\u0628\u062F\u0623\u064A", heading: "\u062A\u062D\u0631\u064A\u0631 \u0645\u0633\u062A\u0646\u062F", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(Go, { title: "\u0631\u0627\u062C\u0639\u064A \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645", tone: "warning", children: "\u0643\u0644 \u0645\u0633\u062A\u0646\u062F \u0647\u0646\u0627 \u0645\u0633\u0648\u062F\u0629 \u0623\u0648\u0644\u064A\u0629 \u0645\u0646 \u0647\u064A\u0643\u0644 \u0639\u0627\u0645: \u0645\u0634 \u0635\u064A\u063A\u0629 \u0645\u0639\u062A\u0645\u062F\u0629\u060C \u0648\u0645\u0634 \u0631\u0623\u064A \u0642\u0627\u0646\u0648\u0646\u064A. \u0631\u0627\u062C\u0639\u064A \u0627\u0644\u0623\u0633\u0645\u0627\u0621 \u0648\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0648\u0627\u0644\u0628\u0646\u0648\u062F \u0642\u0628\u0644 \u0627\u0644\u062A\u0648\u0642\u064A\u0639\u060C \u0648\u0627\u0644\u062A\u0648\u0643\u064A\u0644 \u0644\u0627 \u064A\u064F\u0633\u062A\u062E\u062F\u0645 \u0625\u0644\u0627 \u0628\u0639\u062F \u062A\u0648\u062B\u064A\u0642\u0647 \u0641\u064A \u0645\u0643\u062A\u0628 \u0627\u0644\u062A\u0648\u062B\u064A\u0642 \u0623\u0648 \u0645\u0646\u0635\u0629 \u0645\u0635\u0631 \u0627\u0644\u0631\u0642\u0645\u064A\u0629." }),
-        /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(qo, { children: "\u0627\u062E\u062A\u0627\u0631\u064A \u0646\u0648\u0639 \u0627\u0644\u0645\u0633\u062A\u0646\u062F\u060C \u0627\u0645\u0644\u0623\u064A \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A\u060C \u0648\u0634\u0648\u0641\u064A \u0627\u0644\u0646\u0635 \u0628\u064A\u062A\u0643\u0648\u0651\u0646 \u062A\u062D\u062A. \u0627\u0644\u0644\u064A \u062A\u0633\u064A\u0628\u064A\u0647 \u0641\u0627\u0636\u064A \u064A\u0638\u0647\u0631 \u0645\u0643\u0627\u0646\u0647 \u0646\u0642\u0637 (................) \u0639\u0634\u0627\u0646 \u062A\u0643\u0645\u0644\u064A\u0647 \u0628\u0627\u0644\u064A\u062F \u0623\u0648 \u062A\u0631\u062C\u0639\u064A \u062A\u0643\u062A\u0628\u064A\u0647. \u062A\u0646\u0632\u064A\u0644 Word \u0628\u064A\u0637\u0644\u0639 \u0645\u0644\u0641 .docx\u060C \u0648\u0632\u0631\u0627\u0631 PDF \u0628\u064A\u0641\u062A\u062D \u0646\u0627\u0641\u0630\u0629 \u0627\u0644\u0637\u0628\u0627\u0639\u0629 \u0648\u062A\u062E\u062A\u0627\u0631\u064A \u0645\u0646\u0647\u0627 \xAB\u062D\u0641\u0638 \u0643\u0640 PDF\xBB." }),
-        /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(Zo, { children: "\u0627\u0644\u0645\u0633\u0648\u062F\u0629 \u0628\u062A\u062A\u062D\u0641\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647 \u0644\u0648\u062D\u062F\u0647 (localStorage) \u0639\u0634\u0627\u0646 \u0645\u0627 \u062A\u0636\u064A\u0639\u0634 \u0644\u0648 \u0642\u0641\u0644\u062A\u064A \u0627\u0644\u0635\u0641\u062D\u0629\u060C \u0648\u0645\u0634 \u0628\u062A\u062A\u0628\u0639\u062A \u0644\u0623\u064A \u0645\u0643\u0627\u0646. \u0648\u0627\u0644\u062A\u0646\u0632\u064A\u0644 \u0628\u064A\u0637\u0644\u0639 \u0645\u0644\u0641\u064A\u0646: Word\u060C \u0648\u0646\u0633\u062E\u0629 HTML \u0644\u0644\u0637\u0628\u0627\u0639\u0629 \u062A\u0641\u062A\u062D\u064A\u0647\u0627 \u0641\u064A \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0648\u062A\u062D\u0641\u0638\u064A \u0645\u0646\u0647\u0627 PDF." })
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)(Vo, { label: "\u0661 \u2014 \u0627\u0644\u0646\u0648\u0639", heading: "\u0627\u062E\u062A\u0627\u0631\u064A \u0627\u0644\u0645\u0633\u062A\u0646\u062F", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("div", { className: "qanun-filter", role: "group", "aria-label": "\u0646\u0648\u0639 \u0627\u0644\u0645\u0633\u062A\u0646\u062F", children: DOCS.map((d) => /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(
-          "button",
-          {
-            type: "button",
-            className: d.key === def.key ? "qanun-textbtn" : "qanun-textbtn is-back",
-            "aria-pressed": d.key === def.key,
-            onClick: () => setPicked(d.key),
-            children: d.title
-          },
-          d.key
-        )) }),
-        /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)(Zo, { children: [
-          def.sub,
-          " \xB7 ",
-          def.basis
-        ] })
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(Vo, { label: "\u0662 \u2014 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A", heading: "\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u0633\u062A\u0646\u062F", children: /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: "qanun-card-box", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("div", { className: "qanun-form-grid", children: def.fields.map((f3) => /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("label", { className: "qanun-field", style: f3.wide ? { gridColumn: "1 / -1" } : void 0, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("span", { className: "qanun-field-label", children: f3.label }),
-          f3.area ? /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("textarea", { className: "qanun-ask-input qanun-textarea", rows: 3, value: values[f3.key] || "", placeholder: f3.placeholder, onChange: (e2) => setValue(f3.key, e2.target.value) }) : /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("input", { className: "qanun-ask-input", value: values[f3.key] || "", placeholder: f3.placeholder, onChange: (e2) => setValue(f3.key, e2.target.value) })
-        ] }, f3.key)) }),
-        /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("div", { className: "qanun-ask-row", children: /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: clearAll, children: "\u0627\u0645\u0633\u062D\u064A \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A" }) })
-      ] }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)(Vo, { label: "\u0663 \u2014 \u0627\u0644\u0645\u0639\u0627\u064A\u0646\u0629", heading: "\u0627\u0644\u0646\u0635 \u0627\u0644\u0646\u0647\u0627\u0626\u064A", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(Go, { title: "\u0631\u0627\u062C\u0639\u064A \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645", tone: "warning", children: "\u0627\u0644\u0646\u0635 \u0627\u0644\u0644\u064A \u062A\u062D\u062A \u0647\u0648 \u0627\u0644\u0644\u064A \u0647\u064A\u062A\u0646\u0632\u0644 \u0632\u064A \u0645\u0627 \u0647\u0648. \u0623\u064A \u062E\u0627\u0646\u0629 \u0641\u0627\u0636\u064A\u0629 \u0638\u0647\u0631\u062A \u0628\u0646\u0642\u0637 \u0644\u0627\u0632\u0645 \u062A\u062A\u0643\u062A\u0628 \u0642\u0628\u0644 \u0627\u0644\u062A\u0648\u0642\u064A\u0639 \u0623\u0648 \u0627\u0644\u0637\u0628\u0627\u0639\u0629." }),
-        /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: "qanun-ask-row", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: word, children: "\u062A\u0646\u0632\u064A\u0644 Word" }),
-          /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: printCopy, children: "\u0646\u0633\u062E\u0629 \u0644\u0644\u0637\u0628\u0627\u0639\u0629 (PDF)" })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: "qanun-ask-note", children: [
-          "\u0645\u0644\u0641 Word \u0628\u064A\u0646\u0632\u0644 \u0628\u0627\u0633\u0645 \xAB",
-          def.fileBase,
-          "\xBB \u0648\u062C\u0648\u0627\u0647 \u062A\u062D\u0630\u064A\u0631 \u0625\u0646\u0647 \u0645\u0633\u0648\u062F\u0629. \xAB\u0646\u0633\u062E\u0629 \u0644\u0644\u0637\u0628\u0627\u0639\u0629\xBB \u0628\u062A\u0646\u0632\u0651\u0644 \u0645\u0644\u0641 HTML \u0628\u0646\u0641\u0633 \u0627\u0644\u0646\u0635: \u0627\u0641\u062A\u062D\u064A\u0647 \u0645\u0646 \u0627\u0644\u062A\u0646\u0632\u064A\u0644\u0627\u062A\u060C \u0648\u0627\u0636\u063A\u0637\u064A \xAB\u0627\u0637\u0628\u0639\u064A \u0623\u0648 \u0627\u062D\u0641\u0638\u064A PDF\xBB\u060C \u0648\u0627\u062E\u062A\u0627\u0631\u064A \u0645\u0646 \u0646\u0627\u0641\u0630\u0629 \u0627\u0644\u0637\u0628\u0627\u0639\u0629 \xAB\u062D\u0641\u0638 \u0643\u0640 PDF\xBB. \u062F\u0647 \u0627\u0644\u0637\u0631\u064A\u0642 \u0627\u0644\u0645\u0636\u0645\u0648\u0646 \u0644\u0644\u0640 PDF \u0645\u0646 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644\u060C \u0644\u0623\u0646 \u0627\u0644\u0635\u0641\u062D\u0629 \u0646\u0641\u0633\u0647\u0627 \u0628\u062A\u0634\u062A\u063A\u0644 \u062C\u0648\u0647 \u0625\u0637\u0627\u0631 \u0645\u062D\u0645\u064A \u0645\u0634 \u0628\u064A\u0633\u0645\u062D \u0628\u0641\u062A\u062D \u0646\u0627\u0641\u0630\u0629 \u0627\u0644\u0637\u0628\u0627\u0639\u0629."
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("pre", { className: "qanun-pre qanun-doc-preview", children: text })
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(Vo, { label: "\u062A\u0646\u0628\u064A\u0647", heading: "\u062D\u062F\u0648\u062F \u0627\u0644\u0645\u0633\u062A\u0646\u062F", children: /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("ul", { className: "qanun-list", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("li", { children: "\u0627\u0644\u0628\u0646\u0648\u062F \u0647\u064A\u0627\u0643\u0644 \u0639\u0627\u0645\u0629 \u0645\u0643\u062A\u0648\u0628\u0629 \u0644\u0644\u0628\u062F\u0627\u064A\u0629\u060C \u0648\u0645\u0641\u064A\u0634 \u0628\u0646\u062F \u0647\u0646\u0627 \u0645\u0646\u0633\u0648\u062E \u0645\u0646 \u0635\u064A\u063A\u0629 \u0645\u0639\u062A\u0645\u062F\u0629 \u0623\u0648 \u0645\u0646 \u0645\u0631\u062C\u0639 \u0645\u062D\u062F\u062F." }),
-        /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("li", { children: "\u0627\u0644\u062A\u0648\u0643\u064A\u0644 \u0644\u0627\u0632\u0645 \u064A\u062A\u0648\u062B\u0642 \u0642\u0628\u0644 \u0627\u0633\u062A\u062E\u062F\u0627\u0645\u0647\u060C \u0648\u0635\u064A\u063A\u0629 \u0645\u0643\u062A\u0628 \u0627\u0644\u062A\u0648\u062B\u064A\u0642 \u0647\u064A \u0627\u0644\u0645\u0639\u062A\u0645\u062F\u0629 \u0639\u0646\u062F \u0627\u0644\u062A\u0637\u0628\u064A\u0642." }),
-        /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("li", { children: "\u0639\u0642\u062F \u0627\u0644\u0625\u064A\u062C\u0627\u0631 \u0627\u0644\u0633\u0643\u0646\u064A \u0627\u0644\u0642\u062F\u064A\u0645 \u0648\u0627\u0644\u062C\u062F\u064A\u062F \u0628\u064A\u0646\u0647\u0645 \u0641\u0631\u0642 \u0641\u064A \u0623\u062D\u0643\u0627\u0645 \u0627\u0644\u0625\u064A\u062C\u0627\u0631 \u0648\u0627\u0644\u0642\u064A\u0645\u0629 \u0627\u0644\u0625\u064A\u062C\u0627\u0631\u064A\u0629 \u2014 \u0631\u0627\u062C\u0639\u064A \u0648\u0636\u0639 \u0627\u0644\u0639\u064A\u0646 \u0642\u0628\u0644 \u0627\u0644\u0627\u0639\u062A\u0645\u0627\u062F \u0639\u0644\u0649 \u0623\u064A \u0628\u0646\u062F." }),
-        /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("li", { children: "\u0627\u0644\u0644\u0648\u062D\u0629 \u0645\u0634 \u0628\u062A\u0642\u062F\u0645 \u0631\u0623\u064A\u064B\u0627 \u0642\u0627\u0646\u0648\u0646\u064A\u064B\u0627\u060C \u0648\u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629 \u0627\u0644\u0646\u0647\u0627\u0626\u064A\u0629 \u0645\u0633\u0624\u0648\u0644\u064A\u0629 \u0627\u0644\u0645\u062D\u0627\u0645\u064A \u0627\u0644\u0645\u0648\u0642\u0651\u0639." })
-      ] }) })
-    ] });
-  }
-
-  // src/memo.tsx
-  var import_react38 = __toESM(require_react());
+  // src/deadlines.tsx
+  var import_react36 = __toESM(require_react());
 
   // src/flags.ts
   var EXTERNAL_LAWS = false;
@@ -29383,6 +28921,798 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     return { hits: hits.slice(0, limit), tokens, hasText };
   }
 
+  // src/deadlines.tsx
+  var import_jsx_runtime34 = __toESM(require_jsx_runtime());
+  var PERIODS = [
+    { id: "appeal-civil", label: "\u0627\u0633\u062A\u0626\u0646\u0627\u0641 \u062D\u0643\u0645 \u0645\u062F\u0646\u064A \u0623\u0648 \u062A\u062C\u0627\u0631\u064A", lawKey: "civproc", article: 227, amount: 40, unit: "days", needle: "\u0645\u064A\u0639\u0627\u062F \u0627\u0644\u0627\u0633\u062A\u0626\u0646\u0627\u0641 \u0623\u0631\u0628\u0639\u0648\u0646 \u064A\u0648\u0645\u0627", note: "\u0645\u0646 \u062A\u0627\u0631\u064A\u062E \u0635\u062F\u0648\u0631 \u0627\u0644\u062D\u0643\u0645\u060C \u0623\u0648 \u0645\u0646 \u062A\u0627\u0631\u064A\u062E \u0625\u0639\u0644\u0627\u0646\u0647 \u0641\u064A \u062D\u0627\u0644\u0627\u062A \u0627\u0644\u062A\u062E\u0644\u0641 \u0639\u0646 \u0627\u0644\u062D\u0636\u0648\u0631." },
+    { id: "appeal-urgent", label: "\u0627\u0633\u062A\u0626\u0646\u0627\u0641 \u0641\u064A \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u0633\u062A\u0639\u062C\u0644\u0629", lawKey: "civproc", article: 227, amount: 15, unit: "days", needle: "\u062E\u0645\u0633\u0629 \u0639\u0634\u0631 \u064A\u0648\u0645\u0627 \u0641\u0649 \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u0633\u062A\u0639\u062C\u0644\u0629", note: "\u0623\u064A\u064B\u0627 \u0643\u0627\u0646\u062A \u0627\u0644\u0645\u062D\u0643\u0645\u0629 \u0627\u0644\u062A\u064A \u0623\u0635\u062F\u0631\u062A \u0627\u0644\u062D\u0643\u0645." },
+    { id: "appeal-criminal", label: "\u0627\u0633\u062A\u0626\u0646\u0627\u0641 \u062D\u0643\u0645 \u062C\u0646\u0627\u0626\u064A", lawKey: "crimproc", article: 406, amount: 10, unit: "days", needle: "\u0638\u0631\u0641 \u0639\u0634\u0631\u0629 \u0623\u064A\u0627\u0645", note: "\u0645\u0646 \u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0646\u0637\u0642 \u0628\u0627\u0644\u062D\u0643\u0645 \u0627\u0644\u062D\u0636\u0648\u0631\u064A\u060C \u0623\u0648 \u0645\u0646 \u062A\u0627\u0631\u064A\u062E \u0627\u0646\u0642\u0636\u0627\u0621 \u0645\u064A\u0639\u0627\u062F \u0627\u0644\u0645\u0639\u0627\u0631\u0636\u0629 \u0641\u064A \u0627\u0644\u063A\u064A\u0627\u0628\u064A." },
+    { id: "annul-contract", label: "\u0625\u0628\u0637\u0627\u0644 \u0639\u0642\u062F (\u062A\u0642\u0627\u062F\u0645)", lawKey: "civil", article: 140, amount: 3, unit: "years", needle: "\u062E\u0644\u0627\u0644 \u062B\u0644\u0627\u062B \u0633\u0646\u0648\u0627\u062A", note: "\u0645\u0646 \u0627\u0644\u064A\u0648\u0645 \u0627\u0644\u0630\u064A \u064A\u0632\u0648\u0644 \u0641\u064A\u0647 \u0633\u0628\u0628 \u0646\u0642\u0635 \u0627\u0644\u0623\u0647\u0644\u064A\u0629 \u0623\u0648 \u064A\u0632\u0648\u0644 \u0627\u0644\u063A\u0628\u0646 \u0628\u062D\u0633\u0628 \u0627\u0644\u0623\u062D\u0648\u0627\u0644 \u2014 \u0631\u0627\u062C\u0639\u064A \u0628\u062F\u0627\u064A\u0629 \u0627\u0644\u0633\u0631\u064A\u0627\u0646." },
+    { id: "unjust-payment", label: "\u0627\u0633\u062A\u0631\u062F\u0627\u062F \u0645\u0627 \u062F\u064F\u0641\u0639 \u0628\u063A\u064A\u0631 \u062D\u0642 (\u062A\u0642\u0627\u062F\u0645)", lawKey: "civil", article: 187, amount: 3, unit: "years", needle: "\u062B\u0644\u0627\u062B \u0633\u0646\u0648\u0627\u062A", note: "\u0645\u0646 \u0627\u0644\u064A\u0648\u0645 \u0627\u0644\u0630\u064A \u064A\u0639\u0644\u0645 \u0641\u064A\u0647 \u0645\u0646 \u062F\u0641\u0639 \u0628\u062D\u0642\u0647 \u0641\u064A \u0627\u0644\u0627\u0633\u062A\u0631\u062F\u0627\u062F\u060C \u0648\u0641\u064A \u0643\u0644 \u0627\u0644\u0623\u062D\u0648\u0627\u0644 15 \u0633\u0646\u0629." },
+    { id: "non-enforce", label: "\u062F\u0639\u0648\u0649 \u0639\u062F\u0645 \u0646\u0641\u0627\u0630 \u0627\u0644\u062A\u0635\u0631\u0641 (\u062A\u0642\u0627\u062F\u0645)", lawKey: "civil", article: 243, amount: 3, unit: "years", needle: "\u062B\u0644\u0627\u062B \u0633\u0646\u0648\u0627\u062A", note: "\u0645\u0646 \u0627\u0644\u064A\u0648\u0645 \u0627\u0644\u0630\u064A \u064A\u0639\u0644\u0645 \u0641\u064A\u0647 \u0627\u0644\u062F\u0627\u0626\u0646 \u0628\u0633\u0628\u0628 \u0639\u062F\u0645 \u0627\u0644\u0646\u0641\u0627\u0630\u060C \u0648\u0641\u064A \u0643\u0644 \u0627\u0644\u0623\u062D\u0648\u0627\u0644 15 \u0633\u0646\u0629." },
+    { id: "cassation-civil", label: "\u0627\u0644\u0637\u0639\u0646 \u0628\u0627\u0644\u0646\u0642\u0636 \u0641\u064A \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u062F\u0646\u064A\u0629", lawKey: "civproc", article: 0, amount: 0, unit: "days", needle: "", unverified: "\u0627\u0644\u0645\u064A\u0639\u0627\u062F \u0648\u0646\u0635 \u0627\u0644\u0645\u0627\u062F\u0629 \u0627\u0644\u062E\u0627\u0635\u0629 \u0628\u0647 \u0645\u0634 \u0645\u062D\u0641\u0648\u0638\u064A\u0646 \u0639\u0646\u062F\u0646\u0627 \u062C\u0648\u0647 \u0627\u0644\u0635\u0641\u062D\u0629\u060C \u0641\u0645\u0634 \u0628\u0646\u062D\u0633\u0628\u0647. \u0631\u0627\u062C\u0639\u064A\u0647 \u0641\u064A \u0642\u0627\u0646\u0648\u0646 \u0627\u0644\u0645\u0631\u0627\u0641\u0639\u0627\u062A \u0642\u0628\u0644 \u0623\u064A \u062D\u0633\u0627\u0628." },
+    { id: "cassation-criminal", label: "\u0627\u0644\u0637\u0639\u0646 \u0628\u0627\u0644\u0646\u0642\u0636 \u0641\u064A \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u062C\u0646\u0627\u0626\u064A\u0629", lawKey: "civproc", article: 0, amount: 0, unit: "days", needle: "", unverified: "\u0627\u0644\u0645\u064A\u0639\u0627\u062F \u0641\u064A \u0642\u0627\u0646\u0648\u0646 57 \u0644\u0633\u0646\u0629 1959 \u0645 34\u060C \u0648\u0627\u0644\u0646\u0635 \u062F\u0647 \u0645\u0634 \u0645\u062D\u0641\u0648\u0638 \u0639\u0646\u062F\u0646\u0627\u060C \u0641\u0645\u0634 \u0628\u0646\u062D\u0633\u0628\u0647. \u0627\u0641\u062A\u062D\u064A \u0627\u0644\u0646\u0635 \u0645\u0646 \u0627\u0644\u0645\u0635\u062F\u0631 \u0642\u0628\u0644 \u0627\u0644\u062D\u0633\u0627\u0628." }
+  ];
+  var FIXED_HOLIDAYS = [
+    { md: "01-07", name: "\u0639\u064A\u062F \u0627\u0644\u0645\u064A\u0644\u0627\u062F \u0627\u0644\u0645\u062C\u064A\u062F (7 \u064A\u0646\u0627\u064A\u0631)" },
+    { md: "01-25", name: "\u0639\u064A\u062F \u0627\u0644\u0634\u0631\u0637\u0629 \u0648\u062B\u0648\u0631\u0629 25 \u064A\u0646\u0627\u064A\u0631" },
+    { md: "04-25", name: "\u0639\u064A\u062F \u062A\u062D\u0631\u064A\u0631 \u0633\u064A\u0646\u0627\u0621" },
+    { md: "05-01", name: "\u0639\u064A\u062F \u0627\u0644\u0639\u0645\u0627\u0644" },
+    { md: "06-30", name: "\u062B\u0648\u0631\u0629 30 \u064A\u0648\u0646\u064A\u0648" },
+    { md: "07-23", name: "\u062B\u0648\u0631\u0629 23 \u064A\u0648\u0644\u064A\u0648" },
+    { md: "10-06", name: "\u0639\u064A\u062F \u0627\u0644\u0642\u0648\u0627\u062A \u0627\u0644\u0645\u0633\u0644\u062D\u0629" }
+  ];
+  var MONTHS = ["\u064A\u0646\u0627\u064A\u0631", "\u0641\u0628\u0631\u0627\u064A\u0631", "\u0645\u0627\u0631\u0633", "\u0623\u0628\u0631\u064A\u0644", "\u0645\u0627\u064A\u0648", "\u064A\u0648\u0646\u064A\u0648", "\u064A\u0648\u0644\u064A\u0648", "\u0623\u063A\u0633\u0637\u0633", "\u0633\u0628\u062A\u0645\u0628\u0631", "\u0623\u0643\u062A\u0648\u0628\u0631", "\u0646\u0648\u0641\u0645\u0628\u0631", "\u062F\u064A\u0633\u0645\u0628\u0631"];
+  var WEEKDAYS = ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"];
+  function pad2(n) {
+    return n < 10 ? "0" + n : String(n);
+  }
+  function md2(d) {
+    return pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+  function holidayOf(d) {
+    const h2 = FIXED_HOLIDAYS.find((x2) => x2.md === md2(d));
+    return h2 ? h2.name : null;
+  }
+  function isWeekend(d) {
+    const w2 = d.getDay();
+    return w2 === 5 || w2 === 6;
+  }
+  function fmt(d) {
+    return `${WEEKDAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  }
+  function parseDate(s) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
+    if (!m) return null;
+    const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function addPeriod(start, amount, unit) {
+    const d = new Date(start.getTime());
+    if (unit === "days") d.setDate(d.getDate() + amount);
+    else d.setFullYear(d.getFullYear() + amount);
+    return d;
+  }
+  function rollForward(d) {
+    let cur = new Date(d.getTime());
+    let moved = 0;
+    let reason = "";
+    while (isWeekend(cur) || holidayOf(cur)) {
+      if (!reason) reason = holidayOf(cur) || (cur.getDay() === 5 ? "\u0627\u0644\u062C\u0645\u0639\u0629" : "\u0627\u0644\u0633\u0628\u062A");
+      cur.setDate(cur.getDate() + 1);
+      moved += 1;
+      if (moved > 10) break;
+    }
+    return { date: cur, moved, reason };
+  }
+  function checkArticle(p) {
+    const law = findLawTextByKey(p.lawKey);
+    if (!law) return { ok: false, articleText: "", badge: "", source: "", lawTitle: "", why: "\u0646\u0635 \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u062F\u0647 \u0645\u0634 \u0645\u062D\u0641\u0648\u0638 \u062C\u0648\u0647 \u0627\u0644\u0635\u0641\u062D\u0629." };
+    if (law.blocked) return { ok: false, articleText: "", badge: "", source: "", lawTitle: law.title, why: "\u0646\u0635 \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u062F\u0647 \u0645\u0634 \u0645\u0646\u0634\u0648\u0631 \u0639\u0646\u062F\u0646\u0627 (\u0644\u064A\u0646\u0643 \u0644\u0644\u0645\u0635\u062F\u0631 \u0628\u0633)." };
+    const pass = passagesOf(law).find((x2) => x2.n === p.article);
+    if (!pass) return { ok: false, articleText: "", badge: "", source: "", lawTitle: law.title, why: `\u0627\u0644\u0645\u0627\u062F\u0629 ${p.article} \u0645\u0634 \u0645\u0648\u062C\u0648\u062F\u0629 \u0641\u064A \u0627\u0644\u0646\u0635 \u0627\u0644\u0645\u062D\u0641\u0648\u0638.` };
+    const badge = law.official && !(law.coverage && law.coverage.length) ? "\u0646\u0635 \u0631\u0633\u0645\u064A \u0645\u062A\u062D\u0642\u0642" : law.origin === "ocr" ? "\u0645\u0633\u062D \u0622\u0644\u064A \u0644\u0645 \u064A\u064F\u0631\u0627\u062C\u0639" : "\u0646\u0635 \u0645\u0646 \u0646\u0633\u062E\u0629 \u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A\u0629 \u063A\u064A\u0631 \u0631\u0633\u0645\u064A\u0629";
+    const okNeedle = !p.needle || normalizeAr(pass.text).indexOf(normalizeAr(p.needle)) >= 0;
+    return {
+      ok: okNeedle,
+      articleText: pass.text,
+      badge,
+      source: `${law.source} \xB7 ${law.date}`,
+      lawTitle: law.title,
+      why: okNeedle ? void 0 : "\u0627\u0644\u0646\u0635 \u0627\u0644\u0645\u062D\u0641\u0648\u0638 \u0644\u0644\u0645\u0627\u062F\u0629 \u0645\u0634 \u0641\u064A\u0647 \u0627\u0644\u062C\u0645\u0644\u0629 \u0627\u0644\u0644\u064A \u0628\u062A\u062D\u062F\u062F \u0627\u0644\u0645\u062F\u0629\u060C \u0641\u0645\u0634 \u0628\u0646\u062D\u0633\u0628."
+    };
+  }
+  function Deadlines() {
+    const [picked, setPicked] = import_react36.default.useState(PERIODS[0].id);
+    const [start, setStart] = import_react36.default.useState("");
+    const def = PERIODS.find((p) => p.id === picked) || PERIODS[0];
+    const check = import_react36.default.useMemo(() => checkArticle(def), [def]);
+    const startDate = parseDate(start);
+    const result = import_react36.default.useMemo(() => {
+      if (!check.ok || !startDate || def.amount <= 0) return null;
+      const last = addPeriod(startDate, def.amount, def.unit);
+      const rolled = rollForward(last);
+      const holiday = holidayOf(last);
+      return { last, rolled, holiday };
+    }, [check.ok, startDate, def]);
+    return /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)(import_jsx_runtime34.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)(Vo, { label: "\u0642\u0628\u0644 \u0645\u0627 \u062A\u062D\u0633\u0628\u064A", heading: "\u062D\u0627\u0633\u0628\u0629 \u0627\u0644\u0645\u0648\u0627\u0639\u064A\u062F", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(Go, { title: "\u0631\u0627\u062C\u0639\u064A \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645", tone: "warning", children: "\u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 \u0645\u0633\u0627\u0639\u062F \u0644\u0644\u062A\u0631\u062A\u064A\u0628\u060C \u0645\u0634 \u0628\u062F\u064A\u0644 \u0639\u0646 \u0645\u0631\u0627\u062C\u0639\u0629 \u0627\u0644\u0645\u064A\u0639\u0627\u062F \u0641\u064A \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0648\u062A\u0627\u0631\u064A\u062E \u0628\u062F\u0627\u064A\u062A\u0647 \u0627\u0644\u0635\u062D\u064A\u062D. \u0643\u0644 \u0645\u062F\u0629 \u0647\u0646\u0627 \u0645\u0623\u062E\u0648\u0630\u0629 \u0645\u0646 \u0645\u0627\u062F\u0629 \u0645\u062D\u0641\u0648\u0638\u0629 \u062C\u0648\u0647 \u0627\u0644\u0635\u0641\u062D\u0629 \u0648\u0645\u0643\u062A\u0648\u0628 \u062A\u062D\u062A\u0647\u0627 \u0646\u0635\u0647\u0627 \u0648\u0645\u0635\u062F\u0631\u0647\u0627\u060C \u0648\u0644\u0648 \u0627\u0644\u0645\u062F\u0629 \u0645\u0634 \u0645\u0648\u062B\u0642\u0629 \u0639\u0646\u062F\u0646\u0627 \u0627\u0644\u0635\u0641\u062D\u0629 \u0628\u062A\u0642\u0648\u0644 \u0643\u062F\u0647 \u0648\u0645\u0627 \u0628\u062A\u062D\u0633\u0628\u0634." }),
+        /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(qo, { children: "\u0627\u062E\u062A\u0627\u0631\u064A \u0646\u0648\u0639 \u0627\u0644\u0645\u064A\u0639\u0627\u062F\u060C \u062D\u062F\u062F\u064A \u0627\u0644\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0644\u064A \u0628\u062A\u0628\u062F\u0623 \u0645\u0646\u0647 \u0627\u0644\u0645\u062F\u0629 (\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u062D\u0643\u0645 \u0623\u0648 \u0627\u0644\u0625\u0639\u0644\u0627\u0646 \u0623\u0648 \u0646\u0634\u0648\u0621 \u0627\u0644\u062D\u0642)\u060C \u0648\u0627\u0644\u062D\u0627\u0633\u0628\u0629 \u062A\u062C\u064A\u0628 \u0622\u062E\u0631 \u064A\u0648\u0645. \u064A\u0648\u0645 \u0627\u0644\u0628\u062F\u0627\u064A\u0629 \u0646\u0641\u0633\u0647 \u0645\u0634 \u0645\u062D\u0633\u0648\u0628 \u0641\u064A \u0627\u0644\u0645\u064A\u0639\u0627\u062F\u060C \u0648\u0644\u0648 \u0622\u062E\u0631 \u064A\u0648\u0645 \u062C\u0647 \u0639\u0637\u0644\u0629 \u0631\u0633\u0645\u064A\u0629 \u0623\u0648 \u062C\u0645\u0639\u0629/\u0633\u0628\u062A \u0627\u0644\u062D\u0633\u0627\u0628 \u0628\u064A\u0642\u0648\u0644 \u0643\u062F\u0647 \u0648\u0628\u064A\u062A\u062D\u0631\u0643 \u0644\u0623\u0648\u0644 \u064A\u0648\u0645 \u0639\u0645\u0644." })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)(Vo, { label: "\u0661 \u2014 \u0627\u0644\u0646\u0648\u0639", heading: "\u0627\u062E\u062A\u0627\u0631\u064A \u0627\u0644\u0645\u064A\u0639\u0627\u062F", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("div", { className: "qanun-filter", role: "group", "aria-label": "\u0646\u0648\u0639 \u0627\u0644\u0645\u064A\u0639\u0627\u062F", children: PERIODS.map((p) => /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
+          "button",
+          {
+            type: "button",
+            className: p.id === def.id ? "qanun-textbtn" : "qanun-textbtn is-back",
+            "aria-pressed": p.id === def.id,
+            onClick: () => setPicked(p.id),
+            children: p.label
+          },
+          p.id
+        )) }),
+        /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "qanun-card-box", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("label", { className: "qanun-field", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("span", { className: "qanun-field-label", children: "\u0627\u0644\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0644\u064A \u0628\u062A\u0628\u062F\u0623 \u0645\u0646\u0647 \u0627\u0644\u0645\u062F\u0629" }),
+            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("input", { className: "qanun-ask-input", type: "date", value: start, onChange: (e2) => setStart(e2.target.value) })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(Zo, { children: "\u0644\u0648 \u0645\u0634 \u0639\u0627\u0631\u0641\u0629 \u0627\u0644\u062A\u0627\u0631\u064A\u062E \u0628\u0627\u0644\u0638\u0628\u0637\u060C \u0631\u0627\u062C\u0639\u064A \u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0643\u0645 \u0623\u0648 \u0645\u062D\u0636\u0631 \u0627\u0644\u0625\u0639\u0644\u0627\u0646 \u0627\u0644\u0623\u0648\u0644." })
+        ] })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)(Vo, { label: "\u0662 \u2014 \u0627\u0644\u0646\u062A\u064A\u062C\u0629", heading: "\u0622\u062E\u0631 \u064A\u0648\u0645 \u0641\u064A \u0627\u0644\u0645\u064A\u0639\u0627\u062F", children: [
+        def.unverified ? /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(Go, { title: "\u0645\u0634 \u0628\u0646\u062D\u0633\u0628", tone: "warning", children: def.unverified }) : null,
+        !def.unverified && !check.ok ? /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(Go, { title: "\u0645\u0634 \u0628\u0646\u062D\u0633\u0628", tone: "warning", children: check.why || "\u0645\u0634 \u0642\u0627\u062F\u0631\u064A\u0646 \u0646\u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u0645\u062F\u0629 \u0641\u064A \u0627\u0644\u0646\u0635 \u0627\u0644\u0645\u062D\u0641\u0648\u0638." }) : null,
+        !def.unverified && check.ok && !startDate ? /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("div", { className: "qanun-ask-note", children: "\u062D\u062F\u062F\u064A \u0627\u0644\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0623\u0648\u0644 \u0639\u0634\u0627\u0646 \u062A\u0637\u0644\u0639 \u0627\u0644\u0646\u062A\u064A\u062C\u0629." }) : null,
+        result ? /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "qanun-card-box", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "qanun-result-line", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("b", { children: "\u0627\u0644\u0645\u062F\u0629:" }),
+            " ",
+            def.amount,
+            " ",
+            def.unit === "days" ? "\u064A\u0648\u0645" : "\u0633\u0646\u0629",
+            " \u0645\u0646 ",
+            fmt(startDate)
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "qanun-result-line", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("b", { children: "\u0622\u062E\u0631 \u064A\u0648\u0645:" }),
+            " ",
+            fmt(result.last)
+          ] }),
+          result.rolled.moved > 0 ? /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "qanun-result-line", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("b", { children: "\u0627\u0644\u062A\u062D\u0631\u064A\u0643:" }),
+            " \u0622\u062E\u0631 \u064A\u0648\u0645 \u0648\u0642\u0639 \u0639\u0644\u0649 ",
+            result.rolled.reason,
+            "\u060C \u0641\u0627\u062A\u062D\u0631\u0643 \u0644\u0623\u0648\u0644 \u064A\u0648\u0645 \u0639\u0645\u0644: ",
+            fmt(result.rolled.date),
+            " (\u0645\u0627\u062F\u0629 18 \u0645\u0631\u0627\u0641\u0639\u0627\u062A)"
+          ] }) : /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "qanun-result-line", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("b", { children: "\u0627\u0644\u062A\u062D\u0631\u064A\u0643:" }),
+            " \u0622\u062E\u0631 \u064A\u0648\u0645 \u0645\u0634 \u062C\u0645\u0639\u0629 \u0648\u0644\u0627 \u0633\u0628\u062A \u0648\u0644\u0627 \u0639\u0637\u0644\u0629 \u0648\u0637\u0646\u064A\u0629 \u062B\u0627\u0628\u062A\u0629\u060C \u0641\u0645\u0641\u064A\u0634 \u062A\u062D\u0631\u064A\u0643."
+          ] }),
+          result.holiday ? /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "qanun-ask-note", children: [
+            "\u0622\u062E\u0631 \u064A\u0648\u0645 \u0643\u0627\u0646 ",
+            result.holiday,
+            "."
+          ] }) : null,
+          def.unit === "years" ? /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "qanun-ask-note", children: [
+            "\u062D\u0633\u0627\u0628 \u0627\u0644\u0633\u0646\u0648\u0627\u062A \u0628\u0627\u0644\u062A\u0642\u0648\u064A\u0645: \u0646\u0641\u0633 \u0627\u0644\u064A\u0648\u0645 \u0628\u0639\u062F ",
+            def.amount,
+            " \u0633\u0646\u0629\u060C \u0648\u0645\u0645\u0643\u0646 \u064A\u0641\u0631\u0642 \u064A\u0648\u0645 \u0641\u064A \u0627\u0644\u0633\u0646\u0648\u0627\u062A \u0627\u0644\u0643\u0628\u064A\u0633\u0629 \u2014 \u0631\u0627\u062C\u0639\u064A\u0647."
+          ] }) : null,
+          def.note ? /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("div", { className: "qanun-ask-note", children: def.note }) : null
+        ] }) : null,
+        check.ok ? /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)(Zo, { children: [
+          "\u0627\u0644\u0645\u062F\u0629 \u062F\u064A \u0645\u062D\u0633\u0648\u0628\u0629 \u0645\u0646 \u0646\u0635 \u0627\u0644\u0645\u0627\u062F\u0629 ",
+          def.article,
+          " \u0627\u0644\u0645\u062D\u0641\u0648\u0638 \u0639\u0646\u062F\u0646\u0627 \u2014 \u0627\u0644\u0646\u0635 \u062A\u062D\u062A\u060C \u0631\u0627\u062C\u0639\u064A\u0647 \u0642\u0628\u0644 \u0627\u0644\u0627\u0639\u062A\u0645\u0627\u062F."
+        ] }) : null
+      ] }),
+      !def.unverified && check.articleText ? /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(Vo, { label: "\u0627\u0644\u0633\u0646\u062F", heading: `\u0646\u0635 \u0627\u0644\u0645\u0627\u062F\u0629 ${def.article}`, children: /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "qanun-ask-hit", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "qanun-ask-hit-head", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("span", { className: "qanun-ask-law", children: check.lawTitle }),
+          /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("span", { className: "qanun-ask-art", children: [
+            "\u0645\u0627\u062F\u0629 ",
+            def.article
+          ] })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("div", { className: check.ok ? "qanun-hit-badge is-ok" : "qanun-hit-badge is-warn", children: check.badge }),
+        /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "qanun-hit-meta", children: [
+          "\u0627\u0644\u0645\u0635\u062F\u0631: ",
+          check.source
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("div", { className: "qanun-ask-snippet", children: check.articleText.slice(0, 420) })
+      ] }) }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)(Vo, { label: "\u0627\u0644\u0639\u0637\u0644\u0627\u062A", heading: "\u0625\u064A\u0647 \u0627\u0644\u0644\u064A \u0628\u064A\u062F\u062E\u0644 \u0641\u064A \u0627\u0644\u062D\u0633\u0627\u0628", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("ul", { className: "qanun-list", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("li", { children: "\u0627\u0644\u062C\u0645\u0639\u0629 \u0648\u0627\u0644\u0633\u0628\u062A \u0646\u0647\u0627\u064A\u0629 \u0627\u0644\u0623\u0633\u0628\u0648\u0639\u060C \u0648\u0644\u0648 \u0622\u062E\u0631 \u064A\u0648\u0645 \u0641\u064A\u0647\u0645 \u0628\u064A\u062A\u062D\u0631\u0643 \u0644\u0623\u0648\u0644 \u064A\u0648\u0645 \u0639\u0645\u0644 (\u0645\u0627\u062F\u0629 18 \u0645\u0631\u0627\u0641\u0639\u0627\u062A: \xAB\u0625\u0630\u0627 \u0635\u0627\u062F\u0641 \u0622\u062E\u0631 \u0627\u0644\u0645\u064A\u0639\u0627\u062F \u0639\u0637\u0644\u0629 \u0631\u0633\u0645\u064A\u0629 \u0627\u0645\u062A\u062F \u0625\u0644\u0649 \u0623\u0648\u0644 \u064A\u0648\u0645 \u0639\u0645\u0644 \u0628\u0639\u062F\u0647\u0627\xBB)." }),
+          /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("li", { children: [
+            "\u0627\u0644\u0639\u0637\u0644\u0627\u062A \u0627\u0644\u0648\u0637\u0646\u064A\u0629 \u0627\u0644\u062B\u0627\u0628\u062A\u0629 \u0641\u064A \u0646\u0641\u0633 \u0627\u0644\u064A\u0648\u0645 \u0643\u0644 \u0633\u0646\u0629: ",
+            FIXED_HOLIDAYS.map((h2) => h2.name).join(" \xB7 "),
+            "."
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("li", { children: "\u0627\u0644\u0623\u0639\u064A\u0627\u062F \u0627\u0644\u062F\u064A\u0646\u064A\u0629 (\u0639\u064A\u062F \u0627\u0644\u0641\u0637\u0631 \u0648\u0627\u0644\u0623\u0636\u062D\u0649 \u0648\u0627\u0644\u0645\u0648\u0644\u062F \u0627\u0644\u0646\u0628\u0648\u064A \u0648\u0631\u0623\u0633 \u0627\u0644\u0633\u0646\u0629 \u0627\u0644\u0647\u062C\u0631\u064A\u0629) \u0628\u062A\u062A\u062D\u062F\u062F \u0628\u0642\u0631\u0627\u0631 \u0631\u0633\u0645\u064A \u0643\u0644 \u0633\u0646\u0629\u060C \u0641\u0645\u0634 \u0645\u062D\u0633\u0648\u0628\u0629 \u0647\u0646\u0627 \u2014 \u0631\u0627\u062C\u0639\u064A \u0642\u0631\u0627\u0631 \u0627\u0644\u0639\u0637\u0644\u0629 \u0627\u0644\u0631\u0633\u0645\u064A\u0629 \u0644\u0644\u0633\u0646\u0629 \u0627\u0644\u0644\u064A \u0628\u062A\u062D\u0633\u0628\u064A \u0641\u064A\u0647\u0627." }),
+          /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("li", { children: "\u0645\u064A\u0639\u0627\u062F \u0627\u0644\u0645\u0633\u0627\u0641\u0629 (\u0644\u0648 \u0627\u0644\u0645\u0648\u0643\u0644 \u0645\u0648\u0637\u0646\u0647 \u0628\u0639\u064A\u062F) \u0645\u0634 \u0645\u062D\u0633\u0648\u0628 \u2014 \u0645\u0627\u062F\u0629 16 \u064817 \u0645\u0631\u0627\u0641\u0639\u0627\u062A\u060C \u0648\u0628\u062A\u062D\u062A\u0627\u062C \u062D\u0633\u0627\u0628 \u0644\u0648\u062D\u062F\u0647\u0627." })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(rn, { href: "https://fahmqanon.com/laws/13-1968/18", children: "\u0645\u0627\u062F\u0629 18 \u0645\u0631\u0627\u0641\u0639\u0627\u062A \u0639\u0644\u0649 \u0627\u0644\u0645\u0635\u062F\u0631" })
+      ] })
+    ] });
+  }
+  var APPEAL_KINDS = [
+    { id: "civil-first", label: "\u062D\u0643\u0645 \u0627\u0628\u062A\u062F\u0627\u0626\u064A \u0645\u062F\u0646\u064A \u0623\u0648 \u062A\u062C\u0627\u0631\u064A", periodId: "appeal-civil" },
+    { id: "urgent", label: "\u062D\u0643\u0645 \u0641\u064A \u0645\u0627\u062F\u0629 \u0645\u0633\u062A\u0639\u062C\u0644\u0629", periodId: "appeal-urgent" },
+    { id: "criminal", label: "\u062D\u0643\u0645 \u062C\u0646\u0627\u0626\u064A (\u062C\u0646\u062D \u0623\u0648 \u062C\u0646\u0627\u064A\u0627\u062A)", periodId: "appeal-criminal" },
+    { id: "cassation-civil", label: "\u062D\u0643\u0645 \u0646\u0647\u0627\u0626\u064A \u2014 \u0637\u0639\u0646 \u0628\u0627\u0644\u0646\u0642\u0636 (\u0645\u062F\u0646\u064A)", periodId: "cassation-civil" },
+    { id: "cassation-criminal", label: "\u062D\u0643\u0645 \u0646\u0647\u0627\u0626\u064A \u2014 \u0637\u0639\u0646 \u0628\u0627\u0644\u0646\u0642\u0636 (\u062C\u0646\u0627\u0626\u064A)", periodId: "cassation-criminal" },
+    { id: "other", label: "\u0646\u0648\u0639 \u062A\u0627\u0646\u064A", why: "\u0645\u062F\u0629 \u0627\u0644\u0637\u0639\u0646 \u0641\u064A \u0627\u0644\u0646\u0648\u0639 \u062F\u0647 \u0645\u0634 \u0645\u0648\u062B\u0651\u0642\u0629 \u0639\u0646\u062F\u0646\u0627 \u062C\u0648\u0647 \u0627\u0644\u0635\u0641\u062D\u0629\u060C \u0641\u0645\u0634 \u0628\u0646\u062D\u0633\u0628." }
+  ];
+  function appealDeadline(kindId, dateISO) {
+    const kind = APPEAL_KINDS.find((k3) => k3.id === kindId);
+    if (!kind) return { ok: false, why: "\u0627\u062E\u062A\u0627\u0631\u064A \u0646\u0648\u0639 \u0627\u0644\u062D\u0643\u0645 \u0627\u0644\u0623\u0648\u0644." };
+    if (!kind.periodId) return { ok: false, why: kind.why || "\u0645\u0634 \u0628\u0646\u062D\u0633\u0628." };
+    const period = PERIODS.find((p) => p.id === kind.periodId);
+    if (!period) return { ok: false, why: "\u0645\u0634 \u0628\u0646\u062D\u0633\u0628." };
+    if (period.unverified) return { ok: false, why: period.unverified };
+    const check = checkArticle(period);
+    if (!check.ok) return { ok: false, why: check.why || "\u0645\u0634 \u0642\u0627\u062F\u0631\u064A\u0646 \u0646\u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u0645\u062F\u0629 \u0641\u064A \u0627\u0644\u0646\u0635 \u0627\u0644\u0645\u062D\u0641\u0648\u0638." };
+    const start = parseDate(dateISO);
+    if (!start) return { ok: false, why: "\u062D\u062F\u062F\u064A \u062A\u0627\u0631\u064A\u062E \u0627\u0644\u062D\u0643\u0645." };
+    const last = addPeriod(start, period.amount, period.unit);
+    const rolled = rollForward(last);
+    const today2 = /* @__PURE__ */ new Date();
+    const a = new Date(today2.getFullYear(), today2.getMonth(), today2.getDate());
+    const b = new Date(rolled.date.getFullYear(), rolled.date.getMonth(), rolled.date.getDate());
+    const daysLeft = Math.round((b.getTime() - a.getTime()) / 864e5);
+    return {
+      ok: true,
+      estimated: true,
+      estimateNote: "\u0627\u0644\u0645\u064A\u0639\u0627\u062F \u062F\u0647 \u062A\u0642\u062F\u064A\u0631\u064A: \u0645\u062D\u0633\u0648\u0628 \u0645\u0646 \u062A\u0627\u0631\u064A\u062E \u0627\u0644\u062D\u0643\u0645\u060C \u0648\u0627\u0644\u0645\u0627\u062F\u0629 213 \u0628\u062A\u0628\u062F\u0623 \u0627\u0644\u0645\u064A\u0639\u0627\u062F \u0645\u0646 \u062A\u0627\u0631\u064A\u062E \u0625\u0639\u0644\u0627\u0646 \u0627\u0644\u062D\u0643\u0645 \u0641\u064A \u062D\u0627\u0644\u0627\u062A \u0627\u0644\u062A\u062E\u0644\u0641 \u0639\u0646 \u0627\u0644\u062D\u0636\u0648\u0631\u060C \u0648\u0627\u0644\u0645\u0627\u062F\u0629 18 \u0628\u062A\u0645\u062F \u0622\u062E\u0631 \u064A\u0648\u0645 \u0644\u0648 \u0648\u0642\u0639 \u0639\u0637\u0644\u0629 \u0631\u0633\u0645\u064A\u0629. \u0623\u0643\u062F\u064A \u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0625\u0639\u0644\u0627\u0646 \u0623\u0648 \u0627\u0643\u062A\u0628\u064A \u0627\u0644\u0645\u064A\u0639\u0627\u062F \u0628\u0646\u0641\u0633\u0643 \u0642\u0628\u0644 \u0627\u0644\u0627\u0639\u062A\u0645\u0627\u062F.",
+      last: rolled.date,
+      lastLabel: fmt(rolled.date),
+      daysLeft,
+      article: period.article,
+      lawTitle: check.lawTitle,
+      badge: check.badge,
+      source: check.source,
+      amountLabel: `${period.amount} ${period.unit === "days" ? "\u064A\u0648\u0645" : "\u0633\u0646\u0629"}`
+    };
+  }
+
+  // src/judgments.tsx
+  var import_jsx_runtime35 = __toESM(require_jsx_runtime());
+  var KEY3 = "janet-judgments-v1";
+  function load3() {
+    try {
+      const raw = store.getItem(KEY3);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  }
+  function persist3(list) {
+    store.setItem(KEY3, JSON.stringify(list));
+  }
+  function uid2() {
+    return "j" + Math.random().toString(36).slice(2, 9);
+  }
+  function loadCases() {
+    try {
+      const raw = store.getItem("janet-cases-v1");
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  }
+  function arDate3(iso2) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso2 || "");
+    if (!m) return "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F";
+    const months = ["\u064A\u0646\u0627\u064A\u0631", "\u0641\u0628\u0631\u0627\u064A\u0631", "\u0645\u0627\u0631\u0633", "\u0623\u0628\u0631\u064A\u0644", "\u0645\u0627\u064A\u0648", "\u064A\u0648\u0646\u064A\u0648", "\u064A\u0648\u0644\u064A\u0648", "\u0623\u063A\u0633\u0637\u0633", "\u0633\u0628\u062A\u0645\u0628\u0631", "\u0623\u0643\u062A\u0648\u0628\u0631", "\u0646\u0648\u0641\u0645\u0628\u0631", "\u062F\u064A\u0633\u0645\u0628\u0631"];
+    return `${Number(m[3])} ${months[Number(m[2]) - 1]} ${m[1]}`;
+  }
+  function monthKey(iso2) {
+    const m = /^(\d{4})-(\d{2})/.exec(iso2 || "");
+    return m ? `${m[1]}-${m[2]}` : "";
+  }
+  function money(v3) {
+    const n = Number(String(v3 || "").replace(/[^\d.]/g, ""));
+    if (!isFinite(n) || n <= 0) return "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F";
+    return n.toLocaleString("ar-EG");
+  }
+  var EMPTY3 = {
+    id: "",
+    ref: "",
+    court: "",
+    judgmentDate: "",
+    operative: "",
+    appealKind: "\u0644\u0627 \u064A\u0648\u062C\u062F",
+    appealDate: "",
+    appealResult: "",
+    amount: "",
+    favor: "\u0644\u0635\u0627\u0644\u062D \u0627\u0644\u0639\u0645\u064A\u0644",
+    notes: "",
+    updatedAt: ""
+  };
+  var FAVORS = ["\u0644\u0635\u0627\u0644\u062D \u0627\u0644\u0639\u0645\u064A\u0644", "\u0636\u062F \u0627\u0644\u0639\u0645\u064A\u0644", "\u062C\u0632\u0626\u064A"];
+  var APPEALS = ["\u0644\u0627 \u064A\u0648\u062C\u062F", "\u0627\u0633\u062A\u0626\u0646\u0627\u0641", "\u0646\u0642\u0636", "\u0627\u0644\u062A\u0645\u0627\u0633", "\u0637\u0639\u0646 \u062F\u0633\u062A\u0648\u0631\u064A"];
+  var APPEAL_TO_KIND = {
+    "\u0627\u0633\u062A\u0626\u0646\u0627\u0641": "civil-first",
+    "\u0646\u0642\u0636": "cassation-civil",
+    "\u0627\u0644\u062A\u0645\u0627\u0633": "other",
+    "\u0637\u0639\u0646 \u062F\u0633\u062A\u0648\u0631\u064A": "other"
+  };
+  function appealLine(appealKind, judgmentDate) {
+    if (!appealKind || appealKind === "\u0644\u0627 \u064A\u0648\u062C\u062F") return { ok: false, text: "" };
+    const kindId = APPEAL_TO_KIND[appealKind] || "other";
+    const r = appealDeadline(kindId, judgmentDate);
+    if (!r.ok) return { ok: false, text: r.why || "\u0645\u0634 \u0628\u0646\u062D\u0633\u0628 \u0627\u0644\u0646\u0648\u0639 \u062F\u0647." };
+    return {
+      ok: true,
+      text: `\u0622\u062E\u0631 \u0645\u064A\u0639\u0627\u062F \u0637\u0639\u0646 \u062A\u0642\u062F\u064A\u0631\u064A: ${r.lastLabel}${r.daysLeft !== void 0 ? r.daysLeft >= 0 ? ` (\u0641\u0627\u0636\u0644 ${r.daysLeft} \u064A\u0648\u0645)` : ` (\u0641\u0627\u062A \u0628\u0640 ${Math.abs(r.daysLeft)} \u064A\u0648\u0645)` : ""} \u2014 \u0645\u062D\u0633\u0648\u0628 \u0645\u0646 \u062A\u0627\u0631\u064A\u062E \u0627\u0644\u062D\u0643\u0645\u060C \u0645 ${r.article}\u061B \u0631\u0627\u062C\u0639\u064A \u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0625\u0639\u0644\u0627\u0646 \u0642\u0628\u0644 \u0627\u0644\u0627\u0639\u062A\u0645\u0627\u062F.`
+    };
+  }
+  function Judgments() {
+    const [list, setList] = import_react37.default.useState(() => load3());
+    const [draft, setDraft] = import_react37.default.useState(null);
+    const [msg, setMsg] = import_react37.default.useState("");
+    const [month, setMonth] = import_react37.default.useState(() => {
+      const d = /* @__PURE__ */ new Date();
+      const p = (n) => n < 10 ? "0" + n : String(n);
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}`;
+    });
+    const save3 = (next) => {
+      setList(next);
+      persist3(next);
+    };
+    const submit = () => {
+      if (!draft) return;
+      if (!draft.ref.trim() || !draft.judgmentDate) {
+        setMsg("\u0645\u0631\u062C\u0639 \u0627\u0644\u0642\u0636\u064A\u0629 \u0648\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u062D\u0643\u0645 \u0645\u0637\u0644\u0648\u0628\u064A\u0646.");
+        return;
+      }
+      const rec = { ...draft, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+      if (rec.id) {
+        save3(list.map((x2) => x2.id === rec.id ? rec : x2));
+        setMsg("\u0627\u062A\u062D\u062F\u0651\u062B \u0627\u0644\u062D\u0643\u0645.");
+      } else {
+        save3([{ ...rec, id: uid2() }, ...list]);
+        setMsg("\u0627\u062A\u0636\u0627\u0641 \u0627\u0644\u062D\u0643\u0645.");
+      }
+      setDraft(null);
+    };
+    const remove = (id2) => {
+      save3(list.filter((x2) => x2.id !== id2));
+      setMsg("\u0627\u062A\u0645\u0633\u062D \u0645\u0646 \u0627\u0644\u0633\u062C\u0644.");
+    };
+    const inMonth = list.filter((x2) => monthKey(x2.judgmentDate) === month);
+    const cases = loadCases();
+    const newCases = cases.filter((c) => monthKey(c.firstSession) === month);
+    const forClient = inMonth.filter((x2) => x2.favor === "\u0644\u0635\u0627\u0644\u062D \u0627\u0644\u0639\u0645\u064A\u0644");
+    const against = inMonth.filter((x2) => x2.favor === "\u0636\u062F \u0627\u0644\u0639\u0645\u064A\u0644");
+    const partial = inMonth.filter((x2) => x2.favor === "\u062C\u0632\u0626\u064A");
+    const exposure = against.reduce((s, x2) => s + (Number(String(x2.amount || "").replace(/[^\d.]/g, "")) || 0), 0);
+    const pendingAppeals = list.filter((x2) => x2.appealKind && x2.appealKind !== "\u0644\u0627 \u064A\u0648\u062C\u062F" && !x2.appealResult);
+    const exportReport = () => {
+      const blocks = [
+        { text: "\u062A\u0642\u0631\u064A\u0631 \u0634\u0647\u0631\u064A \u2014 \u0627\u0644\u0623\u062D\u0643\u0627\u0645 \u0648\u0627\u0644\u0637\u0639\u0648\u0646", kind: "title" },
+        { text: `\u0627\u0644\u0634\u0647\u0631: ${month}`, kind: "small" },
+        { text: `\u0627\u0644\u0642\u0636\u0627\u064A\u0627 \u0627\u0644\u062C\u062F\u064A\u062F\u0629 \u0641\u064A \u0627\u0644\u0634\u0647\u0631: ${newCases.length}`, kind: "body" },
+        { text: `\u0627\u0644\u0623\u062D\u0643\u0627\u0645 \u0627\u0644\u0635\u0627\u062F\u0631\u0629 \u0641\u064A \u0627\u0644\u0634\u0647\u0631: ${inMonth.length}`, kind: "body" },
+        { text: `\u0623\u062D\u0643\u0627\u0645 \u0644\u0635\u0627\u0644\u062D \u0627\u0644\u0639\u0645\u064A\u0644: ${forClient.length} \xB7 \u062C\u0632\u0626\u064A\u0629: ${partial.length} \xB7 \u0636\u062F \u0627\u0644\u0639\u0645\u064A\u0644: ${against.length}`, kind: "body" },
+        { text: `\u0627\u0644\u062A\u0639\u0631\u0636 \u0627\u0644\u0645\u0627\u0644\u064A (\u0623\u062D\u0643\u0627\u0645 \u0636\u062F \u0627\u0644\u0639\u0645\u064A\u0644): ${exposure ? exposure.toLocaleString("ar-EG") : "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F"}`, kind: "body" },
+        { text: `\u0637\u0639\u0648\u0646 \u0645\u0641\u062A\u0648\u062D\u0629 \u0628\u062F\u0648\u0646 \u0646\u062A\u064A\u062C\u0629: ${pendingAppeals.length}`, kind: "body" },
+        { text: "\u062A\u0641\u0635\u064A\u0644 \u0627\u0644\u0623\u062D\u0643\u0627\u0645", kind: "head" }
+      ];
+      for (const j of inMonth) {
+        blocks.push({ text: `${j.ref} \u2014 ${j.court || "\u0645\u062D\u0643\u0645\u0629 \u063A\u064A\u0631 \u0645\u062D\u062F\u062F\u0629"} \u2014 ${arDate3(j.judgmentDate)} \u2014 ${j.favor}${j.amount ? " \u2014 " + j.amount : ""}`, kind: "body" });
+        if (j.operative) blocks.push({ text: `\u0627\u0644\u0645\u0646\u0637\u0648\u0642: ${j.operative}`, kind: "small" });
+        if (j.appealKind !== "\u0644\u0627 \u064A\u0648\u062C\u062F") blocks.push({ text: `\u0627\u0644\u0637\u0639\u0646: ${j.appealKind}${j.appealResult ? " \u2014 \u0627\u0644\u0646\u062A\u064A\u062C\u0629: " + j.appealResult : " \u2014 \u0644\u0633\u0647 \u0628\u062F\u0648\u0646 \u0646\u062A\u064A\u062C\u0629"}`, kind: "small" });
+      }
+      if (pendingAppeals.length) {
+        blocks.push({ text: "\u0637\u0639\u0648\u0646 \u0645\u0641\u062A\u0648\u062D\u0629", kind: "head" });
+        for (const p of pendingAppeals) blocks.push({ text: `${p.ref} \u2014 ${p.appealKind}${p.appealDate ? " \u2014 " + arDate3(p.appealDate) : ""}`, kind: "body" });
+      }
+      downloadDocx(`\u062A\u0642\u0631\u064A\u0631-${month}`, blocks);
+      setMsg("\u0627\u062A\u0648\u0644\u0651\u062F \u0627\u0644\u062A\u0642\u0631\u064A\u0631 \u0648\u0646\u0632\u0644 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632.");
+    };
+    const field = (label, node) => /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("label", { className: "qanun-field", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("span", { className: "qanun-field-label", children: label }),
+      node
+    ] });
+    return /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)(import_jsx_runtime35.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(Go, { title: "\u0627\u0644\u062A\u0642\u0631\u064A\u0631 \u0628\u064A\u062A\u0648\u0644\u062F \u0645\u0646 \u0627\u0644\u0633\u062C\u0644", tone: "note", children: "\u0643\u0644 \u062D\u0643\u0645 \u0628\u062A\u0633\u062C\u0651\u0644\u064A\u0647 \u0647\u0646\u0627 \u0628\u064A\u062F\u062E\u0644 \u062A\u0642\u0631\u064A\u0631 \u0627\u0644\u0634\u0647\u0631 \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627. \xAB\u0627\u0644\u0642\u0636\u0627\u064A\u0627 \u0627\u0644\u062C\u062F\u064A\u062F\u0629\xBB \u0628\u062A\u062A\u062D\u0633\u0628 \u0645\u0646 \u062A\u0627\u0631\u064A\u062E \u0623\u0648\u0644 \u062C\u0644\u0633\u0629 \u0641\u064A \u062A\u0627\u0628 \xAB\u0642\u0636\u0627\u064A\u0627\u064A\xBB\u060C \u0641\u0644\u0648 \u0627\u0644\u0633\u062C\u0644\u064A\u0646 \u0645\u062A\u0643\u0627\u0645\u0644\u064A\u0646 \u0627\u0644\u062A\u0642\u0631\u064A\u0631 \u064A\u0637\u0644\u0639 \u062C\u0627\u0647\u0632 \u0645\u0646 \u063A\u064A\u0631 \u0623\u064A \u0625\u062F\u062E\u0627\u0644 \u0625\u0636\u0627\u0641\u064A." }),
+      /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)(Vo, { label: `${list.length} \u062D\u0643\u0645\u064B\u0627`, heading: "\u0633\u062C\u0644 \u0627\u0644\u0623\u062D\u0643\u0627\u0645 \u0648\u0627\u0644\u0637\u0639\u0648\u0646", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("div", { className: "qanun-contract-actions", children: /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("button", { type: "button", className: "qanun-textbtn is-strong", onClick: () => {
+          setDraft({ ...EMPTY3 });
+          setMsg("");
+        }, children: "\u0625\u0636\u0627\u0641\u0629 \u062D\u0643\u0645" }) }),
+        msg ? /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("div", { className: "qanun-contract-msg", children: msg }) : null,
+        draft ? /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: "qanun-card-box", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: "qanun-form-grid", children: [
+            field("\u0645\u0631\u062C\u0639 \u0627\u0644\u0642\u0636\u064A\u0629", /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("input", { className: "qanun-ask-input", value: draft.ref, onChange: (e2) => setDraft({ ...draft, ref: e2.target.value }), placeholder: "\u0631\u0642\u0645 \u0627\u0644\u0642\u0636\u064A\u0629 \u0623\u0648 \u0645\u0631\u062C\u0639 \u0627\u0644\u0645\u0644\u0641" })),
+            field("\u0627\u0644\u0645\u062D\u0643\u0645\u0629", /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("input", { className: "qanun-ask-input", value: draft.court, onChange: (e2) => setDraft({ ...draft, court: e2.target.value }) })),
+            field("\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u062D\u0643\u0645", /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("input", { className: "qanun-ask-input", type: "date", value: draft.judgmentDate, onChange: (e2) => setDraft({ ...draft, judgmentDate: e2.target.value }) })),
+            field("\u0627\u0644\u0645\u0628\u0644\u063A \u0627\u0644\u0645\u062D\u0643\u0648\u0645 \u0628\u0647", /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("input", { className: "qanun-ask-input", inputMode: "decimal", value: draft.amount, onChange: (e2) => setDraft({ ...draft, amount: e2.target.value }), placeholder: "\u0623\u0631\u0642\u0627\u0645 \u0628\u0633" })),
+            field("\u0641\u064A \u0635\u0627\u0644\u062D \u0645\u064A\u0646", /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("select", { className: "qanun-ask-input", value: draft.favor, onChange: (e2) => setDraft({ ...draft, favor: e2.target.value }), children: FAVORS.map((f3) => /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("option", { value: f3, children: f3 }, f3)) })),
+            field("\u0646\u0648\u0639 \u0627\u0644\u0637\u0639\u0646", /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("select", { className: "qanun-ask-input", value: draft.appealKind, onChange: (e2) => setDraft({ ...draft, appealKind: e2.target.value }), children: APPEALS.map((a) => /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("option", { value: a, children: a }, a)) })),
+            field("\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0637\u0639\u0646", /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("input", { className: "qanun-ask-input", type: "date", value: draft.appealDate, onChange: (e2) => setDraft({ ...draft, appealDate: e2.target.value }) })),
+            field("\u0646\u062A\u064A\u062C\u0629 \u0627\u0644\u0637\u0639\u0646", /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("input", { className: "qanun-ask-input", value: draft.appealResult, onChange: (e2) => setDraft({ ...draft, appealResult: e2.target.value }), placeholder: "\u062A\u0623\u064A\u064A\u062F / \u0625\u0644\u063A\u0627\u0621 / \u062A\u0639\u062F\u064A\u0644 / \u0642\u064A\u062F \u0627\u0644\u0646\u0638\u0631" }))
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("label", { className: "qanun-field", style: { marginTop: 8 }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("span", { className: "qanun-field-label", children: "\u0645\u0646\u0637\u0648\u0642 \u0627\u0644\u062D\u0643\u0645" }),
+            /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("textarea", { className: "qanun-textarea", rows: 3, value: draft.operative, onChange: (e2) => setDraft({ ...draft, operative: e2.target.value }) })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: "qanun-contract-actions", style: { marginTop: 10 }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("button", { type: "button", className: "qanun-textbtn is-strong", onClick: submit, children: draft.id ? "\u062D\u0641\u0638 \u0627\u0644\u062A\u0639\u062F\u064A\u0644" : "\u062D\u0641\u0638 \u0627\u0644\u062D\u0643\u0645" }),
+            /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => {
+              setDraft(null);
+              setMsg("");
+            }, children: "\u0625\u0644\u063A\u0627\u0621" })
+          ] })
+        ] }) : null,
+        !list.length && !draft ? /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("div", { className: "qanun-svc-empty", children: "\u0645\u0641\u064A\u0634 \u0623\u062D\u0643\u0627\u0645 \u0645\u0633\u062C\u0644\u0629. \u0627\u0636\u063A\u0637\u064A \xAB\u0625\u0636\u0627\u0641\u0629 \u062D\u0643\u0645\xBB." }) : null,
+        list.map((j) => /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: "qanun-card-box qanun-contract", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: "qanun-contract-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("b", { children: j.ref }),
+            /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("span", { className: `qanun-law-state ${j.favor === "\u0644\u0635\u0627\u0644\u062D \u0627\u0644\u0639\u0645\u064A\u0644" ? "is-ok" : j.favor === "\u0636\u062F \u0627\u0644\u0639\u0645\u064A\u0644" ? "is-dead" : "is-pending"}`, children: j.favor })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: "qanun-contract-meta", children: [
+            j.court || "\u0645\u062D\u0643\u0645\u0629 \u063A\u064A\u0631 \u0645\u062D\u062F\u062F\u0629",
+            " \xB7 \u062D\u0643\u0645 \u0628\u062A\u0627\u0631\u064A\u062E ",
+            arDate3(j.judgmentDate),
+            " \xB7 \u0627\u0644\u0645\u0628\u0644\u063A: ",
+            money(j.amount)
+          ] }),
+          j.operative ? /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("div", { className: "qanun-contract-duties", children: j.operative }) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: "qanun-contract-meta", children: [
+            "\u0627\u0644\u0637\u0639\u0646: ",
+            j.appealKind,
+            j.appealKind !== "\u0644\u0627 \u064A\u0648\u062C\u062F" ? ` \xB7 ${j.appealDate ? arDate3(j.appealDate) : "\u062A\u0627\u0631\u064A\u062E \u063A\u064A\u0631 \u0645\u062D\u062F\u062F"} \xB7 \u0627\u0644\u0646\u062A\u064A\u062C\u0629: ${j.appealResult || "\u0644\u0633\u0647 \u0628\u062F\u0648\u0646 \u0646\u062A\u064A\u062C\u0629"}` : "",
+            (() => {
+              const al2 = appealLine(j.appealKind, j.judgmentDate);
+              return al2.text ? /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("div", { className: al2.ok ? "qanun-appeal-line" : "qanun-appeal-line is-near", children: al2.text }) : null;
+            })()
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: "qanun-contract-actions", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => {
+              setDraft({ ...j });
+              setMsg("");
+            }, children: "\u062A\u0639\u062F\u064A\u0644" }),
+            /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => remove(j.id), children: "\u0645\u0633\u062D" })
+          ] })
+        ] }, j.id))
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)(Vo, { label: `\u0634\u0647\u0631 ${month}`, heading: "\u0627\u0644\u062A\u0642\u0631\u064A\u0631 \u0627\u0644\u0634\u0647\u0631\u064A \u0644\u0644\u0625\u062F\u0627\u0631\u0629", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: "qanun-contract-actions", children: [
+          field("\u0627\u0644\u0634\u0647\u0631", /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("input", { className: "qanun-ask-input", type: "month", value: month, onChange: (e2) => setMonth(e2.target.value) })),
+          /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("button", { type: "button", className: "qanun-textbtn is-strong", onClick: exportReport, children: "\u0648\u0644\u0651\u062F\u064A \u0627\u0644\u062A\u0642\u0631\u064A\u0631 (Word)" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: "qanun-card-box", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: "qanun-contract-meta", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("b", { children: "\u0627\u0644\u0642\u0636\u0627\u064A\u0627 \u0627\u0644\u062C\u062F\u064A\u062F\u0629:" }),
+            " ",
+            newCases.length
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: "qanun-contract-meta", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("b", { children: "\u0627\u0644\u0623\u062D\u0643\u0627\u0645 \u0627\u0644\u0635\u0627\u062F\u0631\u0629:" }),
+            " ",
+            inMonth.length,
+            " \u2014 \u0644\u0635\u0627\u0644\u062D \u0627\u0644\u0639\u0645\u064A\u0644 ",
+            forClient.length,
+            " \xB7 \u062C\u0632\u0626\u064A\u0629 ",
+            partial.length,
+            " \xB7 \u0636\u062F \u0627\u0644\u0639\u0645\u064A\u0644 ",
+            against.length
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: "qanun-contract-meta", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("b", { children: "\u0627\u0644\u062A\u0639\u0631\u0636 \u0627\u0644\u0645\u0627\u0644\u064A:" }),
+            " ",
+            exposure ? exposure.toLocaleString("ar-EG") : "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F",
+            " ",
+            /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("span", { className: "qanun-src", children: "(\u0645\u062C\u0645\u0648\u0639 \u0645\u0628\u0627\u0644\u063A \u0627\u0644\u0623\u062D\u0643\u0627\u0645 \u0636\u062F \u0627\u0644\u0639\u0645\u064A\u0644 \u0641\u064A \u0627\u0644\u0634\u0647\u0631)" })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: "qanun-contract-meta", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("b", { children: "\u0637\u0639\u0648\u0646 \u0645\u0641\u062A\u0648\u062D\u0629 \u0628\u062F\u0648\u0646 \u0646\u062A\u064A\u062C\u0629:" }),
+            " ",
+            pendingAppeals.length
+          ] })
+        ] }),
+        newCases.length ? /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)(import_jsx_runtime35.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(Zo, { children: "\u0627\u0644\u0642\u0636\u0627\u064A\u0627 \u0627\u0644\u062C\u062F\u064A\u062F\u0629 \u0641\u064A \u0627\u0644\u0634\u0647\u0631 (\u0645\u0646 \u062A\u0627\u0628 \xAB\u0642\u0636\u0627\u064A\u0627\u064A\xBB)" }),
+          newCases.map((c) => /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: "qanun-contract-meta", children: [
+            c.number,
+            " \u2014 ",
+            c.court,
+            " \u2014 \u0623\u0648\u0644 \u062C\u0644\u0633\u0629 ",
+            arDate3(c.firstSession)
+          ] }, c.id))
+        ] }) : null
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(Zo, { children: "\xAB\u0627\u0644\u062A\u0639\u0631\u0636 \u0627\u0644\u0645\u0627\u0644\u064A\xBB \u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u0645\u0628\u0627\u0644\u063A \u0627\u0644\u0645\u0633\u062C\u0644\u0629 \u0639\u0644\u0649 \u0627\u0644\u0623\u062D\u0643\u0627\u0645 \u0627\u0644\u0644\u064A \u0636\u062F \u0627\u0644\u0639\u0645\u064A\u0644 \u0641\u064A \u0627\u0644\u0634\u0647\u0631 \u0627\u0644\u0645\u062E\u062A\u0627\u0631\u061B \u0627\u0644\u0645\u0628\u0627\u0644\u063A \u0627\u0644\u0644\u064A \u0645\u0634 \u0645\u0643\u062A\u0648\u0628\u0629 \u0628\u062A\u062A\u0633\u062C\u0644 \xAB\u063A\u064A\u0631 \u0645\u062D\u062F\u062F\xBB \u0648\u0645\u0634 \u0628\u062A\u062A\u062D\u0633\u0628." })
+    ] });
+  }
+
+  // src/docs.tsx
+  var import_react38 = __toESM(require_react());
+
+  // src/casedocs.ts
+  var KEY4 = "janet-casedocs-v1";
+  var CASES = "janet-cases-v1";
+  function loadCaseDocs() {
+    try {
+      const raw = store.getItem(KEY4);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  }
+  function saveCaseDoc(doc) {
+    const rec = {
+      ...doc,
+      id: "d" + Math.random().toString(36).slice(2, 9),
+      when: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)
+    };
+    const next = [rec, ...loadCaseDocs()].slice(0, 500);
+    store.setItem(KEY4, JSON.stringify(next));
+    return rec;
+  }
+  function removeCaseDoc(id2) {
+    store.setItem(KEY4, JSON.stringify(loadCaseDocs().filter((d) => d.id !== id2)));
+  }
+  function caseOptions() {
+    try {
+      const raw = store.getItem(CASES);
+      const arr = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(arr)) return [];
+      return arr.map((c) => {
+        const num2 = String(c.number || "");
+        const yr2 = String(c.year || "");
+        const court = String(c.court || "");
+        const client = String(c.client || "");
+        const head = num2 ? `\u0642\u0636\u064A\u0629 ${num2}${yr2 ? " / " + yr2 : ""}` : "\u0642\u0636\u064A\u0629 \u0628\u062F\u0648\u0646 \u0631\u0642\u0645";
+        return { id: String(c.id || ""), label: [head, client, court].filter(Boolean).join(" \u2014 ") };
+      }).filter((c) => c.id);
+    } catch {
+      return [];
+    }
+  }
+
+  // src/docs.tsx
+  var import_jsx_runtime36 = __toESM(require_jsx_runtime());
+  var BLANK = "................";
+  var DRAFT_KEY = "janet-docs-v1";
+  function v(map, k3) {
+    const s = (map[k3] || "").trim();
+    return s || BLANK;
+  }
+  var POA = {
+    key: "poa",
+    title: "\u062A\u0648\u0643\u064A\u0644 \u062E\u0627\u0635",
+    sub: "\u0644\u0645\u0648\u0643\u0644 \u064A\u0641\u0648\u0651\u0636 \u0645\u062D\u0627\u0645\u064A\u064B\u0627 \u0641\u064A \u0648\u0627\u0642\u0639\u0629 \u0623\u0648 \u062F\u0639\u0648\u0649 \u0645\u062D\u062F\u062F\u0629.",
+    basis: "\u0647\u064A\u0643\u0644 \u0639\u0627\u0645 \u0644\u0644\u062A\u062D\u0631\u064A\u0631\u060C \u0648\u0644\u0627 \u064A\u064F\u063A\u0646\u064A \u0639\u0646 \u0635\u064A\u063A\u0629 \u0645\u0643\u062A\u0628 \u0627\u0644\u062A\u0648\u062B\u064A\u0642. \u0627\u0644\u062A\u0648\u0643\u064A\u0644 \u0644\u0627 \u064A\u064F\u0633\u062A\u062E\u062F\u0645 \u0625\u0644\u0627 \u0628\u0639\u062F \u062A\u0648\u062B\u064A\u0642\u0647.",
+    fileBase: "\u062A\u0648\u0643\u064A\u0644-\u062E\u0627\u0635",
+    fields: [
+      { key: "mName", label: "\u0627\u0633\u0645 \u0627\u0644\u0645\u0648\u0643\u0650\u0651\u0644", placeholder: "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0631\u0628\u0627\u0639\u064A" },
+      { key: "mId", label: "\u0628\u0637\u0627\u0642\u0629 \u0627\u0644\u0645\u0648\u0643\u0650\u0651\u0644", placeholder: "14 \u0631\u0642\u0645\u064B\u0627" },
+      { key: "mAddr", label: "\u0645\u062D\u0644 \u0625\u0642\u0627\u0645\u0629 \u0627\u0644\u0645\u0648\u0643\u0650\u0651\u0644", placeholder: "\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0628\u0627\u0644\u062A\u0641\u0635\u064A\u0644", wide: true },
+      { key: "aName", label: "\u0627\u0633\u0645 \u0627\u0644\u0645\u0648\u0643\u064E\u0651\u0644 \u0644\u0647 (\u0627\u0644\u0645\u062D\u0627\u0645\u064A)", placeholder: "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0631\u0628\u0627\u0639\u064A" },
+      { key: "aId", label: "\u0628\u0637\u0627\u0642\u0629 \u0627\u0644\u0645\u0648\u0643\u064E\u0651\u0644 \u0644\u0647", placeholder: "14 \u0631\u0642\u0645\u064B\u0627" },
+      { key: "aAddr", label: "\u0645\u062D\u0644 \u0625\u0642\u0627\u0645\u0629 \u0627\u0644\u0645\u0648\u0643\u064E\u0651\u0644 \u0644\u0647", placeholder: "\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0628\u0627\u0644\u062A\u0641\u0635\u064A\u0644", wide: true },
+      { key: "subject", label: "\u0627\u0644\u0645\u0648\u0636\u0648\u0639", placeholder: "\u0627\u0644\u0642\u0636\u064A\u0629 \u0623\u0648 \u0627\u0644\u0648\u0627\u0642\u0639\u0629 \u0627\u0644\u0645\u062D\u062F\u062F\u0629", wide: true },
+      { key: "scope", label: "\u0646\u0637\u0627\u0642 \u0627\u0644\u062A\u0648\u0643\u064A\u0644", placeholder: "\u0645\u062B\u0627\u0644: \u0627\u0644\u0642\u0636\u064A\u0629 \u0631\u0642\u0645 \u2026 \u0644\u0633\u0646\u0629 \u2026 \u0623\u0645\u0627\u0645 \u0645\u062D\u0643\u0645\u0629 \u2026", wide: true, area: true },
+      { key: "powers", label: "\u0627\u0644\u0635\u0644\u0627\u062D\u064A\u0627\u062A", placeholder: "\u062D\u0636\u0648\u0631 \u0627\u0644\u062C\u0644\u0633\u0627\u062A\u060C \u062A\u0642\u062F\u064A\u0645 \u0627\u0644\u0645\u0630\u0643\u0631\u0627\u062A\u060C \u0627\u0644\u0637\u0639\u0646\u060C \u0627\u0644\u0635\u0644\u062D\u2026", wide: true, area: true },
+      { key: "term", label: "\u0627\u0644\u0645\u062F\u0629", placeholder: "\u062D\u062A\u0649 \u0627\u0646\u062A\u0647\u0627\u0621 \u0627\u0644\u0642\u0636\u064A\u0629 / \u0633\u0646\u0629" },
+      { key: "notary", label: "\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u062A\u0648\u062B\u064A\u0642", placeholder: "\u0645\u0643\u062A\u0628 \u062A\u0648\u062B\u064A\u0642 \u2026 / \u0645\u0646\u0635\u0629 \u0645\u0635\u0631 \u0627\u0644\u0631\u0642\u0645\u064A\u0629" },
+      { key: "date", label: "\u0627\u0644\u062A\u0627\u0631\u064A\u062E", placeholder: "\u0645\u062B\u0627\u0644: 20 \u062F\u064A\u0633\u0645\u0628\u0631 2026", wide: true }
+    ],
+    build: (m) => `\u062A\u0648\u0643\u064A\u0644 \u062E\u0627\u0635
+
+\u0627\u0644\u0645\u0648\u0643\u0650\u0651\u0644: ${v(m, "mName")} \u2014 \u0628\u0637\u0627\u0642\u0629 \u0631\u0642\u0645 \u0642\u0648\u0645\u064A: ${v(m, "mId")} \u2014 \u0627\u0644\u0645\u0642\u064A\u0645: ${v(m, "mAddr")}
+\u0627\u0644\u0645\u0648\u0643\u064E\u0651\u0644 \u0644\u0647: ${v(m, "aName")} \u2014 \u0628\u0637\u0627\u0642\u0629 \u0631\u0642\u0645 \u0642\u0648\u0645\u064A: ${v(m, "aId")} \u2014 \u0627\u0644\u0645\u0642\u064A\u0645: ${v(m, "aAddr")}
+\u0627\u0644\u0645\u0648\u0636\u0648\u0639: ${v(m, "subject")}
+\u0646\u0637\u0627\u0642 \u0627\u0644\u062A\u0648\u0643\u064A\u0644: ${v(m, "scope")}
+\u0627\u0644\u0635\u0644\u0627\u062D\u064A\u0627\u062A: ${v(m, "powers")}
+\u0627\u0644\u0645\u062F\u0629: ${v(m, "term")}
+\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u062A\u0648\u062B\u064A\u0642: ${v(m, "notary")}
+\u0627\u0644\u062A\u0627\u0631\u064A\u062E: ${v(m, "date")}
+
+\u062A\u0648\u0642\u064A\u0639 \u0627\u0644\u0645\u0648\u0643\u0644: ${BLANK}`
+  };
+  var NOTICE = {
+    key: "notice",
+    title: "\u0625\u0646\u0630\u0627\u0631 \u0639\u0644\u0649 \u064A\u062F \u0645\u062D\u0636\u0631",
+    sub: "\u0644\u0625\u062B\u0628\u0627\u062A \u0645\u0637\u0627\u0644\u0628\u0629 \u0623\u0648 \u0625\u062E\u0644\u0627\u0644 \u0642\u0628\u0644 \u0631\u0641\u0639 \u0627\u0644\u062F\u0639\u0648\u0649.",
+    basis: "\u0647\u064A\u0643\u0644 \u0639\u0627\u0645 \u0644\u0644\u062A\u062D\u0631\u064A\u0631. \u0627\u0644\u0625\u0646\u0630\u0627\u0631 \u064A\u064F\u0639\u0644\u0646 \u0639\u0646 \u0637\u0631\u064A\u0642 \u0645\u062D\u0636\u0631 \u0627\u0644\u0645\u062D\u0643\u0645\u0629\u060C \u0648\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u064F\u0646\u0630\u064E\u0631 \u0625\u0644\u064A\u0647 \u0644\u0627\u0632\u0645 \u062A\u0643\u0648\u0646 \u0645\u0637\u0627\u0628\u0642\u0629 \u0644\u0644\u0645\u0633\u062A\u0646\u062F\u0627\u062A.",
+    fileBase: "\u0625\u0646\u0630\u0627\u0631",
+    fields: [
+      { key: "fromName", label: "\u0627\u0633\u0645 \u0627\u0644\u0645\u064F\u0646\u0630\u0650\u0631", placeholder: "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0631\u0628\u0627\u0639\u064A" },
+      { key: "fromId", label: "\u0628\u0637\u0627\u0642\u0629 \u0627\u0644\u0645\u064F\u0646\u0630\u0650\u0631", placeholder: "14 \u0631\u0642\u0645\u064B\u0627" },
+      { key: "fromAddr", label: "\u0645\u062D\u0644 \u0625\u0642\u0627\u0645\u0629 \u0627\u0644\u0645\u064F\u0646\u0630\u0650\u0631", placeholder: "\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0628\u0627\u0644\u062A\u0641\u0635\u064A\u0644", wide: true },
+      { key: "toName", label: "\u0627\u0633\u0645 \u0627\u0644\u0645\u064F\u0646\u0630\u064E\u0631 \u0625\u0644\u064A\u0647", placeholder: "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0631\u0628\u0627\u0639\u064A" },
+      { key: "toId", label: "\u0628\u0637\u0627\u0642\u0629 \u0627\u0644\u0645\u064F\u0646\u0630\u064E\u0631 \u0625\u0644\u064A\u0647", placeholder: "\u0625\u0646 \u0648\u064F\u062C\u062F\u062A" },
+      { key: "toAddr", label: "\u0645\u062D\u0644 \u0625\u0642\u0627\u0645\u0629 \u0627\u0644\u0645\u064F\u0646\u0630\u064E\u0631 \u0625\u0644\u064A\u0647", placeholder: "\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0644\u064A \u0647\u064A\u064F\u0639\u0644\u0646 \u0639\u0644\u064A\u0647", wide: true },
+      { key: "subject", label: "\u0627\u0644\u0645\u0648\u0636\u0648\u0639", placeholder: "\u0645\u062B\u0627\u0644: \u0645\u0637\u0627\u0644\u0628\u0629 \u0628\u0633\u062F\u0627\u062F / \u0625\u062E\u0644\u0627\u0621", wide: true },
+      { key: "facts", label: "\u0627\u0644\u0648\u0642\u0627\u0626\u0639", placeholder: "\u0645\u0627 \u062D\u062F\u062B \u0628\u0627\u0644\u062A\u0631\u062A\u064A\u0628 \u0648\u0628\u0627\u0644\u062A\u0648\u0627\u0631\u064A\u062E", wide: true, area: true },
+      { key: "demand", label: "\u0627\u0644\u0645\u0637\u0644\u0648\u0628", placeholder: "\u0645\u0627 \u062A\u0637\u0627\u0644\u0628 \u0628\u0647 \u0628\u0627\u0644\u062A\u0641\u0635\u064A\u0644", wide: true, area: true },
+      { key: "days", label: "\u0627\u0644\u0645\u062F\u0629 \u0627\u0644\u0645\u0645\u0646\u0648\u062D\u0629 (\u0628\u0627\u0644\u0623\u064A\u0627\u0645)", placeholder: "\u0645\u062B\u0627\u0644: 15" },
+      { key: "after", label: "\u0645\u0627 \u064A\u062A\u0631\u062A\u0628 \u0639\u0644\u0649 \u0639\u062F\u0645 \u0627\u0644\u0627\u0633\u062A\u062C\u0627\u0628\u0629", placeholder: "\u0645\u062B\u0627\u0644: \u0631\u0641\u0639 \u0627\u0644\u062F\u0639\u0648\u0649 \u0648\u0627\u0644\u0645\u0637\u0627\u0644\u0628\u0629 \u0628\u0627\u0644\u062A\u0639\u0648\u064A\u0636", wide: true },
+      { key: "office", label: "\u0627\u0644\u0645\u0643\u062A\u0628 \u0623\u0648 \u0627\u0644\u0645\u062D\u0627\u0645\u064A \u0627\u0644\u0645\u0634\u0631\u0641", placeholder: "\u0645\u0643\u062A\u0628 \u0623/ \u2026" },
+      { key: "date", label: "\u0627\u0644\u062A\u0627\u0631\u064A\u062E", placeholder: "\u0645\u062B\u0627\u0644: 20 \u062F\u064A\u0633\u0645\u0628\u0631 2026" }
+    ],
+    build: (m) => `\u0625\u0646\u0630\u0627\u0631 \u0631\u0633\u0645\u064A \u0639\u0644\u0649 \u064A\u062F \u0645\u062D\u0636\u0631
+
+\u0627\u0644\u0645\u064F\u0646\u0630\u0650\u0631: ${v(m, "fromName")} \u2014 \u0628\u0637\u0627\u0642\u0629 \u0631\u0642\u0645 \u0642\u0648\u0645\u064A: ${v(m, "fromId")} \u2014 \u0627\u0644\u0645\u0642\u064A\u0645: ${v(m, "fromAddr")}
+\u0627\u0644\u0645\u064F\u0646\u0630\u064E\u0631 \u0625\u0644\u064A\u0647: ${v(m, "toName")} \u2014 \u0628\u0637\u0627\u0642\u0629 \u0631\u0642\u0645 \u0642\u0648\u0645\u064A: ${v(m, "toId")} \u2014 \u0627\u0644\u0645\u0642\u064A\u0645: ${v(m, "toAddr")}
+
+\u0627\u0644\u0645\u0648\u0636\u0648\u0639: ${v(m, "subject")}
+
+\u0627\u0644\u0648\u0642\u0627\u0626\u0639: ${v(m, "facts")}
+
+\u0648\u0628\u0645\u0648\u062C\u0628 \u0647\u0630\u0627 \u0627\u0644\u0625\u0646\u0630\u0627\u0631 \u0623\u0637\u0627\u0644\u0628\u0643\u0645 \u0628\u0640: ${v(m, "demand")} \u062E\u0644\u0627\u0644 ${v(m, "days")} \u064A\u0648\u0645\u064B\u0627 \u0645\u0646 \u062A\u0627\u0631\u064A\u062E \u0625\u0639\u0644\u0627\u0646 \u0647\u0630\u0627 \u0627\u0644\u0625\u0646\u0630\u0627\u0631\u060C \u0648\u0625\u0644\u0627 \u0643\u0646\u062A \u0645\u0636\u0637\u0631\u064B\u0627 \u0625\u0644\u0649 \u0627\u062A\u062E\u0627\u0630 \u0627\u0644\u0625\u062C\u0631\u0627\u0621\u0627\u062A \u0627\u0644\u0642\u0627\u0646\u0648\u0646\u064A\u0629 \u0643\u0627\u0641\u0629: ${v(m, "after")}\u060C \u0645\u0639 \u062A\u062D\u0645\u064A\u0644\u0643\u0645 \u0627\u0644\u0645\u0635\u0631\u0648\u0641\u0627\u062A \u0648\u0645\u0627 \u064A\u062A\u0631\u062A\u0628 \u0639\u0644\u0649 \u0630\u0644\u0643 \u0645\u0646 \u062A\u0639\u0648\u064A\u0636.
+
+\u062A\u062D\u062A \u0625\u0634\u0631\u0627\u0641: ${v(m, "office")}
+\u0627\u0644\u062A\u0627\u0631\u064A\u062E: ${v(m, "date")}`
+  };
+  var LEASE = {
+    key: "lease",
+    title: "\u0639\u0642\u062F \u0625\u064A\u062C\u0627\u0631 \u0633\u0643\u0646\u064A",
+    sub: "\u0639\u0642\u062F \u0625\u064A\u062C\u0627\u0631 \u0648\u062D\u062F\u0629 \u0633\u0643\u0646\u064A\u0629 \u0628\u064A\u0646 \u0645\u0624\u062C\u0631 \u0648\u0645\u0633\u062A\u0623\u062C\u0631.",
+    basis: "\u0647\u064A\u0643\u0644 \u0628\u0646\u0648\u062F \u0639\u0627\u0645 \u0645\u0633\u062A\u0646\u062F \u0625\u0644\u0649 \u0642\u0627\u0646\u0648\u0646 \u0633\u0631\u064A\u0627\u0646 \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0627\u0644\u0645\u062F\u0646\u064A \u0639\u0644\u0649 \u0627\u0644\u0623\u0645\u0627\u0643\u0646 4 \u0644\u0633\u0646\u0629 1996 \u0648\u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0627\u0644\u0645\u062F\u0646\u064A\u060C \u0648\u0644\u064A\u0633 \u0635\u064A\u063A\u0629 \u0645\u0639\u062A\u0645\u062F\u0629. \u0631\u0627\u062C\u0639\u064A \u0627\u0644\u0628\u0646\u0648\u062F \u0645\u0639 \u0627\u0644\u0637\u0631\u0641\u064A\u0646.",
+    fileBase: "\u0639\u0642\u062F-\u0625\u064A\u062C\u0627\u0631",
+    fields: [
+      { key: "date", label: "\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0639\u0642\u062F", placeholder: "\u0645\u062B\u0627\u0644: 20 \u062F\u064A\u0633\u0645\u0628\u0631 2026", wide: true },
+      { key: "lName", label: "\u0627\u0633\u0645 \u0627\u0644\u0645\u0624\u062C\u0631", placeholder: "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0631\u0628\u0627\u0639\u064A" },
+      { key: "lId", label: "\u0628\u0637\u0627\u0642\u0629 \u0627\u0644\u0645\u0624\u062C\u0631", placeholder: "14 \u0631\u0642\u0645\u064B\u0627" },
+      { key: "lAddr", label: "\u0645\u062D\u0644 \u0625\u0642\u0627\u0645\u0629 \u0627\u0644\u0645\u0624\u062C\u0631", placeholder: "\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0628\u0627\u0644\u062A\u0641\u0635\u064A\u0644", wide: true },
+      { key: "tName", label: "\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u0623\u062C\u0631", placeholder: "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0631\u0628\u0627\u0639\u064A" },
+      { key: "tId", label: "\u0628\u0637\u0627\u0642\u0629 \u0627\u0644\u0645\u0633\u062A\u0623\u062C\u0631", placeholder: "14 \u0631\u0642\u0645\u064B\u0627" },
+      { key: "tAddr", label: "\u0645\u062D\u0644 \u0625\u0642\u0627\u0645\u0629 \u0627\u0644\u0645\u0633\u062A\u0623\u062C\u0631", placeholder: "\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0628\u0627\u0644\u062A\u0641\u0635\u064A\u0644", wide: true },
+      { key: "unit", label: "\u0627\u0644\u0639\u064A\u0646 \u0627\u0644\u0645\u0624\u062C\u0631\u0629", placeholder: "\u0627\u0644\u0639\u0646\u0648\u0627\u0646\u060C \u0627\u0644\u062F\u0648\u0631\u060C \u0631\u0642\u0645 \u0627\u0644\u0648\u062D\u062F\u0629\u060C \u0639\u062F\u062F \u0627\u0644\u063A\u0631\u0641", wide: true, area: true },
+      { key: "years", label: "\u0627\u0644\u0645\u062F\u0629 (\u0633\u0646\u0648\u0627\u062A)", placeholder: "\u0645\u062B\u0627\u0644: \u0633\u0646\u0629 / 3" },
+      { key: "start", label: "\u0628\u062F\u0627\u064A\u0629 \u0627\u0644\u0645\u062F\u0629", placeholder: "\u0645\u062B\u0627\u0644: 1 \u064A\u0646\u0627\u064A\u0631 2027" },
+      { key: "end", label: "\u0646\u0647\u0627\u064A\u0629 \u0627\u0644\u0645\u062F\u0629", placeholder: "\u0645\u062B\u0627\u0644: 31 \u062F\u064A\u0633\u0645\u0628\u0631 2027" },
+      { key: "rent", label: "\u0627\u0644\u0623\u062C\u0631\u0629 \u0627\u0644\u0634\u0647\u0631\u064A\u0629 (\u062C\u0646\u064A\u0647)", placeholder: "\u0645\u062B\u0627\u0644: 5000", wide: true },
+      { key: "payDay", label: "\u064A\u0648\u0645 \u0627\u0644\u0633\u062F\u0627\u062F \u0641\u064A \u0627\u0644\u0634\u0647\u0631", placeholder: "\u0645\u062B\u0627\u0644: \u0627\u0644\u062E\u0627\u0645\u0633" },
+      { key: "deposit", label: "\u0627\u0644\u062A\u0623\u0645\u064A\u0646 (\u062C\u0646\u064A\u0647)", placeholder: "\u0645\u062B\u0627\u0644: 10000" },
+      { key: "notice", label: "\u0645\u0647\u0644\u0629 \u0627\u0644\u0625\u062E\u0637\u0627\u0631 \u0628\u0627\u0644\u0625\u0646\u0647\u0627\u0621 (\u0623\u064A\u0627\u0645)", placeholder: "\u0645\u062B\u0627\u0644: 60" },
+      { key: "court", label: "\u0645\u062D\u0643\u0645\u0629 \u0627\u0644\u0627\u062E\u062A\u0635\u0627\u0635", placeholder: "\u0645\u062B\u0627\u0644: \u0645\u062D\u0643\u0645\u0629 \u2026 \u0627\u0644\u062C\u0632\u0626\u064A\u0629" }
+    ],
+    build: (m) => `\u0639\u0642\u062F \u0625\u064A\u062C\u0627\u0631 \u0648\u062D\u062F\u0629 \u0633\u0643\u0646\u064A\u0629
+
+\u0625\u0646\u0647 \u0641\u064A \u064A\u0648\u0645 ${v(m, "date")}\u060C \u062A\u062D\u0631\u0631 \u0647\u0630\u0627 \u0627\u0644\u0639\u0642\u062F \u0628\u064A\u0646:
+\u0627\u0644\u0645\u0624\u062C\u0631: \u0627\u0644\u0633\u064A\u062F/ ${v(m, "lName")}\u060C \u0628\u0637\u0627\u0642\u0629 \u0631\u0642\u0645 \u0642\u0648\u0645\u064A ${v(m, "lId")}\u060C \u0627\u0644\u0645\u0642\u064A\u0645 ${v(m, "lAddr")}
+\u0627\u0644\u0645\u0633\u062A\u0623\u062C\u0631: \u0627\u0644\u0633\u064A\u062F/ ${v(m, "tName")}\u060C \u0628\u0637\u0627\u0642\u0629 \u0631\u0642\u0645 \u0642\u0648\u0645\u064A ${v(m, "tId")}\u060C \u0627\u0644\u0645\u0642\u064A\u0645 ${v(m, "tAddr")}
+
+\u0627\u0644\u0628\u0646\u062F \u0627\u0644\u0623\u0648\u0644: \u0627\u0644\u0639\u064A\u0646 \u0627\u0644\u0645\u0624\u062C\u0631\u0629: ${v(m, "unit")} (\u0627\u0644\u0639\u0646\u0648\u0627\u0646\u060C \u0627\u0644\u062F\u0648\u0631\u060C \u0631\u0642\u0645 \u0627\u0644\u0648\u062D\u062F\u0629\u060C \u0639\u062F\u062F \u0627\u0644\u063A\u0631\u0641\u060C \u0627\u0644\u0645\u0631\u0627\u0641\u0642).
+\u0627\u0644\u0628\u0646\u062F \u0627\u0644\u062B\u0627\u0646\u064A: \u0627\u0644\u063A\u0631\u0636: \u0627\u0644\u0633\u0643\u0646 \u0641\u0642\u0637\u060C \u0648\u0644\u0627 \u064A\u062C\u0648\u0632 \u062A\u063A\u064A\u064A\u0631\u0647 \u0623\u0648 \u0627\u0644\u062A\u0623\u062C\u064A\u0631 \u0645\u0646 \u0627\u0644\u0628\u0627\u0637\u0646 \u0623\u0648 \u0627\u0644\u062A\u0646\u0627\u0632\u0644 \u062F\u0648\u0646 \u0645\u0648\u0627\u0641\u0642\u0629 \u0643\u062A\u0627\u0628\u064A\u0629 \u0645\u0646 \u0627\u0644\u0645\u0624\u062C\u0631.
+\u0627\u0644\u0628\u0646\u062F \u0627\u0644\u062B\u0627\u0644\u062B: \u0627\u0644\u0645\u062F\u0629: ${v(m, "years")} \u062A\u0628\u062F\u0623 \u0645\u0646 ${v(m, "start")} \u0648\u062A\u0646\u062A\u0647\u064A \u0641\u064A ${v(m, "end")}\u060C \u0648\u062A\u064F\u062C\u062F\u062F \u0628\u0627\u0644\u0627\u062A\u0641\u0627\u0642 \u0627\u0644\u0643\u062A\u0627\u0628\u064A.
+\u0627\u0644\u0628\u0646\u062F \u0627\u0644\u0631\u0627\u0628\u0639: \u0627\u0644\u0623\u062C\u0631\u0629: ${v(m, "rent")} \u062C\u0646\u064A\u0647\u064B\u0627 \u0634\u0647\u0631\u064A\u064B\u0627\u060C \u062A\u064F\u0633\u062F\u062F \u0641\u064A \u0645\u0648\u0639\u062F \u0623\u0642\u0635\u0627\u0647 \u0627\u0644\u064A\u0648\u0645 ${v(m, "payDay")} \u0645\u0646 \u0643\u0644 \u0634\u0647\u0631.
+\u0627\u0644\u0628\u0646\u062F \u0627\u0644\u062E\u0627\u0645\u0633: \u0627\u0644\u062A\u0623\u0645\u064A\u0646: \u064A\u062F\u0641\u0639 \u0627\u0644\u0645\u0633\u062A\u0623\u062C\u0631 \u0645\u0628\u0644\u063A ${v(m, "deposit")} \u062C\u0646\u064A\u0647\u064B\u0627 \u062A\u0623\u0645\u064A\u0646\u064B\u0627\u060C \u064A\u064F\u0631\u062F \u0639\u0646\u062F \u0627\u0646\u062A\u0647\u0627\u0621 \u0627\u0644\u0639\u0642\u062F \u0628\u0639\u062F \u0633\u062F\u0627\u062F \u0627\u0644\u0645\u0633\u062A\u062D\u0642\u0627\u062A \u0648\u062A\u0642\u062F\u064A\u0645 \u0627\u0644\u0639\u064A\u0646 \u0628\u062D\u0627\u0644\u062A\u0647\u0627.
+\u0627\u0644\u0628\u0646\u062F \u0627\u0644\u0633\u0627\u062F\u0633: \u0627\u0644\u0645\u0631\u0627\u0641\u0642: \u064A\u062A\u062D\u0645\u0644 \u0627\u0644\u0645\u0633\u062A\u0623\u062C\u0631 \u0641\u0648\u0627\u062A\u064A\u0631 \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0621 \u0648\u0627\u0644\u0645\u064A\u0627\u0647 \u0648\u0627\u0644\u063A\u0627\u0632 \u0648\u0627\u0644\u0635\u064A\u0627\u0646\u0629 \u0627\u0644\u064A\u0648\u0645\u064A\u0629\u060C \u0648\u064A\u062A\u062D\u0645\u0644 \u0627\u0644\u0645\u0624\u062C\u0631 \u0627\u0644\u0635\u064A\u0627\u0646\u0629 \u0627\u0644\u0625\u0646\u0634\u0627\u0626\u064A\u0629.
+\u0627\u0644\u0628\u0646\u062F \u0627\u0644\u0633\u0627\u0628\u0639: \u062D\u0627\u0644\u0629 \u0627\u0644\u0639\u064A\u0646: \u0639\u0627\u064A\u0646 \u0627\u0644\u0645\u0633\u062A\u0623\u062C\u0631 \u0627\u0644\u0639\u064A\u0646 \u0648\u0631\u0636\u064A\u0647\u0627\u060C \u0648\u064A\u0644\u062A\u0632\u0645 \u0628\u0631\u062F\u0647\u0627 \u0628\u062D\u0627\u0644\u0629 \u0645\u0645\u0627\u062B\u0644\u0629 \u0645\u0627 \u0644\u0645 \u064A\u0643\u0646 \u0627\u0644\u062A\u0644\u0641 \u0628\u0641\u0639\u0644 \u0627\u0644\u0632\u0645\u0646 \u0623\u0648 \u0633\u0628\u0628 \u0644\u0627 \u064A\u0639\u0648\u062F \u0625\u0644\u064A\u0647.
+\u0627\u0644\u0628\u0646\u062F \u0627\u0644\u062B\u0627\u0645\u0646: \u0627\u0644\u0625\u0646\u0647\u0627\u0621: \u064A\u062C\u0648\u0632 \u0644\u0623\u064A \u0637\u0631\u0641 \u0625\u0646\u0647\u0627\u0621 \u0627\u0644\u0639\u0642\u062F \u0642\u0628\u0644 \u0645\u062F\u062A\u0647 \u0628\u0625\u062E\u0637\u0627\u0631 \u0643\u062A\u0627\u0628\u064A \u0645\u062F\u062A\u0647 ${v(m, "notice")} \u064A\u0648\u0645\u064B\u0627\u060C \u0645\u0639 \u0633\u062F\u0627\u062F \u0645\u0627 \u0627\u0633\u062A\u062D\u0642.
+\u0627\u0644\u0628\u0646\u062F \u0627\u0644\u062A\u0627\u0633\u0639: \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0648\u0627\u0644\u0627\u062E\u062A\u0635\u0627\u0635: \u064A\u062E\u0636\u0639 \u0627\u0644\u0639\u0642\u062F \u0644\u0623\u062D\u0643\u0627\u0645 \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0627\u0644\u0645\u0635\u0631\u064A\u060C \u0648\u062A\u062E\u062A\u0635 \u0645\u062D\u0627\u0643\u0645 ${v(m, "court")} \u0628\u0623\u064A \u0646\u0632\u0627\u0639.
+
+\u062A\u0648\u0642\u064A\u0639 \u0627\u0644\u0645\u0624\u062C\u0631: ${BLANK}    \u062A\u0648\u0642\u064A\u0639 \u0627\u0644\u0645\u0633\u062A\u0623\u062C\u0631: ${BLANK}
+\u0627\u0644\u0634\u0647\u0648\u062F: 1- ${BLANK}  2- ${BLANK}`
+  };
+  var DOCS = [POA, NOTICE, LEASE];
+  function loadDrafts() {
+    try {
+      const raw = store.getItem(DRAFT_KEY);
+      const obj = raw ? JSON.parse(raw) : {};
+      return obj && typeof obj === "object" ? obj : {};
+    } catch {
+      return {};
+    }
+  }
+  function saveDrafts(d) {
+    store.setItem(DRAFT_KEY, JSON.stringify(d));
+  }
+  function downloadPrintHtml(title, text, fileBase) {
+    const esc3 = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const html = '<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc3(title) + '</title><style>@page{size:A4;margin:18mm}body{font-family:Arial,Tahoma,"Segoe UI",sans-serif;line-height:1.95;font-size:14pt;color:#1a1a1a;margin:0;padding:18px}h1{font-size:16pt;text-align:center;margin:0 0 18px}.body{white-space:pre-wrap}.foot{margin-top:24px;padding-top:10px;border-top:1px solid #bbb;font-size:9pt;color:#555}.bar{display:flex;gap:8px;align-items:center;margin:0 0 18px;padding:10px 12px;background:#F6F2E7;border:1px solid #DCCBA0;border-radius:10px;font-size:12pt}.bar button{font-family:inherit;font-size:12pt;font-weight:700;padding:8px 14px;border:0;border-radius:8px;background:#1B2A41;color:#fff;cursor:pointer}@media print{.bar{display:none}body{padding:0}}</style></head><body><div class="bar"><button onclick="window.print()">\u0627\u0637\u0628\u0639\u064A \u0623\u0648 \u0627\u062D\u0641\u0638\u064A PDF</button><span>\u0645\u0646 \u0646\u0627\u0641\u0630\u0629 \u0627\u0644\u0637\u0628\u0627\u0639\u0629 \u0627\u062E\u062A\u0627\u0631\u064A \xAB\u062D\u0641\u0638 \u0643\u0640 PDF\xBB \u0623\u0648 \xABSave as PDF\xBB.</span></div><h1>' + esc3(title) + '</h1><div class="body">' + esc3(text) + '</div><div class="foot">\u0645\u0633\u0648\u062F\u0629 \u0623\u0648\u0644\u064A\u0629 \u062A\u064F\u0631\u0627\u062C\u0639 \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u2014 \u0644\u064A\u0633\u062A \u0635\u064A\u063A\u0629 \u0645\u0639\u062A\u0645\u062F\u0629 \u0648\u0644\u0627 \u0631\u0623\u064A\u064B\u0627 \u0642\u0627\u0646\u0648\u0646\u064A\u064B\u0627. \u0623\u064F\u0639\u062F\u0651\u062A \u0645\u0646 \u0644\u0648\u062D\u0629 \u0623/ \u062C\u0627\u0646\u064A\u062A \u0631\u0624\u0648\u0641.</div></body></html>';
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${fileBase}-\u0644\u0644\u0637\u0628\u0627\u0639\u0629.html`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4e3);
+  }
+  function blocksFor(def, text) {
+    return [
+      { text: def.title, kind: "title" },
+      { text: def.sub, kind: "small" },
+      { text: "\u0645\u0633\u0648\u062F\u0629 \u0623\u0648\u0644\u064A\u0629 \u2014 \u0631\u0627\u062C\u0639\u064A\u0647\u0627 \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645. " + def.basis, kind: "small" },
+      { text, kind: "body" }
+    ];
+  }
+  function Docs() {
+    const [picked, setPicked] = import_react38.default.useState(DOCS[0].key);
+    const [drafts, setDrafts] = import_react38.default.useState(() => loadDrafts());
+    const [caseId, setCaseId] = import_react38.default.useState("");
+    const [caseMsg, setCaseMsg] = import_react38.default.useState("");
+    const caseList = import_react38.default.useMemo(() => caseOptions(), []);
+    const def = DOCS.find((d) => d.key === picked) || DOCS[0];
+    const values = drafts[def.key] || {};
+    const text = def.build(values);
+    const setValue = (k3, val) => {
+      setDrafts((prev) => {
+        const next = { ...prev, [def.key]: { ...prev[def.key] || {}, [k3]: val } };
+        saveDrafts(next);
+        return next;
+      });
+    };
+    const clearAll = () => {
+      setDrafts((prev) => {
+        const next = { ...prev, [def.key]: {} };
+        saveDrafts(next);
+        return next;
+      });
+    };
+    const saveToCase = () => {
+      if (!caseId) {
+        setCaseMsg("\u0627\u062E\u062A\u0627\u0631\u064A \u0627\u0644\u0642\u0636\u064A\u0629 \u0627\u0644\u0623\u0648\u0644.");
+        return;
+      }
+      saveCaseDoc({ caseId, kind: "\u062A\u062D\u0631\u064A\u0631 \u0645\u0633\u062A\u0646\u062F", title: def.title, text, source: "docs" });
+      setCaseMsg("\u0627\u062A\u062D\u0641\u0638 \u0641\u064A \u0645\u0644\u0641 \u0627\u0644\u0642\u0636\u064A\u0629 \u2014 \u0647\u062A\u0644\u0627\u0642\u064A\u0647 \u0641\u064A \u062A\u0627\u0628 \xAB\u0642\u0636\u0627\u064A\u0627\u064A\xBB \u062A\u062D\u062A \xAB\u0645\u0633\u062A\u0646\u062F\u0627\u062A \u0645\u0631\u0628\u0648\u0637\u0629 \u0628\u0627\u0644\u0642\u0636\u064A\u0629\xBB.");
+    };
+    const word = () => downloadDocx(def.fileBase, blocksFor(def, text));
+    const printCopy = () => downloadPrintHtml(def.title, text, def.fileBase);
+    return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(import_jsx_runtime36.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(Vo, { label: "\u0642\u0628\u0644 \u0645\u0627 \u062A\u0628\u062F\u0623\u064A", heading: "\u062A\u062D\u0631\u064A\u0631 \u0645\u0633\u062A\u0646\u062F", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Go, { title: "\u0631\u0627\u062C\u0639\u064A \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645", tone: "warning", children: "\u0643\u0644 \u0645\u0633\u062A\u0646\u062F \u0647\u0646\u0627 \u0645\u0633\u0648\u062F\u0629 \u0623\u0648\u0644\u064A\u0629 \u0645\u0646 \u0647\u064A\u0643\u0644 \u0639\u0627\u0645: \u0645\u0634 \u0635\u064A\u063A\u0629 \u0645\u0639\u062A\u0645\u062F\u0629\u060C \u0648\u0645\u0634 \u0631\u0623\u064A \u0642\u0627\u0646\u0648\u0646\u064A. \u0631\u0627\u062C\u0639\u064A \u0627\u0644\u0623\u0633\u0645\u0627\u0621 \u0648\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0648\u0627\u0644\u0628\u0646\u0648\u062F \u0642\u0628\u0644 \u0627\u0644\u062A\u0648\u0642\u064A\u0639\u060C \u0648\u0627\u0644\u062A\u0648\u0643\u064A\u0644 \u0644\u0627 \u064A\u064F\u0633\u062A\u062E\u062F\u0645 \u0625\u0644\u0627 \u0628\u0639\u062F \u062A\u0648\u062B\u064A\u0642\u0647 \u0641\u064A \u0645\u0643\u062A\u0628 \u0627\u0644\u062A\u0648\u062B\u064A\u0642 \u0623\u0648 \u0645\u0646\u0635\u0629 \u0645\u0635\u0631 \u0627\u0644\u0631\u0642\u0645\u064A\u0629." }),
+        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(qo, { children: "\u0627\u062E\u062A\u0627\u0631\u064A \u0646\u0648\u0639 \u0627\u0644\u0645\u0633\u062A\u0646\u062F\u060C \u0627\u0645\u0644\u0623\u064A \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A\u060C \u0648\u0634\u0648\u0641\u064A \u0627\u0644\u0646\u0635 \u0628\u064A\u062A\u0643\u0648\u0651\u0646 \u062A\u062D\u062A. \u0627\u0644\u0644\u064A \u062A\u0633\u064A\u0628\u064A\u0647 \u0641\u0627\u0636\u064A \u064A\u0638\u0647\u0631 \u0645\u0643\u0627\u0646\u0647 \u0646\u0642\u0637 (................) \u0639\u0634\u0627\u0646 \u062A\u0643\u0645\u0644\u064A\u0647 \u0628\u0627\u0644\u064A\u062F \u0623\u0648 \u062A\u0631\u062C\u0639\u064A \u062A\u0643\u062A\u0628\u064A\u0647. \u062A\u0646\u0632\u064A\u0644 Word \u0628\u064A\u0637\u0644\u0639 \u0645\u0644\u0641 .docx\u060C \u0648\u0632\u0631\u0627\u0631 PDF \u0628\u064A\u0641\u062A\u062D \u0646\u0627\u0641\u0630\u0629 \u0627\u0644\u0637\u0628\u0627\u0639\u0629 \u0648\u062A\u062E\u062A\u0627\u0631\u064A \u0645\u0646\u0647\u0627 \xAB\u062D\u0641\u0638 \u0643\u0640 PDF\xBB." }),
+        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Zo, { children: "\u0627\u0644\u0645\u0633\u0648\u062F\u0629 \u0628\u062A\u062A\u062D\u0641\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647 \u0644\u0648\u062D\u062F\u0647 (localStorage) \u0639\u0634\u0627\u0646 \u0645\u0627 \u062A\u0636\u064A\u0639\u0634 \u0644\u0648 \u0642\u0641\u0644\u062A\u064A \u0627\u0644\u0635\u0641\u062D\u0629\u060C \u0648\u0645\u0634 \u0628\u062A\u062A\u0628\u0639\u062A \u0644\u0623\u064A \u0645\u0643\u0627\u0646. \u0648\u0627\u0644\u062A\u0646\u0632\u064A\u0644 \u0628\u064A\u0637\u0644\u0639 \u0645\u0644\u0641\u064A\u0646: Word\u060C \u0648\u0646\u0633\u062E\u0629 HTML \u0644\u0644\u0637\u0628\u0627\u0639\u0629 \u062A\u0641\u062A\u062D\u064A\u0647\u0627 \u0641\u064A \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0648\u062A\u062D\u0641\u0638\u064A \u0645\u0646\u0647\u0627 PDF." })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(Vo, { label: "\u0661 \u2014 \u0627\u0644\u0646\u0648\u0639", heading: "\u0627\u062E\u062A\u0627\u0631\u064A \u0627\u0644\u0645\u0633\u062A\u0646\u062F", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "qanun-filter", role: "group", "aria-label": "\u0646\u0648\u0639 \u0627\u0644\u0645\u0633\u062A\u0646\u062F", children: DOCS.map((d) => /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
+          "button",
+          {
+            type: "button",
+            className: d.key === def.key ? "qanun-textbtn" : "qanun-textbtn is-back",
+            "aria-pressed": d.key === def.key,
+            onClick: () => setPicked(d.key),
+            children: d.title
+          },
+          d.key
+        )) }),
+        /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(Zo, { children: [
+          def.sub,
+          " \xB7 ",
+          def.basis
+        ] })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Vo, { label: "\u0662 \u2014 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A", heading: "\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u0633\u062A\u0646\u062F", children: /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "qanun-card-box", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "qanun-form-grid", children: def.fields.map((f3) => /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("label", { className: "qanun-field", style: f3.wide ? { gridColumn: "1 / -1" } : void 0, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { className: "qanun-field-label", children: f3.label }),
+          f3.area ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("textarea", { className: "qanun-ask-input qanun-textarea", rows: 3, value: values[f3.key] || "", placeholder: f3.placeholder, onChange: (e2) => setValue(f3.key, e2.target.value) }) : /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("input", { className: "qanun-ask-input", value: values[f3.key] || "", placeholder: f3.placeholder, onChange: (e2) => setValue(f3.key, e2.target.value) })
+        ] }, f3.key)) }),
+        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "qanun-ask-row", children: /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: clearAll, children: "\u0627\u0645\u0633\u062D\u064A \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A" }) })
+      ] }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(Vo, { label: "\u0663 \u2014 \u0627\u0644\u0645\u0639\u0627\u064A\u0646\u0629", heading: "\u0627\u0644\u0646\u0635 \u0627\u0644\u0646\u0647\u0627\u0626\u064A", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Go, { title: "\u0631\u0627\u062C\u0639\u064A \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645", tone: "warning", children: "\u0627\u0644\u0646\u0635 \u0627\u0644\u0644\u064A \u062A\u062D\u062A \u0647\u0648 \u0627\u0644\u0644\u064A \u0647\u064A\u062A\u0646\u0632\u0644 \u0632\u064A \u0645\u0627 \u0647\u0648. \u0623\u064A \u062E\u0627\u0646\u0629 \u0641\u0627\u0636\u064A\u0629 \u0638\u0647\u0631\u062A \u0628\u0646\u0642\u0637 \u0644\u0627\u0632\u0645 \u062A\u062A\u0643\u062A\u0628 \u0642\u0628\u0644 \u0627\u0644\u062A\u0648\u0642\u064A\u0639 \u0623\u0648 \u0627\u0644\u0637\u0628\u0627\u0639\u0629." }),
+        /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "qanun-ask-row", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: word, children: "\u062A\u0646\u0632\u064A\u0644 Word" }),
+          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: printCopy, children: "\u0646\u0633\u062E\u0629 \u0644\u0644\u0637\u0628\u0627\u0639\u0629 (PDF)" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "qanun-ask-row", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("select", { className: "qanun-ask-input", value: caseId, onChange: (e2) => {
+            setCaseId(e2.target.value);
+            setCaseMsg("");
+          }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("option", { value: "", children: "\u0627\u0631\u0628\u0637\u064A\u0647 \u0628\u0642\u0636\u064A\u0629\u2026" }),
+            caseList.map((c) => /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("option", { value: c.id, children: c.label }, c.id))
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: saveToCase, children: "\u062D\u0641\u0638\u064A \u0646\u0633\u062E\u0629 \u0641\u064A \u0645\u0644\u0641 \u0627\u0644\u0642\u0636\u064A\u0629" })
+        ] }),
+        caseMsg ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "qanun-ask-note", children: caseMsg }) : null,
+        caseList.length ? null : /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "qanun-ask-note", children: "\u0645\u0641\u064A\u0634 \u0642\u0636\u0627\u064A\u0627 \u0645\u0633\u062C\u0644\u0629 \u0644\u0633\u0647 \u2014 \u0633\u062C\u0651\u0644\u064A \u0627\u0644\u0642\u0636\u064A\u0629 \u0641\u064A \xAB\u0642\u0636\u0627\u064A\u0627\u064A\xBB \u0627\u0644\u0623\u0648\u0644 \u0644\u0648 \u0639\u0627\u064A\u0632\u0629 \u062A\u0631\u0628\u0637\u064A \u0627\u0644\u0645\u0633\u062A\u0646\u062F \u0628\u064A\u0647\u0627." }),
+        /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "qanun-ask-note", children: [
+          "\u0645\u0644\u0641 Word \u0628\u064A\u0646\u0632\u0644 \u0628\u0627\u0633\u0645 \xAB",
+          def.fileBase,
+          "\xBB \u0648\u062C\u0648\u0627\u0647 \u062A\u062D\u0630\u064A\u0631 \u0625\u0646\u0647 \u0645\u0633\u0648\u062F\u0629. \xAB\u0646\u0633\u062E\u0629 \u0644\u0644\u0637\u0628\u0627\u0639\u0629\xBB \u0628\u062A\u0646\u0632\u0651\u0644 \u0645\u0644\u0641 HTML \u0628\u0646\u0641\u0633 \u0627\u0644\u0646\u0635: \u0627\u0641\u062A\u062D\u064A\u0647 \u0645\u0646 \u0627\u0644\u062A\u0646\u0632\u064A\u0644\u0627\u062A\u060C \u0648\u0627\u0636\u063A\u0637\u064A \xAB\u0627\u0637\u0628\u0639\u064A \u0623\u0648 \u0627\u062D\u0641\u0638\u064A PDF\xBB\u060C \u0648\u0627\u062E\u062A\u0627\u0631\u064A \u0645\u0646 \u0646\u0627\u0641\u0630\u0629 \u0627\u0644\u0637\u0628\u0627\u0639\u0629 \xAB\u062D\u0641\u0638 \u0643\u0640 PDF\xBB. \u062F\u0647 \u0627\u0644\u0637\u0631\u064A\u0642 \u0627\u0644\u0645\u0636\u0645\u0648\u0646 \u0644\u0644\u0640 PDF \u0645\u0646 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644\u060C \u0644\u0623\u0646 \u0627\u0644\u0635\u0641\u062D\u0629 \u0646\u0641\u0633\u0647\u0627 \u0628\u062A\u0634\u062A\u063A\u0644 \u062C\u0648\u0647 \u0625\u0637\u0627\u0631 \u0645\u062D\u0645\u064A \u0645\u0634 \u0628\u064A\u0633\u0645\u062D \u0628\u0641\u062A\u062D \u0646\u0627\u0641\u0630\u0629 \u0627\u0644\u0637\u0628\u0627\u0639\u0629."
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("pre", { className: "qanun-pre qanun-doc-preview", children: text })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Vo, { label: "\u062A\u0646\u0628\u064A\u0647", heading: "\u062D\u062F\u0648\u062F \u0627\u0644\u0645\u0633\u062A\u0646\u062F", children: /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("ul", { className: "qanun-list", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("li", { children: "\u0627\u0644\u0628\u0646\u0648\u062F \u0647\u064A\u0627\u0643\u0644 \u0639\u0627\u0645\u0629 \u0645\u0643\u062A\u0648\u0628\u0629 \u0644\u0644\u0628\u062F\u0627\u064A\u0629\u060C \u0648\u0645\u0641\u064A\u0634 \u0628\u0646\u062F \u0647\u0646\u0627 \u0645\u0646\u0633\u0648\u062E \u0645\u0646 \u0635\u064A\u063A\u0629 \u0645\u0639\u062A\u0645\u062F\u0629 \u0623\u0648 \u0645\u0646 \u0645\u0631\u062C\u0639 \u0645\u062D\u062F\u062F." }),
+        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("li", { children: "\u0627\u0644\u062A\u0648\u0643\u064A\u0644 \u0644\u0627\u0632\u0645 \u064A\u062A\u0648\u062B\u0642 \u0642\u0628\u0644 \u0627\u0633\u062A\u062E\u062F\u0627\u0645\u0647\u060C \u0648\u0635\u064A\u063A\u0629 \u0645\u0643\u062A\u0628 \u0627\u0644\u062A\u0648\u062B\u064A\u0642 \u0647\u064A \u0627\u0644\u0645\u0639\u062A\u0645\u062F\u0629 \u0639\u0646\u062F \u0627\u0644\u062A\u0637\u0628\u064A\u0642." }),
+        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("li", { children: "\u0639\u0642\u062F \u0627\u0644\u0625\u064A\u062C\u0627\u0631 \u0627\u0644\u0633\u0643\u0646\u064A \u0627\u0644\u0642\u062F\u064A\u0645 \u0648\u0627\u0644\u062C\u062F\u064A\u062F \u0628\u064A\u0646\u0647\u0645 \u0641\u0631\u0642 \u0641\u064A \u0623\u062D\u0643\u0627\u0645 \u0627\u0644\u0625\u064A\u062C\u0627\u0631 \u0648\u0627\u0644\u0642\u064A\u0645\u0629 \u0627\u0644\u0625\u064A\u062C\u0627\u0631\u064A\u0629 \u2014 \u0631\u0627\u062C\u0639\u064A \u0648\u0636\u0639 \u0627\u0644\u0639\u064A\u0646 \u0642\u0628\u0644 \u0627\u0644\u0627\u0639\u062A\u0645\u0627\u062F \u0639\u0644\u0649 \u0623\u064A \u0628\u0646\u062F." }),
+        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("li", { children: "\u0627\u0644\u0644\u0648\u062D\u0629 \u0645\u0634 \u0628\u062A\u0642\u062F\u0645 \u0631\u0623\u064A\u064B\u0627 \u0642\u0627\u0646\u0648\u0646\u064A\u064B\u0627\u060C \u0648\u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629 \u0627\u0644\u0646\u0647\u0627\u0626\u064A\u0629 \u0645\u0633\u0624\u0648\u0644\u064A\u0629 \u0627\u0644\u0645\u062D\u0627\u0645\u064A \u0627\u0644\u0645\u0648\u0642\u0651\u0639." })
+      ] }) })
+    ] });
+  }
+
+  // src/memo.tsx
+  var import_react39 = __toESM(require_react());
+
   // src/naqd.ts
   var naqdItems = [
     { id: "6314824652", title: '\u0642\u0627\u0646\u0648\u0646 " \u062A\u0641\u0633\u064A\u0631 \u0627\u0644\u0642\u0627\u0646\u0648\u0646: \u0642\u0648\u0627\u0639\u062F \u0627\u0644\u062A\u0641\u0633\u064A\u0631\u060C \u0645\u0646 \u0623\u0646\u0648\u0627\u0639 \u0627\u0644\u062A\u0641\u0633\u064A\u0631: \u0627\u0644\u062A\u0641\u0633\u064A\u0631 \u0627\u0644\u0642\u0636\u0627\u0626\u064A ".', appeal: "22918", year: "95", date: "2026-11-17", chamber: "\u062F\u0648\u0627\u0626\u0631 \u0627\u0644\u0627\u064A\u062C\u0627\u0631\u0627\u062A", url: "https://cc.gov.eg/principle/6314824652/%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%AA%D9%81%D8%B3%D9%8A%D8%B1-%D8%A7%D9%84%D9%82%D8%A7%D9%86%D9%88%D9%86-%D9%82%D9%88%D8%A7%D8%B9%D8%AF-%D8%A7%D9%84%D8%AA%D9%81%D8%B3%D9%8A%D8%B1%D8%8C-%D9%85%D9%86-%D8%A3%D9%86%D9%88%D8%A7%D8%B9-%D8%A7%D9%84%D8%AA%D9%81%D8%B3%D9%8A%D8%B1-%D8%A7%D9%84%D8%AA%D9%81%D8%B3%D9%8A%D8%B1" },
@@ -29489,7 +29819,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   var naqdSearchUrl = "https://cc.gov.eg/judgments_search/";
 
   // src/memo.tsx
-  var import_jsx_runtime36 = __toESM(require_jsx_runtime());
+  var import_jsx_runtime37 = __toESM(require_jsx_runtime());
   var STORE = "janet-memo-v1";
   var BLANK2 = "................";
   var TYPES = [
@@ -29676,9 +30006,12 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     return lines.join("\n");
   }
   function Memo({ onOpenLaw }) {
-    const [state, setState] = import_react38.default.useState(() => load4());
-    const [importMsg, setImportMsg] = import_react38.default.useState("");
-    const canStore = import_react38.default.useMemo(() => storageAvailable(), []);
+    const [state, setState] = import_react39.default.useState(() => load4());
+    const [caseId, setCaseId] = import_react39.default.useState("");
+    const [caseMsg, setCaseMsg] = import_react39.default.useState("");
+    const caseList = import_react39.default.useMemo(() => caseOptions(), []);
+    const [importMsg, setImportMsg] = import_react39.default.useState("");
+    const canStore = import_react39.default.useMemo(() => storageAvailable(), []);
     const t = TYPES.find((x2) => x2.key === state.type) || TYPES[0];
     const f3 = state.f;
     const setField = (k3, val) => setState((prev) => {
@@ -29687,8 +30020,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       return next;
     });
     const query = [f3.subject, f3.facts, f3.requests].filter((x2) => (x2 || "").trim()).join(" ");
-    const tokens = import_react38.default.useMemo(() => tokenize(query), [query]);
-    const suggestions = import_react38.default.useMemo(() => {
+    const tokens = import_react39.default.useMemo(() => tokenize(query), [query]);
+    const suggestions = import_react39.default.useMemo(() => {
       if (!tokens.length) return [];
       const idx = articleIndex();
       const N3 = idx.length || 1;
@@ -29727,7 +30060,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       hits.sort((x2, y) => y.score - x2.score);
       return hits.slice(0, 14);
     }, [tokens]);
-    const naqdHits = import_react38.default.useMemo(() => {
+    const naqdHits = import_react39.default.useMemo(() => {
       if (!tokens.length) return [];
       const out = [];
       for (const item of naqdItems) {
@@ -29752,7 +30085,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       save(next);
       return next;
     });
-    const cites = import_react38.default.useMemo(() => {
+    const cites = import_react39.default.useMemo(() => {
       const out = [];
       const seen = /* @__PURE__ */ new Set();
       const push = (key, art) => {
@@ -29771,7 +30104,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       }
       return out;
     }, [suggestions, state.added, state.removed]);
-    const generated = import_react38.default.useMemo(() => buildDraft(t, f3, cites), [t, f3, cites]);
+    const generated = import_react39.default.useMemo(() => buildDraft(t, f3, cites), [t, f3, cites]);
     const body = state.edited.trim() ? state.edited : generated;
     const setEdited = (val) => setState((prev) => {
       const next = { ...prev, edited: val };
@@ -29789,6 +30122,14 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       { text: "\u0645\u0633\u0648\u062F\u0629 \u0623\u0648\u0644\u064A\u0629 \u2014 \u0631\u0627\u062C\u0639\u064A\u0647\u0627 \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645. \u0627\u0644\u0627\u0633\u062A\u0634\u0647\u0627\u062F\u0627\u062A \u0645\u0646 \u0646\u0635\u0648\u0635 \u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646 \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629 \u0641\u064A \u0627\u0644\u0644\u0648\u062D\u0629\u060C \u0648\u0627\u0644\u0645\u0633\u0648\u062F\u0629 \u0647\u064A\u0643\u0644 \u0639\u0627\u0645 \u0645\u0634 \u0635\u064A\u063A\u0629 \u0645\u0639\u062A\u0645\u062F\u0629 \u0648\u0645\u0634 \u0631\u0623\u064A \u0642\u0627\u0646\u0648\u0646\u064A.", kind: "small" },
       { text: body, kind: "body" }
     ];
+    const saveToCase = () => {
+      if (!caseId) {
+        setCaseMsg("\u0627\u062E\u062A\u0627\u0631\u064A \u0627\u0644\u0642\u0636\u064A\u0629 \u0627\u0644\u0623\u0648\u0644.");
+        return;
+      }
+      saveCaseDoc({ caseId, kind: "\u0645\u0630\u0643\u0631\u0629", title: t.name, text: body, source: "memo" });
+      setCaseMsg("\u0627\u062A\u062D\u0641\u0638\u062A \u0641\u064A \u0645\u0644\u0641 \u0627\u0644\u0642\u0636\u064A\u0629 \u2014 \u0647\u062A\u0644\u0627\u0642\u064A\u0647\u0627 \u0641\u064A \xAB\u0642\u0636\u0627\u064A\u0627\u064A\xBB \u062A\u062D\u062A \xAB\u0645\u0633\u062A\u0646\u062F\u0627\u062A \u0645\u0631\u0628\u0648\u0637\u0629 \u0628\u0627\u0644\u0642\u0636\u064A\u0629\xBB.");
+    };
     const exportWord = () => downloadDocx(t.fileBase, blocks);
     const exportPrint = () => downloadPrintHtml(t.name, body, t.fileBase);
     const importJson2 = (file) => {
@@ -29815,14 +30156,14 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       };
       reader.readAsText(file);
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(import_jsx_runtime36.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(Vo, { label: "\u0642\u0628\u0644 \u0645\u0627 \u062A\u0628\u062F\u0623\u064A", heading: "\u0645\u0648\u0644\u0651\u062F \u0627\u0644\u0645\u0630\u0643\u0631\u0627\u062A", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Go, { title: "\u0631\u0627\u062C\u0639\u064A \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645", tone: "warning", children: "\u062F\u064A \u0645\u0633\u0648\u062F\u0629 \u0645\u0646 \u0647\u064A\u0643\u0644 \u0639\u0627\u0645: \u0645\u0634 \u0635\u064A\u063A\u0629 \u0645\u0639\u062A\u0645\u062F\u0629\u060C \u0648\u0645\u0634 \u0631\u0623\u064A \u0642\u0627\u0646\u0648\u0646\u064A\u060C \u0648\u0645\u0634 \u0628\u062F\u064A\u0644 \u0639\u0646 \u0645\u0631\u0627\u062C\u0639\u062A\u0643. \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0644\u064A \u0628\u062A\u062A\u0633\u062A\u0634\u0647\u062F \u0628\u064A\u0647\u0627 \u0628\u062A\u062A\u0633\u062D\u0628 \u0645\u0646 \u0646\u0635\u0648\u0635 \u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646 \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629 \u062C\u0648\u0647 \u0627\u0644\u0635\u0641\u062D\u0629 \u0628\u0633 \u2014 \u0645\u0641\u064A\u0634 \u0646\u0635 \u0642\u0627\u0646\u0648\u0646\u064A \u0628\u064A\u062A\u0623\u0644\u0641 \u0647\u0646\u0627. \u0631\u0627\u062C\u0639\u064A \u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0648\u0627\u0644\u0623\u0633\u0645\u0627\u0621 \u0648\u0627\u0644\u0645\u064A\u0639\u0627\u062F \u0642\u0628\u0644 \u0627\u0644\u062A\u0642\u062F\u064A\u0645." }),
-        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(qo, { children: "\u0627\u062E\u062A\u0627\u0631\u064A \u0627\u0644\u0646\u0648\u0639\u060C \u0627\u0643\u062A\u0628\u064A \u0627\u0644\u0648\u0642\u0627\u0626\u0639 \u0648\u0627\u0644\u0637\u0644\u0628\u0627\u062A\u060C \u0648\u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u0642\u062A\u0631\u062D\u0629 \u0647\u062A\u0638\u0647\u0631 \u0644\u0648\u062D\u062F\u0647\u0627 \u0645\u0646 \u0628\u062D\u062B \u0628\u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0641\u064A \u0646\u0635\u0648\u0635 \u0627\u0644\u0645\u0648\u0627\u062F. \u0634\u064A\u0644\u0651\u064A \u0627\u0644\u0644\u064A \u0645\u0634 \u0639\u0627\u064A\u0632\u0627\u0647\u060C \u0623\u0648 \u0636\u064A\u0641\u064A \u0645\u0627\u062F\u0629 \u0628\u0646\u0641\u0633\u0643. \u0627\u0644\u0645\u0633\u0648\u062F\u0629 \u0628\u062A\u062A\u0643\u0648\u0651\u0646 \u062A\u062D\u062A \u0648\u0642\u0627\u0628\u0644\u0629 \u0644\u0644\u062A\u0639\u062F\u064A\u0644\u060C \u0648\u062A\u0646\u0632\u0651\u0644\u064A \u0645\u0646\u0647\u0627 Word \u0623\u0648 \u0646\u0633\u062E\u0629 \u0644\u0644\u0637\u0628\u0627\u0639\u0629." }),
-        !canStore ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "qanun-storage-warn qanun-inline-warn", children: storageNoteText() }) : /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Zo, { children: "\u0627\u0644\u0645\u0633\u0648\u062F\u0629 \u0628\u062A\u062A\u062D\u0641\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647 \u0644\u0648\u062D\u062F\u0647 (localStorage)\u060C \u0648\u0645\u0634 \u0628\u062A\u062A\u0628\u0639\u062A \u0644\u0623\u064A \u0645\u0643\u0627\u0646." })
+    return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(import_jsx_runtime37.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(Vo, { label: "\u0642\u0628\u0644 \u0645\u0627 \u062A\u0628\u062F\u0623\u064A", heading: "\u0645\u0648\u0644\u0651\u062F \u0627\u0644\u0645\u0630\u0643\u0631\u0627\u062A", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Go, { title: "\u0631\u0627\u062C\u0639\u064A \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645", tone: "warning", children: "\u062F\u064A \u0645\u0633\u0648\u062F\u0629 \u0645\u0646 \u0647\u064A\u0643\u0644 \u0639\u0627\u0645: \u0645\u0634 \u0635\u064A\u063A\u0629 \u0645\u0639\u062A\u0645\u062F\u0629\u060C \u0648\u0645\u0634 \u0631\u0623\u064A \u0642\u0627\u0646\u0648\u0646\u064A\u060C \u0648\u0645\u0634 \u0628\u062F\u064A\u0644 \u0639\u0646 \u0645\u0631\u0627\u062C\u0639\u062A\u0643. \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0644\u064A \u0628\u062A\u062A\u0633\u062A\u0634\u0647\u062F \u0628\u064A\u0647\u0627 \u0628\u062A\u062A\u0633\u062D\u0628 \u0645\u0646 \u0646\u0635\u0648\u0635 \u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646 \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629 \u062C\u0648\u0647 \u0627\u0644\u0635\u0641\u062D\u0629 \u0628\u0633 \u2014 \u0645\u0641\u064A\u0634 \u0646\u0635 \u0642\u0627\u0646\u0648\u0646\u064A \u0628\u064A\u062A\u0623\u0644\u0641 \u0647\u0646\u0627. \u0631\u0627\u062C\u0639\u064A \u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0648\u0627\u0644\u0623\u0633\u0645\u0627\u0621 \u0648\u0627\u0644\u0645\u064A\u0639\u0627\u062F \u0642\u0628\u0644 \u0627\u0644\u062A\u0642\u062F\u064A\u0645." }),
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(qo, { children: "\u0627\u062E\u062A\u0627\u0631\u064A \u0627\u0644\u0646\u0648\u0639\u060C \u0627\u0643\u062A\u0628\u064A \u0627\u0644\u0648\u0642\u0627\u0626\u0639 \u0648\u0627\u0644\u0637\u0644\u0628\u0627\u062A\u060C \u0648\u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u0642\u062A\u0631\u062D\u0629 \u0647\u062A\u0638\u0647\u0631 \u0644\u0648\u062D\u062F\u0647\u0627 \u0645\u0646 \u0628\u062D\u062B \u0628\u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0641\u064A \u0646\u0635\u0648\u0635 \u0627\u0644\u0645\u0648\u0627\u062F. \u0634\u064A\u0644\u0651\u064A \u0627\u0644\u0644\u064A \u0645\u0634 \u0639\u0627\u064A\u0632\u0627\u0647\u060C \u0623\u0648 \u0636\u064A\u0641\u064A \u0645\u0627\u062F\u0629 \u0628\u0646\u0641\u0633\u0643. \u0627\u0644\u0645\u0633\u0648\u062F\u0629 \u0628\u062A\u062A\u0643\u0648\u0651\u0646 \u062A\u062D\u062A \u0648\u0642\u0627\u0628\u0644\u0629 \u0644\u0644\u062A\u0639\u062F\u064A\u0644\u060C \u0648\u062A\u0646\u0632\u0651\u0644\u064A \u0645\u0646\u0647\u0627 Word \u0623\u0648 \u0646\u0633\u062E\u0629 \u0644\u0644\u0637\u0628\u0627\u0639\u0629." }),
+        !canStore ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "qanun-storage-warn qanun-inline-warn", children: storageNoteText() }) : /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Zo, { children: "\u0627\u0644\u0645\u0633\u0648\u062F\u0629 \u0628\u062A\u062A\u062D\u0641\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647 \u0644\u0648\u062D\u062F\u0647 (localStorage)\u060C \u0648\u0645\u0634 \u0628\u062A\u062A\u0628\u0639\u062A \u0644\u0623\u064A \u0645\u0643\u0627\u0646." })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(Vo, { label: "\u0661 \u2014 \u0627\u0644\u0646\u0648\u0639", heading: "\u0646\u0648\u0639 \u0627\u0644\u0645\u0633\u062A\u0646\u062F", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "qanun-filter", role: "group", "aria-label": "\u0646\u0648\u0639 \u0627\u0644\u0645\u0630\u0643\u0631\u0629", children: TYPES.map((x2) => /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(Vo, { label: "\u0661 \u2014 \u0627\u0644\u0646\u0648\u0639", heading: "\u0646\u0648\u0639 \u0627\u0644\u0645\u0633\u062A\u0646\u062F", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "qanun-filter", role: "group", "aria-label": "\u0646\u0648\u0639 \u0627\u0644\u0645\u0630\u0643\u0631\u0629", children: TYPES.map((x2) => /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
           "button",
           {
             type: "button",
@@ -29837,130 +30178,130 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
           },
           x2.key
         )) }),
-        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Zo, { children: t.sub })
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Zo, { children: t.sub })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Vo, { label: "\u0662 \u2014 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A", heading: "\u0627\u0644\u0623\u0637\u0631\u0627\u0641 \u0648\u0627\u0644\u0648\u0642\u0627\u0626\u0639", children: /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "qanun-card-box", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "qanun-form-grid", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("label", { className: "qanun-field", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { className: "qanun-field-label", children: t.courtLabel }),
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("input", { className: "qanun-ask-input", value: f3.court || "", placeholder: "\u0645\u062B\u0627\u0644: \u0645\u062D\u0643\u0645\u0629 \u2026 \u0627\u0644\u0627\u0628\u062A\u062F\u0627\u0626\u064A\u0629", onChange: (e2) => setField("court", e2.target.value) })
+      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Vo, { label: "\u0662 \u2014 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A", heading: "\u0627\u0644\u0623\u0637\u0631\u0627\u0641 \u0648\u0627\u0644\u0648\u0642\u0627\u0626\u0639", children: /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "qanun-card-box", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "qanun-form-grid", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("label", { className: "qanun-field", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { className: "qanun-field-label", children: t.courtLabel }),
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("input", { className: "qanun-ask-input", value: f3.court || "", placeholder: "\u0645\u062B\u0627\u0644: \u0645\u062D\u0643\u0645\u0629 \u2026 \u0627\u0644\u0627\u0628\u062A\u062F\u0627\u0626\u064A\u0629", onChange: (e2) => setField("court", e2.target.value) })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("label", { className: "qanun-field", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { className: "qanun-field-label", children: t.caseLabel }),
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("input", { className: "qanun-ask-input", value: f3.caseNo || "", placeholder: "\u0627\u0644\u0631\u0642\u0645", onChange: (e2) => setField("caseNo", e2.target.value) })
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("label", { className: "qanun-field", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { className: "qanun-field-label", children: t.caseLabel }),
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("input", { className: "qanun-ask-input", value: f3.caseNo || "", placeholder: "\u0627\u0644\u0631\u0642\u0645", onChange: (e2) => setField("caseNo", e2.target.value) })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("label", { className: "qanun-field", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { className: "qanun-field-label", children: "\u0627\u0644\u0633\u0646\u0629" }),
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("input", { className: "qanun-ask-input", value: f3.caseYear || "", placeholder: "\u0645\u062B\u0627\u0644: 2026", onChange: (e2) => setField("caseYear", e2.target.value) })
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("label", { className: "qanun-field", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { className: "qanun-field-label", children: "\u0627\u0644\u0633\u0646\u0629" }),
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("input", { className: "qanun-ask-input", value: f3.caseYear || "", placeholder: "\u0645\u062B\u0627\u0644: 2026", onChange: (e2) => setField("caseYear", e2.target.value) })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("label", { className: "qanun-field", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { className: "qanun-field-label", children: "\u0627\u0644\u0645\u0648\u0636\u0648\u0639" }),
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("input", { className: "qanun-ask-input", value: f3.subject || "", placeholder: "\u0645\u0648\u0636\u0648\u0639 \u0627\u0644\u062F\u0639\u0648\u0649 \u0641\u064A \u0633\u0637\u0631", onChange: (e2) => setField("subject", e2.target.value) })
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("label", { className: "qanun-field", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { className: "qanun-field-label", children: "\u0627\u0644\u0645\u0648\u0636\u0648\u0639" }),
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("input", { className: "qanun-ask-input", value: f3.subject || "", placeholder: "\u0645\u0648\u0636\u0648\u0639 \u0627\u0644\u062F\u0639\u0648\u0649 \u0641\u064A \u0633\u0637\u0631", onChange: (e2) => setField("subject", e2.target.value) })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { className: "qanun-field-label", children: t.partyA }),
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("input", { className: "qanun-ask-input", value: f3.partyA || "", placeholder: "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0631\u0628\u0627\u0639\u064A \u0648\u0627\u0644\u0635\u0641\u0629", onChange: (e2) => setField("partyA", e2.target.value) })
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { className: "qanun-field-label", children: t.partyA }),
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("input", { className: "qanun-ask-input", value: f3.partyA || "", placeholder: "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0631\u0628\u0627\u0639\u064A \u0648\u0627\u0644\u0635\u0641\u0629", onChange: (e2) => setField("partyA", e2.target.value) })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("span", { className: "qanun-field-label", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("span", { className: "qanun-field-label", children: [
               "\u0639\u0646\u0648\u0627\u0646 ",
               t.partyA
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("input", { className: "qanun-ask-input", value: f3.addrA || "", placeholder: "\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0628\u0627\u0644\u062A\u0641\u0635\u064A\u0644", onChange: (e2) => setField("addrA", e2.target.value) })
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("input", { className: "qanun-ask-input", value: f3.addrA || "", placeholder: "\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0628\u0627\u0644\u062A\u0641\u0635\u064A\u0644", onChange: (e2) => setField("addrA", e2.target.value) })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { className: "qanun-field-label", children: t.partyB }),
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("input", { className: "qanun-ask-input", value: f3.partyB || "", placeholder: "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0631\u0628\u0627\u0639\u064A \u0648\u0627\u0644\u0635\u0641\u0629", onChange: (e2) => setField("partyB", e2.target.value) })
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { className: "qanun-field-label", children: t.partyB }),
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("input", { className: "qanun-ask-input", value: f3.partyB || "", placeholder: "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0631\u0628\u0627\u0639\u064A \u0648\u0627\u0644\u0635\u0641\u0629", onChange: (e2) => setField("partyB", e2.target.value) })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("span", { className: "qanun-field-label", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("span", { className: "qanun-field-label", children: [
               "\u0639\u0646\u0648\u0627\u0646 ",
               t.partyB
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("input", { className: "qanun-ask-input", value: f3.addrB || "", placeholder: "\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0628\u0627\u0644\u062A\u0641\u0635\u064A\u0644 (\u0627\u0644\u0645\u0639\u0644\u0646 \u0625\u0644\u064A\u0647)", onChange: (e2) => setField("addrB", e2.target.value) })
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("input", { className: "qanun-ask-input", value: f3.addrB || "", placeholder: "\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0628\u0627\u0644\u062A\u0641\u0635\u064A\u0644 (\u0627\u0644\u0645\u0639\u0644\u0646 \u0625\u0644\u064A\u0647)", onChange: (e2) => setField("addrB", e2.target.value) })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { className: "qanun-field-label", children: "\u0627\u0644\u0648\u0642\u0627\u0626\u0639" }),
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("textarea", { className: "qanun-ask-input qanun-textarea", rows: 6, value: f3.facts || "", placeholder: "\u0627\u0643\u062A\u0628\u064A \u0627\u0644\u0648\u0642\u0627\u0626\u0639 \u0628\u062A\u0648\u0627\u0631\u064A\u062E\u0647\u0627 \u0648\u062A\u0631\u062A\u064A\u0628\u0647\u0627. \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0627\u0644\u0644\u064A \u0647\u0646\u0627 \u0647\u064A \u0627\u0644\u0644\u064A \u0628\u062A\u062C\u064A\u0628 \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u0642\u062A\u0631\u062D\u0629.", onChange: (e2) => setField("facts", e2.target.value) })
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { className: "qanun-field-label", children: "\u0627\u0644\u0648\u0642\u0627\u0626\u0639" }),
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("textarea", { className: "qanun-ask-input qanun-textarea", rows: 6, value: f3.facts || "", placeholder: "\u0627\u0643\u062A\u0628\u064A \u0627\u0644\u0648\u0642\u0627\u0626\u0639 \u0628\u062A\u0648\u0627\u0631\u064A\u062E\u0647\u0627 \u0648\u062A\u0631\u062A\u064A\u0628\u0647\u0627. \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0627\u0644\u0644\u064A \u0647\u0646\u0627 \u0647\u064A \u0627\u0644\u0644\u064A \u0628\u062A\u062C\u064A\u0628 \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u0642\u062A\u0631\u062D\u0629.", onChange: (e2) => setField("facts", e2.target.value) })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { className: "qanun-field-label", children: t.requestsLabel }),
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("textarea", { className: "qanun-ask-input qanun-textarea", rows: 4, value: f3.requests || "", placeholder: "\u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0645\u0631\u0642\u0651\u0645\u0629: \u0623\u0648\u0644\u064B\u0627\u2026 \u062B\u0627\u0646\u064A\u064B\u0627\u2026", onChange: (e2) => setField("requests", e2.target.value) })
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { className: "qanun-field-label", children: t.requestsLabel }),
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("textarea", { className: "qanun-ask-input qanun-textarea", rows: 4, value: f3.requests || "", placeholder: "\u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0645\u0631\u0642\u0651\u0645\u0629: \u0623\u0648\u0644\u064B\u0627\u2026 \u062B\u0627\u0646\u064A\u064B\u0627\u2026", onChange: (e2) => setField("requests", e2.target.value) })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { className: "qanun-field-label", children: "\u0623\u0633\u0628\u0627\u0628 \u0625\u0636\u0627\u0641\u064A\u0629 (\u0627\u062E\u062A\u064A\u0627\u0631\u064A)" }),
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("textarea", { className: "qanun-ask-input qanun-textarea", rows: 3, value: f3.reasons || "", placeholder: "\u062A\u0643\u0645\u0644\u0629 \u0627\u0644\u0623\u0633\u0628\u0627\u0628 \u0627\u0644\u0642\u0627\u0646\u0648\u0646\u064A\u0629 \u0628\u0639\u062F \u0627\u0644\u0645\u0648\u0627\u062F\u060C \u0644\u0648 \u0645\u062D\u062A\u0627\u062C\u0629.", onChange: (e2) => setField("reasons", e2.target.value) })
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { className: "qanun-field-label", children: "\u0623\u0633\u0628\u0627\u0628 \u0625\u0636\u0627\u0641\u064A\u0629 (\u0627\u062E\u062A\u064A\u0627\u0631\u064A)" }),
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("textarea", { className: "qanun-ask-input qanun-textarea", rows: 3, value: f3.reasons || "", placeholder: "\u062A\u0643\u0645\u0644\u0629 \u0627\u0644\u0623\u0633\u0628\u0627\u0628 \u0627\u0644\u0642\u0627\u0646\u0648\u0646\u064A\u0629 \u0628\u0639\u062F \u0627\u0644\u0645\u0648\u0627\u062F\u060C \u0644\u0648 \u0645\u062D\u062A\u0627\u062C\u0629.", onChange: (e2) => setField("reasons", e2.target.value) })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("label", { className: "qanun-field", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { className: "qanun-field-label", children: "\u0627\u0633\u0645 \u0627\u0644\u0645\u062D\u0627\u0645\u064A" }),
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("input", { className: "qanun-ask-input", value: f3.lawyer || "", placeholder: "\u0627\u0644\u0627\u0633\u0645", onChange: (e2) => setField("lawyer", e2.target.value) })
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("label", { className: "qanun-field", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { className: "qanun-field-label", children: "\u0627\u0633\u0645 \u0627\u0644\u0645\u062D\u0627\u0645\u064A" }),
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("input", { className: "qanun-ask-input", value: f3.lawyer || "", placeholder: "\u0627\u0644\u0627\u0633\u0645", onChange: (e2) => setField("lawyer", e2.target.value) })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("label", { className: "qanun-field", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { className: "qanun-field-label", children: "\u0631\u0642\u0645 \u0627\u0644\u0642\u064A\u062F" }),
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("input", { className: "qanun-ask-input", value: f3.lawyerReg || "", placeholder: "\u0631\u0642\u0645 \u0627\u0644\u0642\u064A\u062F \u0628\u0627\u0644\u0646\u0642\u0627\u0628\u0629", onChange: (e2) => setField("lawyerReg", e2.target.value) })
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("label", { className: "qanun-field", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { className: "qanun-field-label", children: "\u0631\u0642\u0645 \u0627\u0644\u0642\u064A\u062F" }),
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("input", { className: "qanun-ask-input", value: f3.lawyerReg || "", placeholder: "\u0631\u0642\u0645 \u0627\u0644\u0642\u064A\u062F \u0628\u0627\u0644\u0646\u0642\u0627\u0628\u0629", onChange: (e2) => setField("lawyerReg", e2.target.value) })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { className: "qanun-field-label", children: "\u0627\u0644\u062A\u0627\u0631\u064A\u062E" }),
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("input", { className: "qanun-ask-input", value: f3.date || "", placeholder: "\u0645\u062B\u0627\u0644: 20 \u062F\u064A\u0633\u0645\u0628\u0631 2026", onChange: (e2) => setField("date", e2.target.value) })
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { className: "qanun-field-label", children: "\u0627\u0644\u062A\u0627\u0631\u064A\u062E" }),
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("input", { className: "qanun-ask-input", value: f3.date || "", placeholder: "\u0645\u062B\u0627\u0644: 20 \u062F\u064A\u0633\u0645\u0628\u0631 2026", onChange: (e2) => setField("date", e2.target.value) })
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "qanun-ask-row", children: /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => setState((prev) => {
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "qanun-ask-row", children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => setState((prev) => {
           const next = { ...prev, f: {}, edited: "" };
           save(next);
           return next;
         }), children: "\u0627\u0645\u0633\u062D\u064A \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A" }) })
       ] }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(Vo, { label: "\u0663 \u2014 \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u0642\u062A\u0631\u062D\u0629", heading: "\u0645\u0648\u0627\u062F \u0645\u0646 \u0627\u0644\u0646\u0635\u0648\u0635 \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629", children: [
-        suggestions.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "qanun-ask-note", children: "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0645\u0648\u0627\u062F \u0645\u0642\u062A\u0631\u062D\u0629. \u0627\u0643\u062A\u0628\u064A \u0627\u0644\u0648\u0642\u0627\u0626\u0639 \u0648\u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0641\u0648\u0642 (\u0643\u0644\u0645\u0627\u062A \u0632\u064A \xAB\u0625\u064A\u062C\u0627\u0631\xBB\u060C \xAB\u0641\u0633\u062E\xBB\u060C \xAB\u062A\u0639\u0648\u064A\u0636\xBB\u060C \xAB\u0623\u062C\u0631\xBB)\u060C \u0648\u0647\u062A\u0644\u0627\u0642\u064A \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u0631\u062A\u0628\u0637\u0629 \u0638\u0647\u0631\u062A \u0647\u0646\u0627 \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627. \u0627\u0644\u0628\u062D\u062B \u0628\u064A\u0634\u062A\u063A\u0644 \u0641\u064A \u0646\u0635\u0648\u0635 \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629 \u0628\u0633." }) : /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(import_jsx_runtime36.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(Zo, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(Vo, { label: "\u0663 \u2014 \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u0642\u062A\u0631\u062D\u0629", heading: "\u0645\u0648\u0627\u062F \u0645\u0646 \u0627\u0644\u0646\u0635\u0648\u0635 \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629", children: [
+        suggestions.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "qanun-ask-note", children: "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0645\u0648\u0627\u062F \u0645\u0642\u062A\u0631\u062D\u0629. \u0627\u0643\u062A\u0628\u064A \u0627\u0644\u0648\u0642\u0627\u0626\u0639 \u0648\u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0641\u0648\u0642 (\u0643\u0644\u0645\u0627\u062A \u0632\u064A \xAB\u0625\u064A\u062C\u0627\u0631\xBB\u060C \xAB\u0641\u0633\u062E\xBB\u060C \xAB\u062A\u0639\u0648\u064A\u0636\xBB\u060C \xAB\u0623\u062C\u0631\xBB)\u060C \u0648\u0647\u062A\u0644\u0627\u0642\u064A \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u0631\u062A\u0628\u0637\u0629 \u0638\u0647\u0631\u062A \u0647\u0646\u0627 \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627. \u0627\u0644\u0628\u062D\u062B \u0628\u064A\u0634\u062A\u063A\u0644 \u0641\u064A \u0646\u0635\u0648\u0635 \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629 \u0628\u0633." }) : /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(import_jsx_runtime37.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(Zo, { children: [
             suggestions.length,
             " \u0645\u0627\u062F\u0629 \u0645\u0631\u062A\u0628\u0637\u0629 \u0628\u0643\u0644\u0645\u0627\u062A \u0627\u0644\u0648\u0642\u0627\u0626\u0639 \u0648\u0627\u0644\u0637\u0644\u0628\u0627\u062A \u2014 \u0634\u064A\u0644\u0651\u064A \u0639\u0644\u0627\u0645\u0629 \u0623\u064A \u0645\u0627\u062F\u0629 \u0645\u0634 \u0639\u0627\u064A\u0632\u0627\u0647\u0627\u060C \u0648\u0643\u0644 \u0645\u0627\u062F\u0629 \u0628\u062A\u0641\u062A\u062D \u0646\u0635\u0647\u0627."
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("ul", { className: "qanun-list qanun-cite-list", children: suggestions.map((h2) => {
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("ul", { className: "qanun-list qanun-cite-list", children: suggestions.map((h2) => {
             const on2 = isOn(h2.key, h2.article);
             const body2 = articleOf(h2.key, h2.article);
-            return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("li", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("label", { className: "qanun-cite-pick", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("input", { type: "checkbox", checked: on2, onChange: () => toggle(h2.key, h2.article) }),
-                /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("span", { children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("b", { children: [
+            return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("li", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("label", { className: "qanun-cite-pick", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("input", { type: "checkbox", checked: on2, onChange: () => toggle(h2.key, h2.article) }),
+                /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("span", { children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("b", { children: [
                     "\u0645 ",
                     h2.article
                   ] }),
                   " \u2014 ",
                   h2.lawName,
                   " ",
-                  /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("span", { className: "qanun-cite-date", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("span", { className: "qanun-cite-date", children: [
                     "(",
                     h2.lawDate,
                     ")"
                   ] })
                 ] })
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "qanun-cite-snip", children: h2.snippet }),
-              /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("details", { className: "qanun-cite-full", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("summary", { children: "\u0646\u0635 \u0627\u0644\u0645\u0627\u062F\u0629" }),
-                /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "qanun-lawtext-para", children: body2 || "\u0627\u0644\u0646\u0635 \u0627\u0644\u0643\u0627\u0645\u0644 \u063A\u064A\u0631 \u0645\u062D\u0641\u0648\u0638 \u0644\u0647\u0630\u0647 \u0627\u0644\u0645\u0627\u062F\u0629 \u2014 \u0627\u0641\u062A\u062D\u064A\u0647\u0627 \u0645\u0646 \u062A\u0628\u0648\u064A\u0628 \u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646." })
+              /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "qanun-cite-snip", children: h2.snippet }),
+              /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("details", { className: "qanun-cite-full", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("summary", { children: "\u0646\u0635 \u0627\u0644\u0645\u0627\u062F\u0629" }),
+                /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "qanun-lawtext-para", children: body2 || "\u0627\u0644\u0646\u0635 \u0627\u0644\u0643\u0627\u0645\u0644 \u063A\u064A\u0631 \u0645\u062D\u0641\u0648\u0638 \u0644\u0647\u0630\u0647 \u0627\u0644\u0645\u0627\u062F\u0629 \u2014 \u0627\u0641\u062A\u062D\u064A\u0647\u0627 \u0645\u0646 \u062A\u0628\u0648\u064A\u0628 \u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646." })
               ] }),
-              onOpenLaw ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("button", { type: "button", className: "qanun-textbtn is-back qanun-cite-open", onClick: () => onOpenLaw(h2.key, h2.article), children: "\u0627\u0641\u062A\u062D\u064A\u0647\u0627 \u0641\u064A \u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646" }) : null
+              onOpenLaw ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("button", { type: "button", className: "qanun-textbtn is-back qanun-cite-open", onClick: () => onOpenLaw(h2.key, h2.article), children: "\u0627\u0641\u062A\u062D\u064A\u0647\u0627 \u0641\u064A \u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646" }) : null
             ] }, idOf(h2.key, h2.article));
           }) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(AddArticle, { onAdd: (key, art) => setState((prev) => {
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(AddArticle, { onAdd: (key, art) => setState((prev) => {
           const id2 = idOf(key, art);
           const next = { ...prev, removed: prev.removed.filter((x2) => x2 !== id2), added: [.../* @__PURE__ */ new Set([...prev.added, id2])] };
           save(next);
           return next;
         }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "qanun-ask-note", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "qanun-ask-note", children: [
           "\u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u062E\u062A\u0627\u0631\u0629 \u062F\u0644\u0648\u0642\u062A\u064A: ",
           cites.length ? cites.map((c) => `\u0645 ${c.art} ${c.lawName}`).join(" \xB7 ") : "\u0645\u0641\u064A\u0634"
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(Vo, { label: "\u0664 \u2014 \u0645\u0628\u0627\u062F\u0626 \u0627\u0644\u0646\u0642\u0636", heading: "\u0645\u0628\u0627\u062F\u0626 \u0645\u0631\u062A\u0628\u0637\u0629 (\u0641\u0647\u0631\u0633 \u0641\u0642\u0637)", children: [
-        naqdHits.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "qanun-ask-note", children: "\u0645\u0641\u064A\u0634 \u0645\u0628\u0627\u062F\u0626 \u0645\u0637\u0627\u0628\u0642\u0629 \u0644\u0643\u0644\u0645\u0627\u062A \u0627\u0644\u0648\u0642\u0627\u0626\u0639 \u0641\u064A \u0627\u0644\u0641\u0647\u0631\u0633 \u0627\u0644\u0645\u062D\u0641\u0648\u0638. \u0627\u0644\u0641\u0647\u0631\u0633 \u0641\u064A\u0647 \u0639\u0646\u0648\u0627\u0646 \u0643\u0644 \u0645\u0628\u062F\u0623 \u0648\u0631\u0642\u0645 \u0627\u0644\u0637\u0639\u0646 \u0648\u0627\u0644\u062F\u0627\u0626\u0631\u0629 \u0648\u0627\u0644\u0644\u064A\u0646\u0643\u060C \u0648\u0627\u0644\u0646\u0635 \u0627\u0644\u0643\u0627\u0645\u0644 \u0639\u0644\u0649 \u0645\u0648\u0642\u0639 \u0627\u0644\u0645\u062D\u0643\u0645\u0629." }) : /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("ul", { className: "qanun-list", children: naqdHits.map((n) => /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("li", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("a", { href: n.url, target: "_blank", rel: "noreferrer", children: n.title }),
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "qanun-cite-date", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(Vo, { label: "\u0664 \u2014 \u0645\u0628\u0627\u062F\u0626 \u0627\u0644\u0646\u0642\u0636", heading: "\u0645\u0628\u0627\u062F\u0626 \u0645\u0631\u062A\u0628\u0637\u0629 (\u0641\u0647\u0631\u0633 \u0641\u0642\u0637)", children: [
+        naqdHits.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "qanun-ask-note", children: "\u0645\u0641\u064A\u0634 \u0645\u0628\u0627\u062F\u0626 \u0645\u0637\u0627\u0628\u0642\u0629 \u0644\u0643\u0644\u0645\u0627\u062A \u0627\u0644\u0648\u0642\u0627\u0626\u0639 \u0641\u064A \u0627\u0644\u0641\u0647\u0631\u0633 \u0627\u0644\u0645\u062D\u0641\u0648\u0638. \u0627\u0644\u0641\u0647\u0631\u0633 \u0641\u064A\u0647 \u0639\u0646\u0648\u0627\u0646 \u0643\u0644 \u0645\u0628\u062F\u0623 \u0648\u0631\u0642\u0645 \u0627\u0644\u0637\u0639\u0646 \u0648\u0627\u0644\u062F\u0627\u0626\u0631\u0629 \u0648\u0627\u0644\u0644\u064A\u0646\u0643\u060C \u0648\u0627\u0644\u0646\u0635 \u0627\u0644\u0643\u0627\u0645\u0644 \u0639\u0644\u0649 \u0645\u0648\u0642\u0639 \u0627\u0644\u0645\u062D\u0643\u0645\u0629." }) : /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("ul", { className: "qanun-list", children: naqdHits.map((n) => /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("li", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("a", { href: n.url, target: "_blank", rel: "noreferrer", children: n.title }),
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "qanun-cite-date", children: [
             "\u0627\u0644\u0637\u0639\u0646 \u0631\u0642\u0645 ",
             n.appeal,
             " \u0644\u0633\u0646\u0629 ",
@@ -29971,40 +30312,49 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
             n.date
           ] })
         ] }, n.id)) }),
-        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Zo, { children: "\u0627\u0644\u0645\u0628\u0627\u062F\u0626 \u062F\u064A \u0641\u0647\u0631\u0633 \u0639\u0646\u0627\u0648\u064A\u0646 \u0645\u0646 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0639\u0627\u0645\u0629 \u0639\u0644\u0649 \u0645\u0648\u0642\u0639 \u0645\u062D\u0643\u0645\u0629 \u0627\u0644\u0646\u0642\u0636\u060C \u0648\u0645\u0641\u064A\u0634 \u0647\u0646\u0627 \u0646\u0635 \u062D\u0643\u0645. \u0644\u0648 \u0645\u062D\u062A\u0627\u062C\u0629 \u0627\u0644\u0645\u0628\u062F\u0623 \u0646\u0641\u0633\u0647\u060C \u0627\u0641\u062A\u062D\u064A \u0627\u0644\u0644\u064A\u0646\u0643." })
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Zo, { children: "\u0627\u0644\u0645\u0628\u0627\u062F\u0626 \u062F\u064A \u0641\u0647\u0631\u0633 \u0639\u0646\u0627\u0648\u064A\u0646 \u0645\u0646 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0639\u0627\u0645\u0629 \u0639\u0644\u0649 \u0645\u0648\u0642\u0639 \u0645\u062D\u0643\u0645\u0629 \u0627\u0644\u0646\u0642\u0636\u060C \u0648\u0645\u0641\u064A\u0634 \u0647\u0646\u0627 \u0646\u0635 \u062D\u0643\u0645. \u0644\u0648 \u0645\u062D\u062A\u0627\u062C\u0629 \u0627\u0644\u0645\u0628\u062F\u0623 \u0646\u0641\u0633\u0647\u060C \u0627\u0641\u062A\u062D\u064A \u0627\u0644\u0644\u064A\u0646\u0643." })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(Vo, { label: "\u0665 \u2014 \u0627\u0644\u0645\u0633\u0648\u062F\u0629", heading: "\u0627\u0644\u0646\u0635 \u0627\u0644\u0646\u0647\u0627\u0626\u064A", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Go, { title: "\u0631\u0627\u062C\u0639\u064A \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645", tone: "warning", children: "\u0627\u0644\u0646\u0635 \u0627\u0644\u0644\u064A \u062A\u062D\u062A \u0647\u0648 \u0627\u0644\u0644\u064A \u0647\u064A\u062A\u0646\u0632\u0644 \u0632\u064A \u0645\u0627 \u0647\u0648. \u0623\u064A \u062E\u0627\u0646\u0629 \u0641\u0627\u0636\u064A\u0629 \u0638\u0647\u0631\u062A \u0628\u0646\u0642\u0637 \u0644\u0627\u0632\u0645 \u062A\u062A\u0643\u062A\u0628 \u0642\u0628\u0644 \u0627\u0644\u062A\u0642\u062F\u064A\u0645. \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u0633\u062A\u0634\u0647\u062F \u0628\u064A\u0647\u0627 \u0644\u0627\u0632\u0645 \u062A\u062A\u0637\u0627\u0628\u0642 \u0645\u0639 \u0622\u062E\u0631 \u062A\u0639\u062F\u064A\u0644 \u0645\u0646\u0634\u0648\u0631 \u0642\u0628\u0644 \u0627\u0644\u0646\u0642\u0644 \u0644\u0644\u0645\u062D\u0643\u0645\u0629." }),
-        /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "qanun-ask-row", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: exportWord, children: "\u062A\u0646\u0632\u064A\u0644 Word" }),
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: exportPrint, children: "\u0646\u0633\u062E\u0629 \u0644\u0644\u0637\u0628\u0627\u0639\u0629 (PDF)" }),
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: resetEdited, children: "\u0631\u062C\u0651\u0639\u064A \u0627\u0644\u0645\u0633\u0648\u062F\u0629 \u0627\u0644\u0622\u0644\u064A\u0629" }),
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => exportJson(state), children: "\u0646\u0632\u0651\u0644\u064A \u0646\u0633\u062E\u0629 JSON" }),
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("label", { className: "qanun-textbtn is-back qanun-file-label", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(Vo, { label: "\u0665 \u2014 \u0627\u0644\u0645\u0633\u0648\u062F\u0629", heading: "\u0627\u0644\u0646\u0635 \u0627\u0644\u0646\u0647\u0627\u0626\u064A", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Go, { title: "\u0631\u0627\u062C\u0639\u064A \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645", tone: "warning", children: "\u0627\u0644\u0646\u0635 \u0627\u0644\u0644\u064A \u062A\u062D\u062A \u0647\u0648 \u0627\u0644\u0644\u064A \u0647\u064A\u062A\u0646\u0632\u0644 \u0632\u064A \u0645\u0627 \u0647\u0648. \u0623\u064A \u062E\u0627\u0646\u0629 \u0641\u0627\u0636\u064A\u0629 \u0638\u0647\u0631\u062A \u0628\u0646\u0642\u0637 \u0644\u0627\u0632\u0645 \u062A\u062A\u0643\u062A\u0628 \u0642\u0628\u0644 \u0627\u0644\u062A\u0642\u062F\u064A\u0645. \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u0633\u062A\u0634\u0647\u062F \u0628\u064A\u0647\u0627 \u0644\u0627\u0632\u0645 \u062A\u062A\u0637\u0627\u0628\u0642 \u0645\u0639 \u0622\u062E\u0631 \u062A\u0639\u062F\u064A\u0644 \u0645\u0646\u0634\u0648\u0631 \u0642\u0628\u0644 \u0627\u0644\u0646\u0642\u0644 \u0644\u0644\u0645\u062D\u0643\u0645\u0629." }),
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "qanun-ask-row", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: exportWord, children: "\u062A\u0646\u0632\u064A\u0644 Word" }),
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: exportPrint, children: "\u0646\u0633\u062E\u0629 \u0644\u0644\u0637\u0628\u0627\u0639\u0629 (PDF)" }),
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("select", { className: "qanun-ask-input", value: caseId, onChange: (e2) => {
+            setCaseId(e2.target.value);
+            setCaseMsg("");
+          }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("option", { value: "", children: "\u0627\u0631\u0628\u0637\u064A\u0647\u0627 \u0628\u0642\u0636\u064A\u0629\u2026" }),
+            caseList.map((c) => /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("option", { value: c.id, children: c.label }, c.id))
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: saveToCase, children: "\u062D\u0641\u0638\u064A \u0641\u064A \u0645\u0644\u0641 \u0627\u0644\u0642\u0636\u064A\u0629" }),
+          caseMsg ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { className: "qanun-ask-note", children: caseMsg }) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: resetEdited, children: "\u0631\u062C\u0651\u0639\u064A \u0627\u0644\u0645\u0633\u0648\u062F\u0629 \u0627\u0644\u0622\u0644\u064A\u0629" }),
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => exportJson(state), children: "\u0646\u0632\u0651\u0644\u064A \u0646\u0633\u062E\u0629 JSON" }),
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("label", { className: "qanun-textbtn is-back qanun-file-label", children: [
             "\u0627\u0633\u062A\u064A\u0631\u0627\u062F \u0646\u0633\u062E\u0629 JSON",
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("input", { type: "file", accept: "application/json,.json", onChange: (e2) => {
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("input", { type: "file", accept: "application/json,.json", onChange: (e2) => {
               const fl2 = e2.currentTarget.files && e2.currentTarget.files[0];
               importJson2(fl2 || null);
               e2.currentTarget.value = "";
             } })
           ] })
         ] }),
-        importMsg ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "qanun-ask-note", children: importMsg }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "qanun-ask-note", children: state.edited.trim() ? "\u0628\u062A\u0639\u062F\u0651\u0644\u064A \u0641\u064A \u0646\u0633\u062E\u0629 \u0645\u062D\u0641\u0648\u0638\u0629 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u2014 \xAB\u0631\u062C\u0651\u0639\u064A \u0627\u0644\u0645\u0633\u0648\u062F\u0629 \u0627\u0644\u0622\u0644\u064A\u0629\xBB \u0628\u062A\u0631\u062C\u0639 \u0644\u0644\u0646\u0635 \u0627\u0644\u0645\u062A\u0648\u0644\u064E\u0651\u062F \u0645\u0646 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0648\u0627\u0644\u0645\u0648\u0627\u062F." : "\u0627\u0644\u0645\u0633\u0648\u062F\u0629 \u0645\u062A\u0648\u0644\u0651\u062F\u0629 \u0622\u0644\u064A\u064B\u0627 \u0645\u0646 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0648\u0627\u0644\u0645\u0648\u0627\u062F. \u0644\u0648 \u0639\u062F\u0651\u0644\u062A\u064A \u0641\u064A\u0647\u0627\u060C \u0627\u0644\u062A\u0639\u062F\u064A\u0644 \u0628\u064A\u062A\u062D\u0641\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647." }),
-        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("textarea", { className: "qanun-ask-input qanun-memo-edit", rows: 22, value: body, onChange: (e2) => setEdited(e2.target.value), spellCheck: false })
+        importMsg ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "qanun-ask-note", children: importMsg }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "qanun-ask-note", children: state.edited.trim() ? "\u0628\u062A\u0639\u062F\u0651\u0644\u064A \u0641\u064A \u0646\u0633\u062E\u0629 \u0645\u062D\u0641\u0648\u0638\u0629 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u2014 \xAB\u0631\u062C\u0651\u0639\u064A \u0627\u0644\u0645\u0633\u0648\u062F\u0629 \u0627\u0644\u0622\u0644\u064A\u0629\xBB \u0628\u062A\u0631\u062C\u0639 \u0644\u0644\u0646\u0635 \u0627\u0644\u0645\u062A\u0648\u0644\u064E\u0651\u062F \u0645\u0646 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0648\u0627\u0644\u0645\u0648\u0627\u062F." : "\u0627\u0644\u0645\u0633\u0648\u062F\u0629 \u0645\u062A\u0648\u0644\u0651\u062F\u0629 \u0622\u0644\u064A\u064B\u0627 \u0645\u0646 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0648\u0627\u0644\u0645\u0648\u0627\u062F. \u0644\u0648 \u0639\u062F\u0651\u0644\u062A\u064A \u0641\u064A\u0647\u0627\u060C \u0627\u0644\u062A\u0639\u062F\u064A\u0644 \u0628\u064A\u062A\u062D\u0641\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647." }),
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("textarea", { className: "qanun-ask-input qanun-memo-edit", rows: 22, value: body, onChange: (e2) => setEdited(e2.target.value), spellCheck: false })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Vo, { label: "\u062A\u0646\u0628\u064A\u0647", heading: "\u062D\u062F\u0648\u062F \u0627\u0644\u0645\u0633\u0648\u062F\u0629", children: /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("ul", { className: "qanun-list", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("li", { children: "\u0627\u0644\u062F\u064A\u0628\u0627\u062C\u0629 \u0648\u0627\u0644\u0623\u0633\u0628\u0627\u0628 \u0648\u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0647\u064A\u0627\u0643\u0644 \u0639\u0627\u0645\u0629 \u0644\u0644\u0628\u062F\u0627\u064A\u0629. \u0645\u0641\u064A\u0634 \u0628\u0646\u062F \u0647\u0646\u0627 \u0645\u0646\u0633\u0648\u062E \u0645\u0646 \u0635\u064A\u063A\u0629 \u0645\u0639\u062A\u0645\u062F\u0629 \u0623\u0648 \u0645\u0646 \u0645\u0631\u062C\u0639." }),
-        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("li", { children: "\u0643\u0644 \u0645\u0627\u062F\u0629 \u0645\u0633\u062A\u0634\u0647\u062F \u0628\u064A\u0647\u0627 \u0645\u0648\u062C\u0648\u062F\u0629 \u0641\u064A \u0646\u0635\u0648\u0635 \u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646 \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629\u060C \u0648\u0645\u0635\u062F\u0631\u0647\u0627 \u0648\u062A\u0627\u0631\u064A\u062E \u0646\u0633\u062E\u062A\u0647\u0627 \u0645\u0643\u062A\u0648\u0628\u064A\u0646 \u0641\u064A \u062A\u0628\u0648\u064A\u0628 \u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646. \u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646 \u0627\u0644\u0645\u0639\u062F\u064E\u0651\u0644\u0629 \u062A\u062D\u062A\u0627\u062C \u0645\u0631\u0627\u062C\u0639\u0629 \u0622\u062E\u0631 \u062A\u0639\u062F\u064A\u0644." }),
-        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("li", { children: "\u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u0642\u062A\u0631\u062D\u0629 \u0646\u062A\u064A\u062C\u0629 \u0628\u062D\u062B \u0628\u0627\u0644\u0643\u0644\u0645\u0627\u062A\u060C \u0645\u0634 \u0627\u062E\u062A\u064A\u0627\u0631 \u0642\u0627\u0646\u0648\u0646\u064A \u2014 \u0627\u062E\u062A\u0627\u0631\u064A \u0625\u0646\u062A\u064A \u0627\u0644\u0644\u064A \u064A\u062A\u0641\u0636\u0644." }),
-        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("li", { children: "\u0627\u0644\u0644\u0648\u062D\u0629 \u0645\u0634 \u0628\u062A\u0642\u062F\u0645 \u0631\u0623\u064A\u064B\u0627 \u0642\u0627\u0646\u0648\u0646\u064A\u064B\u0627\u060C \u0648\u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629 \u0627\u0644\u0646\u0647\u0627\u0626\u064A\u0629 \u0645\u0633\u0624\u0648\u0644\u064A\u0629 \u0627\u0644\u0645\u062D\u0627\u0645\u064A \u0627\u0644\u0645\u0648\u0642\u0651\u0639." })
+      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Vo, { label: "\u062A\u0646\u0628\u064A\u0647", heading: "\u062D\u062F\u0648\u062F \u0627\u0644\u0645\u0633\u0648\u062F\u0629", children: /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("ul", { className: "qanun-list", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("li", { children: "\u0627\u0644\u062F\u064A\u0628\u0627\u062C\u0629 \u0648\u0627\u0644\u0623\u0633\u0628\u0627\u0628 \u0648\u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0647\u064A\u0627\u0643\u0644 \u0639\u0627\u0645\u0629 \u0644\u0644\u0628\u062F\u0627\u064A\u0629. \u0645\u0641\u064A\u0634 \u0628\u0646\u062F \u0647\u0646\u0627 \u0645\u0646\u0633\u0648\u062E \u0645\u0646 \u0635\u064A\u063A\u0629 \u0645\u0639\u062A\u0645\u062F\u0629 \u0623\u0648 \u0645\u0646 \u0645\u0631\u062C\u0639." }),
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("li", { children: "\u0643\u0644 \u0645\u0627\u062F\u0629 \u0645\u0633\u062A\u0634\u0647\u062F \u0628\u064A\u0647\u0627 \u0645\u0648\u062C\u0648\u062F\u0629 \u0641\u064A \u0646\u0635\u0648\u0635 \u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646 \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629\u060C \u0648\u0645\u0635\u062F\u0631\u0647\u0627 \u0648\u062A\u0627\u0631\u064A\u062E \u0646\u0633\u062E\u062A\u0647\u0627 \u0645\u0643\u062A\u0648\u0628\u064A\u0646 \u0641\u064A \u062A\u0628\u0648\u064A\u0628 \u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646. \u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646 \u0627\u0644\u0645\u0639\u062F\u064E\u0651\u0644\u0629 \u062A\u062D\u062A\u0627\u062C \u0645\u0631\u0627\u062C\u0639\u0629 \u0622\u062E\u0631 \u062A\u0639\u062F\u064A\u0644." }),
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("li", { children: "\u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u0642\u062A\u0631\u062D\u0629 \u0646\u062A\u064A\u062C\u0629 \u0628\u062D\u062B \u0628\u0627\u0644\u0643\u0644\u0645\u0627\u062A\u060C \u0645\u0634 \u0627\u062E\u062A\u064A\u0627\u0631 \u0642\u0627\u0646\u0648\u0646\u064A \u2014 \u0627\u062E\u062A\u0627\u0631\u064A \u0625\u0646\u062A\u064A \u0627\u0644\u0644\u064A \u064A\u062A\u0641\u0636\u0644." }),
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("li", { children: "\u0627\u0644\u0644\u0648\u062D\u0629 \u0645\u0634 \u0628\u062A\u0642\u062F\u0645 \u0631\u0623\u064A\u064B\u0627 \u0642\u0627\u0646\u0648\u0646\u064A\u064B\u0627\u060C \u0648\u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629 \u0627\u0644\u0646\u0647\u0627\u0626\u064A\u0629 \u0645\u0633\u0624\u0648\u0644\u064A\u0629 \u0627\u0644\u0645\u062D\u0627\u0645\u064A \u0627\u0644\u0645\u0648\u0642\u0651\u0639." })
       ] }) })
     ] });
   }
   function AddArticle({ onAdd }) {
-    const [key, setKey] = import_react38.default.useState(lawTexts[0]?.key || "");
-    const [n, setN] = import_react38.default.useState("");
-    const [msg, setMsg] = import_react38.default.useState("");
+    const [key, setKey] = import_react39.default.useState(lawTexts[0]?.key || "");
+    const [n, setN] = import_react39.default.useState("");
+    const [msg, setMsg] = import_react39.default.useState("");
     const submit = () => {
       const art = Number(n);
       const law = lawOf(key);
@@ -30020,35 +30370,35 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       setMsg(`\u0627\u062A\u0636\u0627\u0641\u062A \u0627\u0644\u0645\u0627\u062F\u0629 (${art}) \u0645\u0646 ${law.name}.`);
       setN("");
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "qanun-card-box qanun-add-article", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "qanun-form-grid", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { className: "qanun-field-label", children: "\u0625\u0636\u0627\u0641\u0629 \u0645\u0627\u062F\u0629 \u0628\u0646\u0641\u0633\u0643" }),
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("select", { className: "qanun-ask-input", value: key, onChange: (e2) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "qanun-card-box qanun-add-article", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "qanun-form-grid", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { className: "qanun-field-label", children: "\u0625\u0636\u0627\u0641\u0629 \u0645\u0627\u062F\u0629 \u0628\u0646\u0641\u0633\u0643" }),
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("select", { className: "qanun-ask-input", value: key, onChange: (e2) => {
             setKey(e2.target.value);
             setMsg("");
-          }, children: lawTexts.map((l2) => /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("option", { value: l2.key, children: l2.name }, l2.key)) })
+          }, children: lawTexts.map((l2) => /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("option", { value: l2.key, children: l2.name }, l2.key)) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("label", { className: "qanun-field", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { className: "qanun-field-label", children: "\u0631\u0642\u0645 \u0627\u0644\u0645\u0627\u062F\u0629" }),
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("input", { className: "qanun-ask-input", value: n, placeholder: "\u0645\u062B\u0627\u0644: 158", onChange: (e2) => {
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("label", { className: "qanun-field", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { className: "qanun-field-label", children: "\u0631\u0642\u0645 \u0627\u0644\u0645\u0627\u062F\u0629" }),
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("input", { className: "qanun-ask-input", value: n, placeholder: "\u0645\u062B\u0627\u0644: 158", onChange: (e2) => {
             setN(e2.target.value);
             setMsg("");
           } })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("label", { className: "qanun-field", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { className: "qanun-field-label", children: "\xA0" }),
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: submit, children: "\u0623\u0636\u064A\u0641\u064A \u0627\u0644\u0645\u0627\u062F\u0629" })
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("label", { className: "qanun-field", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { className: "qanun-field-label", children: "\xA0" }),
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: submit, children: "\u0623\u0636\u064A\u0641\u064A \u0627\u0644\u0645\u0627\u062F\u0629" })
         ] })
       ] }),
-      msg ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "qanun-ask-note", children: msg }) : null
+      msg ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "qanun-ask-note", children: msg }) : null
     ] });
   }
 
   // src/ocr.tsx
-  var import_react39 = __toESM(require_react());
-  var import_jsx_runtime37 = __toESM(require_jsx_runtime());
-  var KEY4 = "janet-ocr-v1";
+  var import_react40 = __toESM(require_react());
+  var import_jsx_runtime38 = __toESM(require_jsx_runtime());
+  var KEY5 = "janet-ocr-v1";
   var CDN = "https://cdn.jsdelivr.net/npm";
   var TESS_VER = "5.1.1";
   var LANG_PATH = `${CDN}/@tesseract.js-data/ara@1.0.0/4.0.0_best_int`;
@@ -30065,7 +30415,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   }
   function loadDocs() {
     try {
-      const raw = store.getItem(KEY4);
+      const raw = store.getItem(KEY5);
       const arr = raw ? JSON.parse(raw) : [];
       return Array.isArray(arr) ? arr : [];
     } catch {
@@ -30073,7 +30423,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     }
   }
   function saveDocs(list) {
-    store.setItem(KEY4, JSON.stringify(list));
+    store.setItem(KEY5, JSON.stringify(list));
   }
   function nowLabel() {
     try {
@@ -30083,20 +30433,20 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     }
   }
   function Ocr() {
-    const canStore = import_react39.default.useMemo(() => storageAvailable(), []);
-    const [imgUrl, setImgUrl] = import_react39.default.useState("");
-    const [imgName, setImgName] = import_react39.default.useState("");
-    const [busy, setBusy] = import_react39.default.useState(false);
-    const [progress, setProgress] = import_react39.default.useState("");
-    const [err, setErr] = import_react39.default.useState("");
-    const [text, setText] = import_react39.default.useState("");
-    const [title, setTitle] = import_react39.default.useState("");
-    const [caseId, setCaseId] = import_react39.default.useState("");
-    const [docs, setDocs] = import_react39.default.useState(() => loadDocs());
-    const [q2, setQ] = import_react39.default.useState("");
-    const [msg, setMsg] = import_react39.default.useState("");
-    const fileRef = import_react39.default.useRef(null);
-    const cases = import_react39.default.useMemo(() => {
+    const canStore = import_react40.default.useMemo(() => storageAvailable(), []);
+    const [imgUrl, setImgUrl] = import_react40.default.useState("");
+    const [imgName, setImgName] = import_react40.default.useState("");
+    const [busy, setBusy] = import_react40.default.useState(false);
+    const [progress, setProgress] = import_react40.default.useState("");
+    const [err, setErr] = import_react40.default.useState("");
+    const [text, setText] = import_react40.default.useState("");
+    const [title, setTitle] = import_react40.default.useState("");
+    const [caseId, setCaseId] = import_react40.default.useState("");
+    const [docs, setDocs] = import_react40.default.useState(() => loadDocs());
+    const [q2, setQ] = import_react40.default.useState("");
+    const [msg, setMsg] = import_react40.default.useState("");
+    const fileRef = import_react40.default.useRef(null);
+    const cases = import_react40.default.useMemo(() => {
       try {
         const raw = store.getItem("janet-cases-v1");
         const arr = raw ? JSON.parse(raw) : [];
@@ -30191,72 +30541,72 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       setTimeout(() => URL.revokeObjectURL(url), 2e3);
     };
     const shown = q2.trim() ? docs.filter((d) => (d.title + " " + d.text).indexOf(q2.trim()) >= 0) : docs;
-    return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(import_jsx_runtime37.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(Vo, { label: "\u0645\u0646 \u0627\u0644\u0648\u0631\u0642\u0629 \u0644\u0644\u0648\u0648\u0631\u062F", heading: "\u0648\u0631\u0642\u0629 \u0628\u062E\u0637 \u0627\u0644\u064A\u062F \u2192 \u0648\u0648\u0631\u062F", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Go, { title: "\u0631\u0627\u062C\u0639\u064A \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645", tone: "warning", children: "\u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0622\u0644\u064A\u0629 (OCR) \u0648\u0628\u062A\u062D\u0635\u0644 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643. \u0627\u0644\u0646\u0635 \u0627\u0644\u0644\u064A \u0628\u064A\u0637\u0644\u0639 \u0645\u0633\u0648\u062F\u0629 \u0645\u0644\u064A\u0627\u0646\u0629 \u0623\u062E\u0637\u0627\u0621 \u0645\u062A\u0648\u0642\u0639\u0629 \u0641\u064A \u0627\u0644\u062E\u0637 \u0627\u0644\u0639\u0631\u0628\u064A \u0648\u0627\u0644\u0637\u0628\u0627\u0639\u0629 \u0627\u0644\u0642\u062F\u064A\u0645\u0629\u060C \u0648\u0645\u064A\u0646\u0641\u0639\u0634 \u062A\u0639\u062A\u0645\u062F\u064A \u0639\u0644\u064A\u0647 \u0643\u0623\u0635\u0644 \u0642\u0628\u0644 \u0645\u0627 \u062A\u0631\u0627\u062C\u0639\u064A\u0647 \u0643\u0644\u0645\u0629 \u0643\u0644\u0645\u0629. \u0627\u0644\u0635\u0648\u0631\u0629 \u0627\u0644\u0623\u0635\u0644\u064A\u0629 \u0647\u064A \u0627\u0644\u0645\u0631\u062C\u0639." }),
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(qo, { children: "\u0627\u0644\u0635\u0641\u062D\u0629 \u062F\u064A \u0628\u062A\u0639\u0645\u0644 \u0627\u0644\u0645\u0634\u0648\u0627\u0631 \u0643\u0644\u0647 \u0641\u064A \u0645\u0643\u0627\u0646 \u0648\u0627\u062D\u062F: \u0643\u0627\u0645\u064A\u0631\u0627\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u0642\u0631\u0627\u0621\u0629 \u0622\u0644\u064A\u0629\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u062A\u0646\u0632\u064A\u0644 \u0645\u0644\u0641 \u0648\u0648\u0631\u062F. \u0623\u0648\u0644 \u0645\u0631\u0629 \u0628\u064A\u062D\u0645\u0651\u0644 \u0642\u0627\u0631\u0626 \u0627\u0644\u0646\u0635\u0648\u0635 \u0648\u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0645\u0646 \u0627\u0644\u0634\u0628\u0643\u0629 (\u062D\u0648\u0627\u0644\u064A \u0662 \u0645\u064A\u062C\u0627)\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u0628\u064A\u0641\u0636\u0644 \u0641\u064A \u0643\u0627\u0634 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0644\u0645\u0627 \u0627\u0644\u062A\u062E\u0632\u064A\u0646 \u0645\u0633\u0645\u0648\u062D. \u0628\u0639\u062F \u0643\u062F\u0647 \u0627\u0644\u0646\u0635 \u0628\u064A\u062A\u062D\u0641\u0638 \u0643\u0645\u0644\u0641 \u0645\u0633\u062A\u0646\u062F \u0648\u062A\u0642\u062F\u0631\u064A \u062A\u0631\u0628\u0637\u064A\u0647 \u0628\u0642\u0636\u064A\u0629 \u0648\u062A\u062F\u0648\u0631\u064A \u0641\u064A\u0647 \u0628\u0627\u0644\u0643\u0644\u0645\u0629." }),
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Yo, { items: [
+    return /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)(import_jsx_runtime38.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)(Vo, { label: "\u0645\u0646 \u0627\u0644\u0648\u0631\u0642\u0629 \u0644\u0644\u0648\u0648\u0631\u062F", heading: "\u0648\u0631\u0642\u0629 \u0628\u062E\u0637 \u0627\u0644\u064A\u062F \u2192 \u0648\u0648\u0631\u062F", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(Go, { title: "\u0631\u0627\u062C\u0639\u064A \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645", tone: "warning", children: "\u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0622\u0644\u064A\u0629 (OCR) \u0648\u0628\u062A\u062D\u0635\u0644 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643. \u0627\u0644\u0646\u0635 \u0627\u0644\u0644\u064A \u0628\u064A\u0637\u0644\u0639 \u0645\u0633\u0648\u062F\u0629 \u0645\u0644\u064A\u0627\u0646\u0629 \u0623\u062E\u0637\u0627\u0621 \u0645\u062A\u0648\u0642\u0639\u0629 \u0641\u064A \u0627\u0644\u062E\u0637 \u0627\u0644\u0639\u0631\u0628\u064A \u0648\u0627\u0644\u0637\u0628\u0627\u0639\u0629 \u0627\u0644\u0642\u062F\u064A\u0645\u0629\u060C \u0648\u0645\u064A\u0646\u0641\u0639\u0634 \u062A\u0639\u062A\u0645\u062F\u064A \u0639\u0644\u064A\u0647 \u0643\u0623\u0635\u0644 \u0642\u0628\u0644 \u0645\u0627 \u062A\u0631\u0627\u062C\u0639\u064A\u0647 \u0643\u0644\u0645\u0629 \u0643\u0644\u0645\u0629. \u0627\u0644\u0635\u0648\u0631\u0629 \u0627\u0644\u0623\u0635\u0644\u064A\u0629 \u0647\u064A \u0627\u0644\u0645\u0631\u062C\u0639." }),
+        /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(qo, { children: "\u0627\u0644\u0635\u0641\u062D\u0629 \u062F\u064A \u0628\u062A\u0639\u0645\u0644 \u0627\u0644\u0645\u0634\u0648\u0627\u0631 \u0643\u0644\u0647 \u0641\u064A \u0645\u0643\u0627\u0646 \u0648\u0627\u062D\u062F: \u0643\u0627\u0645\u064A\u0631\u0627\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u0642\u0631\u0627\u0621\u0629 \u0622\u0644\u064A\u0629\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u062A\u0646\u0632\u064A\u0644 \u0645\u0644\u0641 \u0648\u0648\u0631\u062F. \u0623\u0648\u0644 \u0645\u0631\u0629 \u0628\u064A\u062D\u0645\u0651\u0644 \u0642\u0627\u0631\u0626 \u0627\u0644\u0646\u0635\u0648\u0635 \u0648\u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0645\u0646 \u0627\u0644\u0634\u0628\u0643\u0629 (\u062D\u0648\u0627\u0644\u064A \u0662 \u0645\u064A\u062C\u0627)\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u0628\u064A\u0641\u0636\u0644 \u0641\u064A \u0643\u0627\u0634 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0644\u0645\u0627 \u0627\u0644\u062A\u062E\u0632\u064A\u0646 \u0645\u0633\u0645\u0648\u062D. \u0628\u0639\u062F \u0643\u062F\u0647 \u0627\u0644\u0646\u0635 \u0628\u064A\u062A\u062D\u0641\u0638 \u0643\u0645\u0644\u0641 \u0645\u0633\u062A\u0646\u062F \u0648\u062A\u0642\u062F\u0631\u064A \u062A\u0631\u0628\u0637\u064A\u0647 \u0628\u0642\u0636\u064A\u0629 \u0648\u062A\u062F\u0648\u0631\u064A \u0641\u064A\u0647 \u0628\u0627\u0644\u0643\u0644\u0645\u0629." }),
+        /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(Yo, { items: [
           "\u0635\u0648\u0651\u0631\u064A \u0627\u0644\u0648\u0631\u0642\u0629 \u0628\u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627 \u0623\u0648 \u0627\u0631\u0641\u0639\u064A \u0635\u0648\u0631\u062A\u0647\u0627 \u0645\u0646 \u0627\u0644\u0645\u0644\u0641\u0627\u062A \u2014 \u062E\u0644\u0651\u064A \u0627\u0644\u0625\u0636\u0627\u0621\u0629 \u0645\u0633\u0637\u062D\u0629 \u0648\u0627\u0644\u0648\u0631\u0642\u0629 \u0643\u0627\u0645\u0644\u0629 \u062F\u0627\u062E\u0644 \u0627\u0644\u0643\u0627\u062F\u0631.",
           "\u0644\u0648 \u0627\u0644\u0648\u0631\u0642\u0629 \u0645\u0643\u062A\u0648\u0628\u0629 \u0639\u0644\u0649 \u0648\u0634\u064A\u0646\u060C \u0627\u0642\u0631\u0623\u064A \u0643\u0644 \u0648\u0634 \u0644\u0648\u062D\u062F\u0647 \u0648\u0627\u062D\u0641\u0638\u064A\u0647 \u0628\u0627\u0633\u0645 \u0645\u062E\u062A\u0644\u0641.",
           "\u0627\u0636\u063A\u0637\u064A \xAB\u0627\u0642\u0631\u0623\u064A \u0627\u0644\u0646\u0635\xBB \u0648\u0627\u0633\u062A\u0646\u064A \u0644\u062D\u062F \u0645\u0627 \u064A\u062E\u0644\u0635.",
           "\u0631\u0627\u062C\u0639\u064A \u0627\u0644\u0646\u0635 \u0648\u0635\u062D\u062D\u064A\u0647 \u0641\u064A \u0627\u0644\u062E\u0627\u0646\u0629\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \xAB\u0646\u0632\u0651\u0644\u064A \u0648\u0648\u0631\u062F\xBB \u062A\u0627\u062E\u062F\u064A \u0645\u0644\u0641 .docx\u060C \u0623\u0648 \xAB\u0627\u062D\u0641\u0638\u064A \u0627\u0644\u0645\u0633\u062A\u0646\u062F\xBB \u062A\u062D\u0641\u0638\u064A\u0647 \u0641\u064A \u0645\u0633\u062A\u0646\u062F\u0627\u062A\u0643 \u0648\u062A\u0631\u0628\u0637\u064A\u0647 \u0628\u0642\u0636\u064A\u0629.",
           "\u0623\u064A \u0643\u0644\u0645\u0629 \u0645\u0634 \u0648\u0627\u0636\u062D\u0629 \u0641\u064A \u0627\u0644\u0635\u0648\u0631\u0629 \u0628\u062A\u062A\u0643\u062A\u0628 \u0632\u064A \u0645\u0627 \u0638\u0647\u0631\u062A \u0623\u0648 \u0628\u062A\u062A\u0633\u0627\u0628 \u0645\u0643\u0627\u0646\u0647\u0627 \u0639\u0644\u0627\u0645\u0629 \u2014 \u0645\u0634 \u0628\u0646\u062E\u062A\u0631\u0639 \u0643\u0644\u0627\u0645 \u0645\u0643\u0627\u0646 \u0627\u0644\u0644\u064A \u0645\u0634 \u0645\u0642\u0631\u0648\u0621."
         ] }),
-        !canStore ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "qanun-storage-warn qanun-inline-warn", children: storageNoteText() }) : null
+        !canStore ? /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("div", { className: "qanun-storage-warn qanun-inline-warn", children: storageNoteText() }) : null
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(Vo, { label: "\u0661 \u2014 \u0627\u0644\u0635\u0648\u0631\u0629", heading: "\u0635\u0648\u0651\u0631\u064A \u0623\u0648 \u0627\u0631\u0641\u0639\u064A", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "qanun-ask-row", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => fileRef.current && fileRef.current.click(), children: "\u0635\u0648\u0651\u0631\u064A \u0623\u0648 \u0627\u0631\u0641\u0639\u064A \u0635\u0648\u0631\u0629" }),
-          imgUrl ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: read, disabled: busy, children: busy ? "\u0628\u064A\u0642\u0631\u0623\u2026" : "\u0627\u0642\u0631\u0623\u064A \u0627\u0644\u0646\u0635" }) : null,
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("input", { ref: fileRef, type: "file", accept: "image/*", capture: "environment", style: { display: "none" }, onChange: (e2) => {
+      /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)(Vo, { label: "\u0661 \u2014 \u0627\u0644\u0635\u0648\u0631\u0629", heading: "\u0635\u0648\u0651\u0631\u064A \u0623\u0648 \u0627\u0631\u0641\u0639\u064A", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "qanun-ask-row", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => fileRef.current && fileRef.current.click(), children: "\u0635\u0648\u0651\u0631\u064A \u0623\u0648 \u0627\u0631\u0641\u0639\u064A \u0635\u0648\u0631\u0629" }),
+          imgUrl ? /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: read, disabled: busy, children: busy ? "\u0628\u064A\u0642\u0631\u0623\u2026" : "\u0627\u0642\u0631\u0623\u064A \u0627\u0644\u0646\u0635" }) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("input", { ref: fileRef, type: "file", accept: "image/*", capture: "environment", style: { display: "none" }, onChange: (e2) => {
             const f3 = e2.currentTarget.files && e2.currentTarget.files[0];
             pick(f3 || null);
             e2.currentTarget.value = "";
           } })
         ] }),
-        imgUrl ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "qanun-ocr-shot", children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("img", { src: imgUrl, alt: "\u0627\u0644\u0635\u0648\u0631\u0629 \u0627\u0644\u0645\u062E\u062A\u0627\u0631\u0629" }) }) : /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Zo, { children: "\u0645\u0641\u064A\u0634 \u0635\u0648\u0631\u0629 \u0644\u0633\u0647. \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627 \u0628\u062A\u0641\u062A\u062D \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 \u0645\u0628\u0627\u0634\u0631\u0629\u060C \u0648\u0639\u0644\u0649 \u0627\u0644\u0643\u0645\u0628\u064A\u0648\u062A\u0631 \u0628\u064A\u062E\u062A\u0627\u0631 \u0645\u0646 \u0627\u0644\u0645\u0644\u0641\u0627\u062A." }),
-        progress ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "qanun-ask-note", children: progress }) : null,
-        err ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "qanun-ask-note qanun-err", children: err }) : null
+        imgUrl ? /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("div", { className: "qanun-ocr-shot", children: /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("img", { src: imgUrl, alt: "\u0627\u0644\u0635\u0648\u0631\u0629 \u0627\u0644\u0645\u062E\u062A\u0627\u0631\u0629" }) }) : /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(Zo, { children: "\u0645\u0641\u064A\u0634 \u0635\u0648\u0631\u0629 \u0644\u0633\u0647. \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627 \u0628\u062A\u0641\u062A\u062D \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 \u0645\u0628\u0627\u0634\u0631\u0629\u060C \u0648\u0639\u0644\u0649 \u0627\u0644\u0643\u0645\u0628\u064A\u0648\u062A\u0631 \u0628\u064A\u062E\u062A\u0627\u0631 \u0645\u0646 \u0627\u0644\u0645\u0644\u0641\u0627\u062A." }),
+        progress ? /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("div", { className: "qanun-ask-note", children: progress }) : null,
+        err ? /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("div", { className: "qanun-ask-note qanun-err", children: err }) : null
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Vo, { label: "\u0662 \u2014 \u0627\u0644\u0646\u0635", heading: "\u0631\u0627\u062C\u0639\u064A \u0627\u0644\u0646\u0635 \u0648\u0627\u062D\u0641\u0638\u064A\u0647", children: /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "qanun-card-box", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "qanun-form-grid", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { className: "qanun-field-label", children: "\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0645\u0633\u062A\u0646\u062F" }),
-            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("input", { className: "qanun-ask-input", value: title, placeholder: "\u0645\u062B\u0627\u0644: \u0625\u0646\u0630\u0627\u0631 \u0631\u0633\u0645\u064A \u2014 \u0648\u0631\u0642\u0629 \u0663", onChange: (e2) => setTitle(e2.target.value) })
+      /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(Vo, { label: "\u0662 \u2014 \u0627\u0644\u0646\u0635", heading: "\u0631\u0627\u062C\u0639\u064A \u0627\u0644\u0646\u0635 \u0648\u0627\u062D\u0641\u0638\u064A\u0647", children: /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "qanun-card-box", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "qanun-form-grid", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("span", { className: "qanun-field-label", children: "\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0645\u0633\u062A\u0646\u062F" }),
+            /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("input", { className: "qanun-ask-input", value: title, placeholder: "\u0645\u062B\u0627\u0644: \u0625\u0646\u0630\u0627\u0631 \u0631\u0633\u0645\u064A \u2014 \u0648\u0631\u0642\u0629 \u0663", onChange: (e2) => setTitle(e2.target.value) })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { className: "qanun-field-label", children: "\u0631\u0628\u0637\u0647 \u0628\u0642\u0636\u064A\u0629 (\u0627\u062E\u062A\u064A\u0627\u0631\u064A)" }),
-            /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("select", { className: "qanun-ask-input", value: caseId, onChange: (e2) => setCaseId(e2.target.value), children: [
-              /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("option", { value: "", children: "\u0628\u062F\u0648\u0646 \u0631\u0628\u0637" }),
-              cases.map((c) => /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("option", { value: c.id, children: c.label }, c.id))
+          /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("span", { className: "qanun-field-label", children: "\u0631\u0628\u0637\u0647 \u0628\u0642\u0636\u064A\u0629 (\u0627\u062E\u062A\u064A\u0627\u0631\u064A)" }),
+            /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("select", { className: "qanun-ask-input", value: caseId, onChange: (e2) => setCaseId(e2.target.value), children: [
+              /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("option", { value: "", children: "\u0628\u062F\u0648\u0646 \u0631\u0628\u0637" }),
+              cases.map((c) => /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("option", { value: c.id, children: c.label }, c.id))
             ] })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { className: "qanun-field-label", children: "\u0627\u0644\u0646\u0635 \u0627\u0644\u0645\u0642\u0631\u0648\u0621 (\u0642\u0627\u0628\u0644 \u0644\u0644\u062A\u0639\u062F\u064A\u0644)" }),
-            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("textarea", { className: "qanun-ask-input qanun-textarea", rows: 10, value: text, placeholder: "\u0627\u0644\u0646\u0635 \u0647\u064A\u0638\u0647\u0631 \u0647\u0646\u0627 \u0628\u0639\u062F \u0627\u0644\u0642\u0631\u0627\u0621\u0629\u060C \u0648\u062A\u0642\u062F\u0631\u064A \u062A\u0635\u062D\u062D\u064A \u0641\u064A\u0647.", onChange: (e2) => setText(e2.target.value) })
+          /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("span", { className: "qanun-field-label", children: "\u0627\u0644\u0646\u0635 \u0627\u0644\u0645\u0642\u0631\u0648\u0621 (\u0642\u0627\u0628\u0644 \u0644\u0644\u062A\u0639\u062F\u064A\u0644)" }),
+            /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("textarea", { className: "qanun-ask-input qanun-textarea", rows: 10, value: text, placeholder: "\u0627\u0644\u0646\u0635 \u0647\u064A\u0638\u0647\u0631 \u0647\u0646\u0627 \u0628\u0639\u062F \u0627\u0644\u0642\u0631\u0627\u0621\u0629\u060C \u0648\u062A\u0642\u062F\u0631\u064A \u062A\u0635\u062D\u062D\u064A \u0641\u064A\u0647.", onChange: (e2) => setText(e2.target.value) })
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "qanun-ask-row", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: save3, children: "\u0627\u062D\u0641\u0638\u064A \u0627\u0644\u0645\u0633\u062A\u0646\u062F" }),
-          text ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => downloadDocx(title.trim() || "\u0645\u0633\u062A\u0646\u062F-\u0645\u0642\u0631\u0648\u0621", [{ text: title.trim() || "\u0645\u0633\u062A\u0646\u062F \u0645\u0642\u0631\u0648\u0621", kind: "title" }, { text: "\u0646\u0635 \u0645\u0642\u0631\u0648\u0621 \u0622\u0644\u064A\u064B\u0627 (OCR) \u2014 \u0645\u0633\u0648\u062F\u0629 \u062A\u064F\u0631\u0627\u062C\u0639 \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645", kind: "small" }, { text, kind: "body" }]), children: "\u0646\u0632\u0651\u0644\u064A \u0648\u0648\u0631\u062F (.docx)" }) : null,
-          text ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => {
+        /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "qanun-ask-row", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: save3, children: "\u0627\u062D\u0641\u0638\u064A \u0627\u0644\u0645\u0633\u062A\u0646\u062F" }),
+          text ? /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => downloadDocx(title.trim() || "\u0645\u0633\u062A\u0646\u062F-\u0645\u0642\u0631\u0648\u0621", [{ text: title.trim() || "\u0645\u0633\u062A\u0646\u062F \u0645\u0642\u0631\u0648\u0621", kind: "title" }, { text: "\u0646\u0635 \u0645\u0642\u0631\u0648\u0621 \u0622\u0644\u064A\u064B\u0627 (OCR) \u2014 \u0645\u0633\u0648\u062F\u0629 \u062A\u064F\u0631\u0627\u062C\u0639 \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645", kind: "small" }, { text, kind: "body" }]), children: "\u0646\u0632\u0651\u0644\u064A \u0648\u0648\u0631\u062F (.docx)" }) : null,
+          text ? /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => {
             setText("");
             setMsg("");
           }, children: "\u0627\u0645\u0633\u062D\u064A \u0627\u0644\u0646\u0635" }) : null
         ] }),
-        msg ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "qanun-ask-note", children: msg }) : null
+        msg ? /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("div", { className: "qanun-ask-note", children: msg }) : null
       ] }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(Vo, { label: "\u0663 \u2014 \u0627\u0644\u0645\u0633\u062A\u0646\u062F\u0627\u062A", heading: "\u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629 \u0648\u0627\u0644\u0628\u062D\u062B \u0641\u064A\u0647\u0627", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "qanun-ask-row", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("input", { className: "qanun-ask-input qanun-ocr-search", value: q2, placeholder: "\u062F\u0648\u0651\u0631\u064A \u0628\u0643\u0644\u0645\u0629 \u0641\u064A \u0646\u0635\u0648\u0635 \u0627\u0644\u0645\u0633\u062A\u0646\u062F\u0627\u062A", onChange: (e2) => setQ(e2.target.value) }),
-          docs.length ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: exportJson3, children: "\u0646\u0632\u0651\u0644\u064A \u0646\u0633\u062E\u0629 JSON" }) : null
+      /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)(Vo, { label: "\u0663 \u2014 \u0627\u0644\u0645\u0633\u062A\u0646\u062F\u0627\u062A", heading: "\u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629 \u0648\u0627\u0644\u0628\u062D\u062B \u0641\u064A\u0647\u0627", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "qanun-ask-row", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("input", { className: "qanun-ask-input qanun-ocr-search", value: q2, placeholder: "\u062F\u0648\u0651\u0631\u064A \u0628\u0643\u0644\u0645\u0629 \u0641\u064A \u0646\u0635\u0648\u0635 \u0627\u0644\u0645\u0633\u062A\u0646\u062F\u0627\u062A", onChange: (e2) => setQ(e2.target.value) }),
+          docs.length ? /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: exportJson3, children: "\u0646\u0632\u0651\u0644\u064A \u0646\u0633\u062E\u0629 JSON" }) : null
         ] }),
-        shown.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Zo, { children: docs.length ? "\u0645\u0641\u064A\u0634 \u0645\u0633\u062A\u0646\u062F \u0641\u064A\u0647 \u0627\u0644\u0643\u0644\u0645\u0629 \u062F\u064A." : "\u0645\u0641\u064A\u0634 \u0645\u0633\u062A\u0646\u062F\u0627\u062A \u0645\u062D\u0641\u0648\u0638\u0629 \u0644\u0633\u0647. \u0627\u0642\u0631\u0623\u064A \u0635\u0648\u0631\u0629 \u0648\u0627\u062D\u0641\u0638\u064A\u0647\u0627\u060C \u0648\u0647\u062A\u0638\u0647\u0631 \u0647\u0646\u0627." }) : /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("ul", { className: "qanun-list qanun-ocr-list", children: shown.map((d) => {
+        shown.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(Zo, { children: docs.length ? "\u0645\u0641\u064A\u0634 \u0645\u0633\u062A\u0646\u062F \u0641\u064A\u0647 \u0627\u0644\u0643\u0644\u0645\u0629 \u062F\u064A." : "\u0645\u0641\u064A\u0634 \u0645\u0633\u062A\u0646\u062F\u0627\u062A \u0645\u062D\u0641\u0648\u0638\u0629 \u0644\u0633\u0647. \u0627\u0642\u0631\u0623\u064A \u0635\u0648\u0631\u0629 \u0648\u0627\u062D\u0641\u0638\u064A\u0647\u0627\u060C \u0648\u0647\u062A\u0638\u0647\u0631 \u0647\u0646\u0627." }) : /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("ul", { className: "qanun-list qanun-ocr-list", children: shown.map((d) => {
           const linked = cases.find((c) => c.id === d.caseId);
-          return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("li", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "qanun-ocr-head", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("b", { children: d.title }),
-              /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("span", { className: "qanun-cite-date", children: [
+          return /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("li", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "qanun-ocr-head", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("b", { children: d.title }),
+              /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("span", { className: "qanun-cite-date", children: [
                 d.when,
                 " \xB7 ",
                 d.chars,
@@ -30264,21 +30614,21 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
                 linked ? ` \xB7 ${linked.label}` : ""
               ] })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("details", { className: "qanun-cite-full", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("summary", { children: "\u0627\u0644\u0646\u0635" }),
-              /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "qanun-lawtext-para qanun-ocr-text", children: d.text })
+            /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("details", { className: "qanun-cite-full", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("summary", { children: "\u0627\u0644\u0646\u0635" }),
+              /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("div", { className: "qanun-lawtext-para qanun-ocr-text", children: d.text })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("button", { type: "button", className: "qanun-textbtn is-back qanun-cite-open", onClick: () => remove(d.id), children: "\u0627\u0645\u0633\u062D\u064A \u0627\u0644\u0645\u0633\u062A\u0646\u062F" })
+            /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("button", { type: "button", className: "qanun-textbtn is-back qanun-cite-open", onClick: () => remove(d.id), children: "\u0627\u0645\u0633\u062D\u064A \u0627\u0644\u0645\u0633\u062A\u0646\u062F" })
           ] }, d.id);
         }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Zo, { children: "\u0627\u0644\u0645\u0633\u062A\u0646\u062F\u0627\u062A \u0628\u062A\u062A\u062E\u0632\u0646 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647 \u0628\u0633\u060C \u0648\u0645\u0641\u064A\u0634 \u0631\u0641\u0639 \u0644\u0623\u064A \u0633\u064A\u0631\u0641\u0631. \u0644\u0644\u0627\u062D\u062A\u0641\u0627\u0638 \u0628\u0646\u0633\u062E\u0629 \u0623\u0648 \u0644\u0644\u0646\u0642\u0644 \u0627\u0633\u062A\u062E\u062F\u0645\u064A \xAB\u0646\u0632\u0651\u0644\u064A \u0646\u0633\u062E\u0629 JSON\xBB." })
+        /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(Zo, { children: "\u0627\u0644\u0645\u0633\u062A\u0646\u062F\u0627\u062A \u0628\u062A\u062A\u062E\u0632\u0646 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647 \u0628\u0633\u060C \u0648\u0645\u0641\u064A\u0634 \u0631\u0641\u0639 \u0644\u0623\u064A \u0633\u064A\u0631\u0641\u0631. \u0644\u0644\u0627\u062D\u062A\u0641\u0627\u0638 \u0628\u0646\u0633\u062E\u0629 \u0623\u0648 \u0644\u0644\u0646\u0642\u0644 \u0627\u0633\u062A\u062E\u062F\u0645\u064A \xAB\u0646\u0632\u0651\u0644\u064A \u0646\u0633\u062E\u0629 JSON\xBB." })
       ] })
     ] });
   }
 
   // src/jurisdiction.tsx
-  var import_react40 = __toESM(require_react());
-  var import_jsx_runtime38 = __toESM(require_jsx_runtime());
+  var import_react41 = __toESM(require_react());
+  var import_jsx_runtime39 = __toESM(require_jsx_runtime());
   var RULES = [
     { id: "civil-general", label: "\u062F\u0639\u0648\u0649 \u0645\u062F\u0646\u064A\u0629 \u0623\u0648 \u062A\u062C\u0627\u0631\u064A\u0629 \u0639\u0627\u062F\u064A\u0629", court: "\u0627\u0644\u0645\u062D\u0643\u0645\u0629 \u0627\u0644\u062A\u064A \u064A\u0642\u0639 \u0641\u064A \u062F\u0627\u0626\u0631\u062A\u0647\u0627 \u0645\u0648\u0637\u0646 \u0627\u0644\u0645\u062F\u0639\u0649 \u0639\u0644\u064A\u0647", degree: "\u0623\u0648\u0644 \u062F\u0631\u062C\u0629\u060C \u0648\u0627\u0644\u0627\u0633\u062A\u0626\u0646\u0627\u0641 \u0623\u0645\u0627\u0645 \u0645\u062D\u0643\u0645\u0629 \u0627\u0644\u0627\u0633\u062A\u0626\u0646\u0627\u0641 \u0641\u064A \u0664\u0660 \u064A\u0648\u0645\u064B\u0627 (\u0645 \u0662\u0662\u0667 \u0645\u0631\u0627\u0641\u0639\u0627\u062A) \u2014 \u0648\u0661\u0665 \u064A\u0648\u0645\u064B\u0627 \u0641\u064A \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u0633\u062A\u0639\u062C\u0644\u0629", lawKey: "civproc", article: 49 },
     { id: "companies", label: "\u0646\u0632\u0627\u0639 \u0645\u062A\u0639\u0644\u0642 \u0628\u0634\u0631\u0643\u0629 \u0623\u0648 \u062C\u0645\u0639\u064A\u0629 \u0623\u0648 \u0645\u0624\u0633\u0633\u0629 \u062E\u0627\u0635\u0629", court: "\u0627\u0644\u0645\u062D\u0643\u0645\u0629 \u0627\u0644\u062A\u064A \u064A\u0642\u0639 \u0641\u064A \u062F\u0627\u0626\u0631\u062A\u0647\u0627 \u0645\u0631\u0643\u0632 \u0627\u0644\u0634\u0631\u0643\u0629 \u0623\u0648 \u0627\u0644\u062C\u0645\u0639\u064A\u0629 \u0623\u0648 \u0627\u0644\u0645\u0624\u0633\u0633\u0629", degree: "\u0623\u0648\u0644 \u062F\u0631\u062C\u0629\u060C \u062B\u0645 \u0627\u0644\u0627\u0633\u062A\u0626\u0646\u0627\u0641 (\u0645 \u0662\u0662\u0667 \u0645\u0631\u0627\u0641\u0639\u0627\u062A)", lawKey: "civproc", article: 52 },
@@ -30305,15 +30655,15 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     return { text: flat, lawName: law.name, date: law.date, badge };
   }
   function Jurisdiction({ onOpenLaw }) {
-    const available = import_react40.default.useMemo(() => RULES.map((r) => ({ rule: r, src: articleText(r.lawKey, r.article) })).filter((x2) => x2.src), []);
-    const [picked, setPicked] = import_react40.default.useState(available[0] ? available[0].rule.id : "");
+    const available = import_react41.default.useMemo(() => RULES.map((r) => ({ rule: r, src: articleText(r.lawKey, r.article) })).filter((x2) => x2.src), []);
+    const [picked, setPicked] = import_react41.default.useState(available[0] ? available[0].rule.id : "");
     const current = available.find((x2) => x2.rule.id === picked) || available[0];
     const hidden = RULES.length - available.length;
-    return /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)(import_jsx_runtime38.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)(Vo, { label: "\u0642\u0628\u0644 \u0645\u0627 \u062A\u0628\u062F\u0623\u064A", heading: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0627\u062E\u062A\u0635\u0627\u0635", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(Go, { title: "\u0631\u0627\u062C\u0639\u064A \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645", tone: "warning", children: "\u0643\u0644 \u0642\u0627\u0639\u062F\u0629 \u0647\u0646\u0627 \u0645\u0623\u062E\u0648\u0630\u0629 \u0645\u0646 \u0646\u0635 \u0645\u0627\u062F\u0629 \u0645\u062D\u0641\u0648\u0638\u0629 \u062C\u0648\u0647 \u0627\u0644\u0635\u0641\u062D\u0629\u060C \u0648\u0627\u0644\u0633\u0646\u062F \u0638\u0627\u0647\u0631 \u062A\u062D\u062A \u0627\u0644\u0642\u0627\u0639\u062F\u0629. \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0644\u064A \u0645\u0644\u0647\u0627\u0634 \u0646\u0635 \u0645\u062D\u0641\u0648\u0638 \u0645\u0634 \u0645\u0639\u0631\u0648\u0636\u0629 \u062E\u0627\u0644\u0635 \u0628\u062F\u0644 \u0645\u0627 \u0646\u062E\u0645\u0651\u0646. \u0627\u0644\u0627\u062E\u062A\u0635\u0627\u0635 \u0628\u064A\u062A\u0648\u0642\u0641 \u0639\u0644\u0649 \u0648\u0642\u0627\u0626\u0639 \u0648\u0635\u0641\u0629 \u0627\u0644\u0623\u0637\u0631\u0627\u0641 \u0648\u0627\u0644\u0646\u0635\u0627\u0628\u060C \u0641\u0631\u0627\u062C\u0639\u064A \u0627\u0644\u0645\u0627\u062F\u0629 \u0646\u0641\u0633\u0647\u0627 \u0642\u0628\u0644 \u0631\u0641\u0639 \u0627\u0644\u062F\u0639\u0648\u0649." }),
-        /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(qo, { children: "\u0627\u062E\u062A\u0627\u0631\u064A \u0646\u0648\u0639 \u0627\u0644\u0646\u0632\u0627\u0639\u060C \u0648\u0647\u062A\u0644\u0627\u0642\u064A \u0627\u0644\u0645\u062D\u0643\u0645\u0629 \u0627\u0644\u0645\u062E\u062A\u0635\u0629 \u0648\u062F\u0631\u062C\u0629 \u0627\u0644\u062A\u0642\u0627\u0636\u064A\u060C \u0648\u0645\u0639\u0627\u0647\u0627 \u0646\u0635 \u0627\u0644\u0645\u0627\u062F\u0629 \u0627\u0644\u0644\u064A \u0627\u0644\u0642\u0627\u0639\u062F\u0629 \u0645\u0628\u0646\u064A\u0629 \u0639\u0644\u064A\u0647\u0627." }),
-        /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)(Zo, { children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(import_jsx_runtime39.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(Vo, { label: "\u0642\u0628\u0644 \u0645\u0627 \u062A\u0628\u062F\u0623\u064A", heading: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0627\u062E\u062A\u0635\u0627\u0635", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Go, { title: "\u0631\u0627\u062C\u0639\u064A \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645", tone: "warning", children: "\u0643\u0644 \u0642\u0627\u0639\u062F\u0629 \u0647\u0646\u0627 \u0645\u0623\u062E\u0648\u0630\u0629 \u0645\u0646 \u0646\u0635 \u0645\u0627\u062F\u0629 \u0645\u062D\u0641\u0648\u0638\u0629 \u062C\u0648\u0647 \u0627\u0644\u0635\u0641\u062D\u0629\u060C \u0648\u0627\u0644\u0633\u0646\u062F \u0638\u0627\u0647\u0631 \u062A\u062D\u062A \u0627\u0644\u0642\u0627\u0639\u062F\u0629. \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0644\u064A \u0645\u0644\u0647\u0627\u0634 \u0646\u0635 \u0645\u062D\u0641\u0648\u0638 \u0645\u0634 \u0645\u0639\u0631\u0648\u0636\u0629 \u062E\u0627\u0644\u0635 \u0628\u062F\u0644 \u0645\u0627 \u0646\u062E\u0645\u0651\u0646. \u0627\u0644\u0627\u062E\u062A\u0635\u0627\u0635 \u0628\u064A\u062A\u0648\u0642\u0641 \u0639\u0644\u0649 \u0648\u0642\u0627\u0626\u0639 \u0648\u0635\u0641\u0629 \u0627\u0644\u0623\u0637\u0631\u0627\u0641 \u0648\u0627\u0644\u0646\u0635\u0627\u0628\u060C \u0641\u0631\u0627\u062C\u0639\u064A \u0627\u0644\u0645\u0627\u062F\u0629 \u0646\u0641\u0633\u0647\u0627 \u0642\u0628\u0644 \u0631\u0641\u0639 \u0627\u0644\u062F\u0639\u0648\u0649." }),
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(qo, { children: "\u0627\u062E\u062A\u0627\u0631\u064A \u0646\u0648\u0639 \u0627\u0644\u0646\u0632\u0627\u0639\u060C \u0648\u0647\u062A\u0644\u0627\u0642\u064A \u0627\u0644\u0645\u062D\u0643\u0645\u0629 \u0627\u0644\u0645\u062E\u062A\u0635\u0629 \u0648\u062F\u0631\u062C\u0629 \u0627\u0644\u062A\u0642\u0627\u0636\u064A\u060C \u0648\u0645\u0639\u0627\u0647\u0627 \u0646\u0635 \u0627\u0644\u0645\u0627\u062F\u0629 \u0627\u0644\u0644\u064A \u0627\u0644\u0642\u0627\u0639\u062F\u0629 \u0645\u0628\u0646\u064A\u0629 \u0639\u0644\u064A\u0647\u0627." }),
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(Zo, { children: [
           available.length,
           " \u0642\u0627\u0639\u062F\u0629 \u0645\u0633\u0646\u062F\u0629 \u0645\u0646 ",
           RULES.length,
@@ -30321,7 +30671,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
           "."
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(Vo, { label: "\u0661 \u2014 \u0627\u0644\u0646\u0632\u0627\u0639", heading: "\u0646\u0648\u0639 \u0627\u0644\u0646\u0632\u0627\u0639", children: /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("div", { className: "qanun-filter", role: "group", "aria-label": "\u0646\u0648\u0639 \u0627\u0644\u0646\u0632\u0627\u0639", children: available.map(({ rule }) => /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Vo, { label: "\u0661 \u2014 \u0627\u0644\u0646\u0632\u0627\u0639", heading: "\u0646\u0648\u0639 \u0627\u0644\u0646\u0632\u0627\u0639", children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("div", { className: "qanun-filter", role: "group", "aria-label": "\u0646\u0648\u0639 \u0627\u0644\u0646\u0632\u0627\u0639", children: available.map(({ rule }) => /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
         "button",
         {
           type: "button",
@@ -30332,18 +30682,18 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         },
         rule.id
       )) }) }),
-      current ? /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(Vo, { label: "\u0662 \u2014 \u0627\u0644\u0646\u062A\u064A\u062C\u0629", heading: "\u0627\u0644\u0645\u062D\u0643\u0645\u0629 \u0648\u062F\u0631\u062C\u0629 \u0627\u0644\u062A\u0642\u0627\u0636\u064A", children: /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "qanun-card-box", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "qanun-result-line", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("b", { children: "\u0627\u0644\u0645\u062D\u0643\u0645\u0629 \u0627\u0644\u0645\u062E\u062A\u0635\u0629:" }),
+      current ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Vo, { label: "\u0662 \u2014 \u0627\u0644\u0646\u062A\u064A\u062C\u0629", heading: "\u0627\u0644\u0645\u062D\u0643\u0645\u0629 \u0648\u062F\u0631\u062C\u0629 \u0627\u0644\u062A\u0642\u0627\u0636\u064A", children: /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "qanun-card-box", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "qanun-result-line", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("b", { children: "\u0627\u0644\u0645\u062D\u0643\u0645\u0629 \u0627\u0644\u0645\u062E\u062A\u0635\u0629:" }),
           " ",
           current.rule.court
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "qanun-result-line", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("b", { children: "\u062F\u0631\u062C\u0629 \u0627\u0644\u062A\u0642\u0627\u0636\u064A:" }),
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "qanun-result-line", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("b", { children: "\u062F\u0631\u062C\u0629 \u0627\u0644\u062A\u0642\u0627\u0636\u064A:" }),
           " ",
           current.rule.degree
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "qanun-ask-note", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "qanun-ask-note", children: [
           "\u0627\u0644\u0633\u0646\u062F: \u0627\u0644\u0645\u0627\u062F\u0629 ",
           current.rule.article,
           " \u0645\u0646 ",
@@ -30354,33 +30704,33 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
           current.src?.badge,
           ")."
         ] }),
-        onOpenLaw ? /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("div", { className: "qanun-ask-row", children: /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => onOpenLaw(current.rule.lawKey, current.rule.article), children: "\u0627\u0641\u062A\u062D\u064A \u0627\u0644\u0645\u0627\u062F\u0629 \u0641\u064A \u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646" }) }) : null
+        onOpenLaw ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("div", { className: "qanun-ask-row", children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => onOpenLaw(current.rule.lawKey, current.rule.article), children: "\u0627\u0641\u062A\u062D\u064A \u0627\u0644\u0645\u0627\u062F\u0629 \u0641\u064A \u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646" }) }) : null
       ] }) }) : null,
-      current && current.src ? /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(Vo, { label: "\u0627\u0644\u0633\u0646\u062F", heading: `\u0646\u0635 \u0627\u0644\u0645\u0627\u062F\u0629 ${current.rule.article}`, children: /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "qanun-ask-hit", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "qanun-ask-hit-head", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("span", { className: "qanun-ask-law", children: current.src.lawName }),
-          /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("span", { className: "qanun-ask-art", children: [
+      current && current.src ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Vo, { label: "\u0627\u0644\u0633\u0646\u062F", heading: `\u0646\u0635 \u0627\u0644\u0645\u0627\u062F\u0629 ${current.rule.article}`, children: /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "qanun-ask-hit", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "qanun-ask-hit-head", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: "qanun-ask-law", children: current.src.lawName }),
+          /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("span", { className: "qanun-ask-art", children: [
             "\u0645\u0627\u062F\u0629 ",
             current.rule.article
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("div", { className: "qanun-hit-badge is-ok", children: current.src.badge }),
-        /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "qanun-hit-meta", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("div", { className: "qanun-hit-badge is-ok", children: current.src.badge }),
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "qanun-hit-meta", children: [
           "\u0646\u0633\u062E\u0629 ",
           current.src.date
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("div", { className: "qanun-ask-snippet", children: current.src.text.slice(0, 700) })
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("div", { className: "qanun-ask-snippet", children: current.src.text.slice(0, 700) })
       ] }) }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)(Vo, { label: "\u062A\u0646\u0628\u064A\u0647", heading: "\u0623\u0646\u0648\u0627\u0639 \u0645\u0634 \u0645\u0648\u062B\u0651\u0642\u0629 \u0639\u0646\u062F\u0646\u0627", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("ul", { className: "qanun-list", children: UNCOVERED.map((u) => /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("li", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("b", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(Vo, { label: "\u062A\u0646\u0628\u064A\u0647", heading: "\u0623\u0646\u0648\u0627\u0639 \u0645\u0634 \u0645\u0648\u062B\u0651\u0642\u0629 \u0639\u0646\u062F\u0646\u0627", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("ul", { className: "qanun-list", children: UNCOVERED.map((u) => /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("li", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("b", { children: [
             u.label,
             ":"
           ] }),
           " ",
           u.why
         ] }, u.label)) }),
-        /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(Zo, { children: "\u0627\u0644\u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0644\u064A \u0645\u0634 \u0645\u0633\u0646\u062F\u0629 \u0645\u0634 \u0628\u062A\u062A\u0639\u0631\u0636 \u0647\u0646\u0627. \u0644\u0648 \u0645\u062D\u062A\u0627\u062C\u0629 \u0642\u0627\u0639\u062F\u0629 \u0645\u0646 \u0627\u0644\u0646\u0648\u0639 \u062F\u0647\u060C \u0627\u0641\u062A\u062D\u064A \u0646\u0635 \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0645\u0646 \u062A\u0627\u0628 \u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646 \u0623\u0648 \u0645\u0646 \u0627\u0644\u0645\u0635\u062F\u0631 \u0627\u0644\u0631\u0633\u0645\u064A." })
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Zo, { children: "\u0627\u0644\u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0644\u064A \u0645\u0634 \u0645\u0633\u0646\u062F\u0629 \u0645\u0634 \u0628\u062A\u062A\u0639\u0631\u0636 \u0647\u0646\u0627. \u0644\u0648 \u0645\u062D\u062A\u0627\u062C\u0629 \u0642\u0627\u0639\u062F\u0629 \u0645\u0646 \u0627\u0644\u0646\u0648\u0639 \u062F\u0647\u060C \u0627\u0641\u062A\u062D\u064A \u0646\u0635 \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0645\u0646 \u062A\u0627\u0628 \u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646 \u0623\u0648 \u0645\u0646 \u0627\u0644\u0645\u0635\u062F\u0631 \u0627\u0644\u0631\u0633\u0645\u064A." })
       ] })
     ] });
   }
@@ -30566,8 +30916,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   var mirror_qr_default = "./assets/PAN2ZUFP.png";
 
   // src/gsearch.tsx
-  var import_react41 = __toESM(require_react());
-  var import_jsx_runtime39 = __toESM(require_jsx_runtime());
+  var import_react42 = __toESM(require_react());
+  var import_jsx_runtime40 = __toESM(require_jsx_runtime());
   var COURTS = [
     ...topCourts,
     ...primaryCourts,
@@ -30579,14 +30929,14 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     return hay.some((h2) => normalizeAr(h2 || "").indexOf(needle) >= 0);
   }
   function GlobalSearch({ onOpenLaw }) {
-    const [q2, setQ] = import_react41.default.useState("");
-    const [asked, setAsked] = import_react41.default.useState("");
+    const [q2, setQ] = import_react42.default.useState("");
+    const [asked, setAsked] = import_react42.default.useState("");
     const run = () => setAsked(q2.trim());
     const clear = () => {
       setQ("");
       setAsked("");
     };
-    const res = import_react41.default.useMemo(() => {
+    const res = import_react42.default.useMemo(() => {
       const needle = normalizeAr(asked);
       if (!needle) return null;
       const texts = searchLawTexts(asked, 8);
@@ -30606,11 +30956,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       const total = texts.hits.length + lawCards.length + naqd.length + courts.length + libs.length + forms.length;
       return { needle, texts, lawCards, naqd, courts, libs, forms, total };
     }, [asked]);
-    return /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(import_jsx_runtime39.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(Vo, { label: "\u0628\u062D\u062B \u0648\u0627\u062D\u062F", heading: "\u062F\u0648\u0651\u0631\u064A \u0641\u064A \u0643\u0644 \u062D\u0627\u062C\u0629", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Go, { title: "\u0625\u064A\u0647 \u0627\u0644\u0644\u064A \u0628\u064A\u062A\u0641\u062A\u0634 \u0641\u064A\u0647", tone: "note", children: "\u0628\u062D\u062B \u0648\u0627\u062D\u062F \u0628\u064A\u062F\u0648\u0651\u0631 \u0641\u064A \u0646\u0635\u0648\u0635 \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629 \u062C\u0648\u0647 \u0627\u0644\u0635\u0641\u062D\u0629\u060C \u0648\u0641\u064A \u0643\u0631\u0648\u062A \u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646\u060C \u0648\u0623\u062D\u0643\u0627\u0645 \u0627\u0644\u0646\u0642\u0636 \u0627\u0644\u0645\u0641\u0647\u0631\u0633\u0629\u060C \u0648\u0639\u0646\u0627\u0648\u064A\u0646 \u0627\u0644\u0645\u062D\u0627\u0643\u0645\u060C \u0648\u0627\u0644\u0645\u0643\u062A\u0628\u0629\u060C \u0648\u0627\u0644\u0635\u064A\u063A \u0648\u0627\u0644\u0646\u0645\u0627\u0630\u062C. \u0627\u0644\u0646\u062A\u064A\u062C\u0629 \u0628\u062A\u0638\u0647\u0631 \u0645\u062C\u0645\u0651\u0639\u0629 \u062A\u062D\u062A \u0628\u0639\u0636\u0647\u0627\u060C \u0648\u0643\u0644 \u0646\u062A\u064A\u062C\u0629 \u0645\u0643\u062A\u0648\u0628 \u062C\u0646\u0628\u0647\u0627 \u0645\u0635\u062F\u0631\u0647\u0627." }),
-        /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "qanun-ask-row", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)(import_jsx_runtime40.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)(Vo, { label: "\u0628\u062D\u062B \u0648\u0627\u062D\u062F", heading: "\u062F\u0648\u0651\u0631\u064A \u0641\u064A \u0643\u0644 \u062D\u0627\u062C\u0629", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Go, { title: "\u0625\u064A\u0647 \u0627\u0644\u0644\u064A \u0628\u064A\u062A\u0641\u062A\u0634 \u0641\u064A\u0647", tone: "note", children: "\u0628\u062D\u062B \u0648\u0627\u062D\u062F \u0628\u064A\u062F\u0648\u0651\u0631 \u0641\u064A \u0646\u0635\u0648\u0635 \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629 \u062C\u0648\u0647 \u0627\u0644\u0635\u0641\u062D\u0629\u060C \u0648\u0641\u064A \u0643\u0631\u0648\u062A \u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646\u060C \u0648\u0623\u062D\u0643\u0627\u0645 \u0627\u0644\u0646\u0642\u0636 \u0627\u0644\u0645\u0641\u0647\u0631\u0633\u0629\u060C \u0648\u0639\u0646\u0627\u0648\u064A\u0646 \u0627\u0644\u0645\u062D\u0627\u0643\u0645\u060C \u0648\u0627\u0644\u0645\u0643\u062A\u0628\u0629\u060C \u0648\u0627\u0644\u0635\u064A\u063A \u0648\u0627\u0644\u0646\u0645\u0627\u0630\u062C. \u0627\u0644\u0646\u062A\u064A\u062C\u0629 \u0628\u062A\u0638\u0647\u0631 \u0645\u062C\u0645\u0651\u0639\u0629 \u062A\u062D\u062A \u0628\u0639\u0636\u0647\u0627\u060C \u0648\u0643\u0644 \u0646\u062A\u064A\u062C\u0629 \u0645\u0643\u062A\u0648\u0628 \u062C\u0646\u0628\u0647\u0627 \u0645\u0635\u062F\u0631\u0647\u0627." }),
+        /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-ask-row", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(
             "input",
             {
               className: "qanun-filter-input qanun-ask-input",
@@ -30624,17 +30974,17 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
               "aria-label": "\u0628\u062D\u062B \u0634\u0627\u0645\u0644"
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: run, children: "\u062F\u0648\u0651\u0631\u064A" }),
-          asked ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: clear, children: "\u0627\u0645\u0633\u062D\u064A" }) : null
+          /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: run, children: "\u062F\u0648\u0651\u0631\u064A" }),
+          asked ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: clear, children: "\u0627\u0645\u0633\u062D\u064A" }) : null
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(Zo, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)(Zo, { children: [
           "\u0628\u064A\u062F\u0648\u0651\u0631 \u0641\u064A ",
           TOTAL_ITEMS,
           " \u0628\u0646\u062F \u0645\u062D\u0641\u0648\u0638. \u0627\u0644\u0646\u0635\u0648\u0635 \u0627\u0644\u0644\u064A \u0645\u0634 \u0645\u062D\u0641\u0648\u0638\u0629 \u0639\u0646\u062F\u0646\u0627 \u0645\u0634 \u0647\u062A\u0638\u0647\u0631 \u0647\u0646\u0627\u060C \u0648\u062F\u0647 \u0645\u0634 \u0645\u0639\u0646\u0627\u0647 \u0625\u0646\u0647\u0627 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F\u0629."
         ] })
       ] }),
-      res ? res.total ? /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(import_jsx_runtime39.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Vo, { label: "\u0627\u0644\u0646\u062A\u0627\u0626\u062C", heading: "\u0646\u062A\u0627\u0626\u062C \u0627\u0644\u0628\u062D\u062B", children: /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(Zo, { children: [
+      res ? res.total ? /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)(import_jsx_runtime40.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Vo, { label: "\u0627\u0644\u0646\u062A\u0627\u0626\u062C", heading: "\u0646\u062A\u0627\u0626\u062C \u0627\u0644\u0628\u062D\u062B", children: /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)(Zo, { children: [
           res.texts.hits.length,
           " \u0645\u0627\u062F\u0629 \xB7 ",
           res.lawCards.length,
@@ -30650,41 +31000,41 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
           asked,
           "\xBB"
         ] }) }),
-        res.texts.hits.length ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Vo, { label: `${res.texts.hits.length} \u0645\u0627\u062F\u0629`, heading: "\u0646\u0635\u0648\u0635 \u0627\u0644\u0645\u0648\u0627\u062F", children: res.texts.hits.map((h2, i) => /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "qanun-ask-hit", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "qanun-ask-hit-head", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: "qanun-ask-law", children: h2.lawName }),
-            /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: "qanun-ask-art", children: h2.article !== null ? `\u0645\u0627\u062F\u0629 ${h2.article}` : "\u0641\u0642\u0631\u0629" })
+        res.texts.hits.length ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Vo, { label: `${res.texts.hits.length} \u0645\u0627\u062F\u0629`, heading: "\u0646\u0635\u0648\u0635 \u0627\u0644\u0645\u0648\u0627\u062F", children: res.texts.hits.map((h2, i) => /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-ask-hit", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-ask-hit-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: "qanun-ask-law", children: h2.lawName }),
+            /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: "qanun-ask-art", children: h2.article !== null ? `\u0645\u0627\u062F\u0629 ${h2.article}` : "\u0641\u0642\u0631\u0629" })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("div", { className: h2.verified ? "qanun-hit-badge is-ok" : "qanun-hit-badge is-warn", children: h2.verified ? "\u0645\u0627\u062F\u0629 \u0645\u062A\u062D\u0642\u0642 \u0645\u0646\u0647\u0627 \u2014 \u0646\u0635 \u0631\u0633\u0645\u064A" : `\u0645\u0631\u0634\u062D\u0629 \u2014 ${h2.candidateNote}\u060C \u0645\u0634 \u0627\u0644\u062C\u0631\u064A\u062F\u0629 \u0627\u0644\u0631\u0633\u0645\u064A\u0629\u060C \u0627\u0641\u062A\u062D\u064A \u0627\u0644\u0623\u0635\u0644 \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u0634\u0647\u0627\u062F` }),
-          /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "qanun-hit-meta", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: h2.verified ? "qanun-hit-badge is-ok" : "qanun-hit-badge is-warn", children: h2.verified ? "\u0645\u0627\u062F\u0629 \u0645\u062A\u062D\u0642\u0642 \u0645\u0646\u0647\u0627 \u2014 \u0646\u0635 \u0631\u0633\u0645\u064A" : `\u0645\u0631\u0634\u062D\u0629 \u2014 ${h2.candidateNote}\u060C \u0645\u0634 \u0627\u0644\u062C\u0631\u064A\u062F\u0629 \u0627\u0644\u0631\u0633\u0645\u064A\u0629\u060C \u0627\u0641\u062A\u062D\u064A \u0627\u0644\u0623\u0635\u0644 \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u0634\u0647\u0627\u062F` }),
+          /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-hit-meta", children: [
             "\u0646\u0633\u062E\u0629 \u0627\u0644\u0642\u0627\u0646\u0648\u0646: ",
             h2.lawDate,
             " \xB7 \u0627\u0644\u0645\u0635\u062F\u0631: ",
-            /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("a", { href: h2.sourceUrl, target: "_blank", rel: "noreferrer", children: h2.sourceName })
+            /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("a", { href: h2.sourceUrl, target: "_blank", rel: "noreferrer", children: h2.sourceName })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("div", { className: "qanun-ask-snippet", children: h2.snippet }),
-          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Link2, { to: "/", onClick: () => onOpenLaw(h2.key, h2.article), children: "\u0627\u0641\u062A\u062D\u064A \u0627\u0644\u0645\u0627\u062F\u0629 \u0641\u064A \u0646\u0635 \u0627\u0644\u0642\u0627\u0646\u0648\u0646" })
+          /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: "qanun-ask-snippet", children: h2.snippet }),
+          /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Link2, { to: "/", onClick: () => onOpenLaw(h2.key, h2.article), children: "\u0627\u0641\u062A\u062D\u064A \u0627\u0644\u0645\u0627\u062F\u0629 \u0641\u064A \u0646\u0635 \u0627\u0644\u0642\u0627\u0646\u0648\u0646" })
         ] }, "t" + i)) }) : null,
-        res.lawCards.length ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Vo, { label: `${res.lawCards.length} \u0642\u0627\u0646\u0648\u0646`, heading: "\u0643\u0631\u0648\u062A \u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646", children: res.lawCards.map((l2) => /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "qanun-ask-hit", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "qanun-ask-hit-head", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: "qanun-ask-law", children: l2.name }),
-            /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: "qanun-ask-art", children: l2.number })
+        res.lawCards.length ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Vo, { label: `${res.lawCards.length} \u0642\u0627\u0646\u0648\u0646`, heading: "\u0643\u0631\u0648\u062A \u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646", children: res.lawCards.map((l2) => /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-ask-hit", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-ask-hit-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: "qanun-ask-law", children: l2.name }),
+            /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: "qanun-ask-art", children: l2.number })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("div", { className: "qanun-ask-snippet", children: l2.note }),
-          /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "qanun-hit-meta", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: "qanun-ask-snippet", children: l2.note }),
+          /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-hit-meta", children: [
             l2.section,
             " \xB7 \u0646\u0633\u062E\u0629 \u0627\u0644\u0646\u0635: ",
             l2.version || "\u063A\u064A\u0631 \u0645\u0630\u0643\u0648\u0631\u0629"
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(rn, { href: l2.url, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)(rn, { href: l2.url, children: [
             "\u0627\u0644\u0646\u0635 \u0639\u0646\u062F ",
             l2.source
           ] })
         ] }, l2.name)) }) : null,
-        res.naqd.length ? /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(Vo, { label: `${res.naqd.length} \u0645\u0628\u062F\u0623`, heading: "\u0623\u062D\u0643\u0627\u0645 \u0627\u0644\u0646\u0642\u0636", children: [
-          res.naqd.map((n) => /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "qanun-ask-hit", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("div", { className: "qanun-ask-snippet", children: n.title }),
-            /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "qanun-hit-meta", children: [
+        res.naqd.length ? /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)(Vo, { label: `${res.naqd.length} \u0645\u0628\u062F\u0623`, heading: "\u0623\u062D\u0643\u0627\u0645 \u0627\u0644\u0646\u0642\u0636", children: [
+          res.naqd.map((n) => /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-ask-hit", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: "qanun-ask-snippet", children: n.title }),
+            /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-hit-meta", children: [
               "\u0637\u0639\u0646 \u0631\u0642\u0645 ",
               n.appeal,
               " \u0644\u0633\u0646\u0629 ",
@@ -30694,300 +31044,64 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
               " \xB7 \u062C\u0644\u0633\u0629 ",
               n.date
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(rn, { href: n.url, children: "\u0635\u0641\u062D\u0629 \u0627\u0644\u0645\u0628\u062F\u0623 \u0639\u0644\u0649 \u0645\u0648\u0642\u0639 \u0645\u062D\u0643\u0645\u0629 \u0627\u0644\u0646\u0642\u0636" })
+            /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(rn, { href: n.url, children: "\u0635\u0641\u062D\u0629 \u0627\u0644\u0645\u0628\u062F\u0623 \u0639\u0644\u0649 \u0645\u0648\u0642\u0639 \u0645\u062D\u0643\u0645\u0629 \u0627\u0644\u0646\u0642\u0636" })
           ] }, n.id)),
-          /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(Zo, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)(Zo, { children: [
             "\u0627\u0644\u0641\u0647\u0631\u0633 \u062F\u0647 \u0639\u0646\u0648\u0627\u0646 \u0648\u0631\u0642\u0645 \u0637\u0639\u0646 \u0648\u062F\u0627\u0626\u0631\u0629 \u0648\u062A\u0627\u0631\u064A\u062E \u0641\u0642\u0637\u060C \u0645\u0646 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0639\u0627\u0645\u0629 \u0639\u0644\u0649 \u0645\u0648\u0642\u0639 \u0627\u0644\u0645\u062D\u0643\u0645\u0629 (\u0633\u064F\u062D\u0628\u062A ",
             naqdHarvestDate,
             "). \u0646\u0635 \u0627\u0644\u062D\u0643\u0645 \u0645\u0634 \u0645\u062D\u0641\u0648\u0638 \u0639\u0646\u062F\u0646\u0627 \u2014 ",
-            /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("a", { href: naqdSearchUrl, target: "_blank", rel: "noreferrer", children: "\u0628\u062D\u062B \u0627\u0644\u0645\u0648\u0642\u0639 \u0627\u0644\u0631\u0633\u0645\u064A" }),
+            /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("a", { href: naqdSearchUrl, target: "_blank", rel: "noreferrer", children: "\u0628\u062D\u062B \u0627\u0644\u0645\u0648\u0642\u0639 \u0627\u0644\u0631\u0633\u0645\u064A" }),
             "."
           ] })
         ] }) : null,
-        res.courts.length ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Vo, { label: `${res.courts.length} \u0645\u062D\u0643\u0645\u0629`, heading: "\u0627\u0644\u0645\u062D\u0627\u0643\u0645", children: res.courts.map((c) => /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "qanun-ask-hit", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "qanun-ask-hit-head", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: "qanun-ask-law", children: c.name }),
-            /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: "qanun-ask-art", children: c.gov })
+        res.courts.length ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Vo, { label: `${res.courts.length} \u0645\u062D\u0643\u0645\u0629`, heading: "\u0627\u0644\u0645\u062D\u0627\u0643\u0645", children: res.courts.map((c) => /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-ask-hit", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-ask-hit-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: "qanun-ask-law", children: c.name }),
+            /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: "qanun-ask-art", children: c.gov })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("div", { className: "qanun-ask-snippet", children: c.addr }),
-          /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "qanun-hit-meta", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: "qanun-ask-snippet", children: c.addr }),
+          /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-hit-meta", children: [
             "\u0627\u0644\u0645\u0635\u062F\u0631: ",
-            c.sourceUrl ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("a", { href: c.sourceUrl, target: "_blank", rel: "noreferrer", children: c.source }) : c.source
+            c.sourceUrl ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("a", { href: c.sourceUrl, target: "_blank", rel: "noreferrer", children: c.source }) : c.source
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(rn, { href: mapUrl(c.name, c.addr), children: "\u0627\u0641\u062A\u062D\u064A \u0627\u0644\u0645\u0648\u0642\u0639 \u0639\u0644\u0649 \u0627\u0644\u062E\u0631\u064A\u0637\u0629" })
+          /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(rn, { href: mapUrl(c.name, c.addr), children: "\u0627\u0641\u062A\u062D\u064A \u0627\u0644\u0645\u0648\u0642\u0639 \u0639\u0644\u0649 \u0627\u0644\u062E\u0631\u064A\u0637\u0629" })
         ] }, c.name + c.addr)) }) : null,
-        res.libs.length ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Vo, { label: `${res.libs.length} \u0645\u0631\u062C\u0639`, heading: "\u0627\u0644\u0645\u0643\u062A\u0628\u0629", children: res.libs.map((b, i) => /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "qanun-ask-hit", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "qanun-ask-hit-head", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: "qanun-ask-law", children: b.title }),
-            /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: "qanun-ask-art", children: b.kind })
+        res.libs.length ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Vo, { label: `${res.libs.length} \u0645\u0631\u062C\u0639`, heading: "\u0627\u0644\u0645\u0643\u062A\u0628\u0629", children: res.libs.map((b, i) => /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-ask-hit", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-ask-hit-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: "qanun-ask-law", children: b.title }),
+            /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: "qanun-ask-art", children: b.kind })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("div", { className: "qanun-ask-snippet", children: b.text }),
-          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("div", { className: "qanun-hit-meta", children: b.meta }),
-          b.url ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(rn, { href: b.url, children: "\u0627\u0641\u062A\u062D\u064A \u0627\u0644\u0631\u0627\u0628\u0637" }) : null
+          /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: "qanun-ask-snippet", children: b.text }),
+          /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: "qanun-hit-meta", children: b.meta }),
+          b.url ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(rn, { href: b.url, children: "\u0627\u0641\u062A\u062D\u064A \u0627\u0644\u0631\u0627\u0628\u0637" }) : null
         ] }, "l" + i)) }) : null,
-        res.forms.length ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Vo, { label: `${res.forms.length} \u0635\u064A\u063A\u0629`, heading: "\u0627\u0644\u0635\u064A\u063A \u0648\u0627\u0644\u0646\u0645\u0627\u0630\u062C", children: res.forms.map((f3, i) => /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "qanun-ask-hit", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "qanun-ask-hit-head", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: "qanun-ask-law", children: f3.title }),
-            /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: "qanun-ask-art", children: f3.kind })
+        res.forms.length ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Vo, { label: `${res.forms.length} \u0635\u064A\u063A\u0629`, heading: "\u0627\u0644\u0635\u064A\u063A \u0648\u0627\u0644\u0646\u0645\u0627\u0630\u062C", children: res.forms.map((f3, i) => /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-ask-hit", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-ask-hit-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: "qanun-ask-law", children: f3.title }),
+            /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: "qanun-ask-art", children: f3.kind })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("div", { className: "qanun-ask-snippet", children: f3.meta }),
-          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Link2, { to: f3.to, children: "\u0627\u0641\u062A\u062D\u064A \u0627\u0644\u0642\u0633\u0645" })
+          /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: "qanun-ask-snippet", children: f3.meta }),
+          /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Link2, { to: f3.to, children: "\u0627\u0641\u062A\u062D\u064A \u0627\u0644\u0642\u0633\u0645" })
         ] }, "f" + i)) }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Vo, { label: "\u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645", heading: "\u0627\u0642\u0631\u0626\u064A \u062F\u0647", children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Go, { title: "\u0645\u0635\u0627\u062F\u0631 \u0648\u062D\u062F\u0648\u062F", tone: "warning", children: "\u0627\u0644\u0646\u062A\u0627\u064A\u062C \u062F\u064A \u0645\u0646 \u0627\u0644\u0645\u062D\u0641\u0648\u0638 \u062C\u0648\u0647 \u0627\u0644\u0635\u0641\u062D\u0629. \u0627\u0644\u0646\u0635\u0648\u0635 \u0627\u0644\u0644\u064A \u0639\u0644\u064A\u0647\u0627 \xAB\u0645\u0631\u0634\u062D\u0629\xBB \u0645\u0634 \u0645\u0646 \u0627\u0644\u062C\u0631\u064A\u062F\u0629 \u0627\u0644\u0631\u0633\u0645\u064A\u0629\u060C \u0641\u0644\u0627\u0632\u0645 \u062A\u062A\u0641\u062A\u062D \u0645\u0646 \u0627\u0644\u0645\u0635\u062F\u0631 \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u0634\u0647\u0627\u062F. \u0648\u0627\u0644\u0645\u062D\u0627\u0643\u0645 \u0648\u0627\u0644\u0645\u0643\u062A\u0628\u0629 \u0644\u064A\u0646\u0643\u0627\u062A \u0644\u0645\u0635\u0627\u062F\u0631 \u062E\u0627\u0631\u062C\u064A\u0629\u060C \u0648\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0645\u0646\u0642\u0648\u0644 \u0632\u064A \u0645\u0627 \u0627\u0644\u0645\u0635\u062F\u0631 \u0643\u062A\u0628\u0647." }) })
-      ] }) : /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Vo, { label: "\u0645\u0641\u064A\u0634 \u0646\u062A\u064A\u062C\u0629", heading: "\u0645\u0641\u064A\u0634 \u062A\u0637\u0627\u0628\u0642", children: /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "qanun-ask-empty", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("div", { children: "\u0645\u0641\u064A\u0634 \u062A\u0637\u0627\u0628\u0642 \u0641\u064A \u0627\u0644\u0646\u0635\u0648\u0635 \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629 \u0644\u0644\u0643\u0644\u0645\u0627\u062A \u062F\u064A." }),
-        /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "qanun-ask-note", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Vo, { label: "\u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645", heading: "\u0627\u0642\u0631\u0626\u064A \u062F\u0647", children: /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Go, { title: "\u0645\u0635\u0627\u062F\u0631 \u0648\u062D\u062F\u0648\u062F", tone: "warning", children: "\u0627\u0644\u0646\u062A\u0627\u064A\u062C \u062F\u064A \u0645\u0646 \u0627\u0644\u0645\u062D\u0641\u0648\u0638 \u062C\u0648\u0647 \u0627\u0644\u0635\u0641\u062D\u0629. \u0627\u0644\u0646\u0635\u0648\u0635 \u0627\u0644\u0644\u064A \u0639\u0644\u064A\u0647\u0627 \xAB\u0645\u0631\u0634\u062D\u0629\xBB \u0645\u0634 \u0645\u0646 \u0627\u0644\u062C\u0631\u064A\u062F\u0629 \u0627\u0644\u0631\u0633\u0645\u064A\u0629\u060C \u0641\u0644\u0627\u0632\u0645 \u062A\u062A\u0641\u062A\u062D \u0645\u0646 \u0627\u0644\u0645\u0635\u062F\u0631 \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u0634\u0647\u0627\u062F. \u0648\u0627\u0644\u0645\u062D\u0627\u0643\u0645 \u0648\u0627\u0644\u0645\u0643\u062A\u0628\u0629 \u0644\u064A\u0646\u0643\u0627\u062A \u0644\u0645\u0635\u0627\u062F\u0631 \u062E\u0627\u0631\u062C\u064A\u0629\u060C \u0648\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0645\u0646\u0642\u0648\u0644 \u0632\u064A \u0645\u0627 \u0627\u0644\u0645\u0635\u062F\u0631 \u0643\u062A\u0628\u0647." }) })
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Vo, { label: "\u0645\u0641\u064A\u0634 \u0646\u062A\u064A\u062C\u0629", heading: "\u0645\u0641\u064A\u0634 \u062A\u0637\u0627\u0628\u0642", children: /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-ask-empty", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { children: "\u0645\u0641\u064A\u0634 \u062A\u0637\u0627\u0628\u0642 \u0641\u064A \u0627\u0644\u0646\u0635\u0648\u0635 \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629 \u0644\u0644\u0643\u0644\u0645\u0627\u062A \u062F\u064A." }),
+        /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-ask-note", children: [
           "\u062F\u0647 \u0645\u0634 \u0645\u0639\u0646\u0627\u0647 \u0625\u0646 \u0645\u0641\u064A\u0634 \u062D\u0643\u0645 \u0623\u0648 \u0645\u0627\u062F\u0629 \u0628\u0627\u0644\u0645\u0648\u0636\u0648\u0639 \u062F\u0647\u061B \u0645\u0639\u0646\u0627\u0647 \u0625\u0646 \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u062F\u064A \u0645\u0634 \u0645\u0648\u062C\u0648\u062F\u0629 \u0641\u064A \u0627\u0644\u0644\u064A \u0645\u062D\u0641\u0648\u0638 \u0639\u0646\u062F\u0646\u0627 (",
           TOTAL_ITEMS,
           " \u0628\u0646\u062F). \u062C\u0631\u0651\u0628\u064A \u0643\u0644\u0645\u0629 \u0648\u0627\u062D\u062F\u0629 \u0623\u0642\u0635\u0631\u060C \u0623\u0648 \u0627\u0628\u062D\u062B\u064A \u0628\u0627\u0644\u0631\u0642\u0645 (\u0631\u0642\u0645 \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0623\u0648 \u0631\u0642\u0645 \u0627\u0644\u0637\u0639\u0646 \u0623\u0648 \u0627\u0633\u0645 \u0627\u0644\u0645\u062D\u0643\u0645\u0629)."
         ] })
       ] }) }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(Vo, { label: "\u0646\u0635\u064A\u062D\u0629", heading: "\u0625\u0632\u0627\u064A \u062A\u0628\u062D\u062B\u064A", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("ul", { className: "qanun-list", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("li", { children: "\u0643\u0644\u0645\u0629 \u0648\u0627\u062D\u062F\u0629 \u0623\u0642\u0648\u0649 \u0645\u0646 \u062C\u0645\u0644\u0629: \xAB\u0646\u0641\u0642\u0629\xBB \u0623\u0648 \xAB\u0625\u064A\u062C\u0627\u0631\xBB \u0623\u0648 \xAB\u0627\u0633\u062A\u0626\u0646\u0627\u0641\xBB." }),
-          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("li", { children: "\u0644\u0644\u0642\u0648\u0627\u0646\u064A\u0646: \u0627\u0643\u062A\u0628\u064A \u0631\u0642\u0645 \u0627\u0644\u0642\u0627\u0646\u0648\u0646 (\xAB131 \u0644\u0633\u0646\u0629 1948\xBB) \u0623\u0648 \u0627\u0633\u0645\u0647." }),
-          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("li", { children: "\u0644\u0644\u0646\u0642\u0636: \u0631\u0642\u0645 \u0627\u0644\u0637\u0639\u0646 \u0623\u0648 \u0627\u0644\u062F\u0627\u0626\u0631\u0629 (\xAB\u062F\u0648\u0627\u0626\u0631 \u0627\u0644\u0625\u064A\u062C\u0627\u0631\u0627\u062A\xBB)." }),
-          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("li", { children: "\u0644\u0644\u0645\u062D\u0627\u0643\u0645: \u0627\u0633\u0645 \u0627\u0644\u0645\u062D\u0643\u0645\u0629 \u0623\u0648 \u0627\u0644\u0645\u062D\u0627\u0641\u0638\u0629 \u0623\u0648 \u0627\u0644\u0634\u0627\u0631\u0639." })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(qo, { children: "\u0644\u0648 \u0639\u0627\u064A\u0632\u0629 \u062A\u0641\u062A\u062D\u064A \u0646\u0635 \u0642\u0627\u0646\u0648\u0646 \u0643\u0627\u0645\u0644 \u0623\u0648 \u062A\u0628\u062D\u062B\u064A \u062C\u0648\u0647 \u0645\u0627\u062F\u0629 \u0648\u0627\u062D\u062F\u0629\u060C \u0627\u0633\u062A\u062E\u062F\u0645\u064A \u062A\u0628\u0648\u064A\u0628 \xAB\u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646\xBB \u0648\u0632\u0631\u0627\u0631 \xAB\u0627\u0642\u0631\u0623 \u0627\u0644\u0646\u0635 \u0627\u0644\u0643\u0627\u0645\u0644 \u0647\u0646\u0627\xBB \u0641\u064A \u0643\u0627\u0631\u062A \u0627\u0644\u0642\u0627\u0646\u0648\u0646." })
-      ] })
-    ] });
-  }
-
-  // src/deadlines.tsx
-  var import_react42 = __toESM(require_react());
-  var import_jsx_runtime40 = __toESM(require_jsx_runtime());
-  var PERIODS = [
-    { id: "appeal-civil", label: "\u0627\u0633\u062A\u0626\u0646\u0627\u0641 \u062D\u0643\u0645 \u0645\u062F\u0646\u064A \u0623\u0648 \u062A\u062C\u0627\u0631\u064A", lawKey: "civproc", article: 227, amount: 40, unit: "days", needle: "\u0645\u064A\u0639\u0627\u062F \u0627\u0644\u0627\u0633\u062A\u0626\u0646\u0627\u0641 \u0623\u0631\u0628\u0639\u0648\u0646 \u064A\u0648\u0645\u0627", note: "\u0645\u0646 \u062A\u0627\u0631\u064A\u062E \u0635\u062F\u0648\u0631 \u0627\u0644\u062D\u0643\u0645\u060C \u0623\u0648 \u0645\u0646 \u062A\u0627\u0631\u064A\u062E \u0625\u0639\u0644\u0627\u0646\u0647 \u0641\u064A \u062D\u0627\u0644\u0627\u062A \u0627\u0644\u062A\u062E\u0644\u0641 \u0639\u0646 \u0627\u0644\u062D\u0636\u0648\u0631." },
-    { id: "appeal-urgent", label: "\u0627\u0633\u062A\u0626\u0646\u0627\u0641 \u0641\u064A \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u0633\u062A\u0639\u062C\u0644\u0629", lawKey: "civproc", article: 227, amount: 15, unit: "days", needle: "\u062E\u0645\u0633\u0629 \u0639\u0634\u0631 \u064A\u0648\u0645\u0627 \u0641\u0649 \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u0633\u062A\u0639\u062C\u0644\u0629", note: "\u0623\u064A\u064B\u0627 \u0643\u0627\u0646\u062A \u0627\u0644\u0645\u062D\u0643\u0645\u0629 \u0627\u0644\u062A\u064A \u0623\u0635\u062F\u0631\u062A \u0627\u0644\u062D\u0643\u0645." },
-    { id: "appeal-criminal", label: "\u0627\u0633\u062A\u0626\u0646\u0627\u0641 \u062D\u0643\u0645 \u062C\u0646\u0627\u0626\u064A", lawKey: "crimproc", article: 406, amount: 10, unit: "days", needle: "\u0638\u0631\u0641 \u0639\u0634\u0631\u0629 \u0623\u064A\u0627\u0645", note: "\u0645\u0646 \u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0646\u0637\u0642 \u0628\u0627\u0644\u062D\u0643\u0645 \u0627\u0644\u062D\u0636\u0648\u0631\u064A\u060C \u0623\u0648 \u0645\u0646 \u062A\u0627\u0631\u064A\u062E \u0627\u0646\u0642\u0636\u0627\u0621 \u0645\u064A\u0639\u0627\u062F \u0627\u0644\u0645\u0639\u0627\u0631\u0636\u0629 \u0641\u064A \u0627\u0644\u063A\u064A\u0627\u0628\u064A." },
-    { id: "annul-contract", label: "\u0625\u0628\u0637\u0627\u0644 \u0639\u0642\u062F (\u062A\u0642\u0627\u062F\u0645)", lawKey: "civil", article: 140, amount: 3, unit: "years", needle: "\u062E\u0644\u0627\u0644 \u062B\u0644\u0627\u062B \u0633\u0646\u0648\u0627\u062A", note: "\u0645\u0646 \u0627\u0644\u064A\u0648\u0645 \u0627\u0644\u0630\u064A \u064A\u0632\u0648\u0644 \u0641\u064A\u0647 \u0633\u0628\u0628 \u0646\u0642\u0635 \u0627\u0644\u0623\u0647\u0644\u064A\u0629 \u0623\u0648 \u064A\u0632\u0648\u0644 \u0627\u0644\u063A\u0628\u0646 \u0628\u062D\u0633\u0628 \u0627\u0644\u0623\u062D\u0648\u0627\u0644 \u2014 \u0631\u0627\u062C\u0639\u064A \u0628\u062F\u0627\u064A\u0629 \u0627\u0644\u0633\u0631\u064A\u0627\u0646." },
-    { id: "unjust-payment", label: "\u0627\u0633\u062A\u0631\u062F\u0627\u062F \u0645\u0627 \u062F\u064F\u0641\u0639 \u0628\u063A\u064A\u0631 \u062D\u0642 (\u062A\u0642\u0627\u062F\u0645)", lawKey: "civil", article: 187, amount: 3, unit: "years", needle: "\u062B\u0644\u0627\u062B \u0633\u0646\u0648\u0627\u062A", note: "\u0645\u0646 \u0627\u0644\u064A\u0648\u0645 \u0627\u0644\u0630\u064A \u064A\u0639\u0644\u0645 \u0641\u064A\u0647 \u0645\u0646 \u062F\u0641\u0639 \u0628\u062D\u0642\u0647 \u0641\u064A \u0627\u0644\u0627\u0633\u062A\u0631\u062F\u0627\u062F\u060C \u0648\u0641\u064A \u0643\u0644 \u0627\u0644\u0623\u062D\u0648\u0627\u0644 15 \u0633\u0646\u0629." },
-    { id: "non-enforce", label: "\u062F\u0639\u0648\u0649 \u0639\u062F\u0645 \u0646\u0641\u0627\u0630 \u0627\u0644\u062A\u0635\u0631\u0641 (\u062A\u0642\u0627\u062F\u0645)", lawKey: "civil", article: 243, amount: 3, unit: "years", needle: "\u062B\u0644\u0627\u062B \u0633\u0646\u0648\u0627\u062A", note: "\u0645\u0646 \u0627\u0644\u064A\u0648\u0645 \u0627\u0644\u0630\u064A \u064A\u0639\u0644\u0645 \u0641\u064A\u0647 \u0627\u0644\u062F\u0627\u0626\u0646 \u0628\u0633\u0628\u0628 \u0639\u062F\u0645 \u0627\u0644\u0646\u0641\u0627\u0630\u060C \u0648\u0641\u064A \u0643\u0644 \u0627\u0644\u0623\u062D\u0648\u0627\u0644 15 \u0633\u0646\u0629." },
-    { id: "cassation-civil", label: "\u0627\u0644\u0637\u0639\u0646 \u0628\u0627\u0644\u0646\u0642\u0636 \u0641\u064A \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u062F\u0646\u064A\u0629", lawKey: "civproc", article: 0, amount: 0, unit: "days", needle: "", unverified: "\u0627\u0644\u0645\u064A\u0639\u0627\u062F \u0648\u0646\u0635 \u0627\u0644\u0645\u0627\u062F\u0629 \u0627\u0644\u062E\u0627\u0635\u0629 \u0628\u0647 \u0645\u0634 \u0645\u062D\u0641\u0648\u0638\u064A\u0646 \u0639\u0646\u062F\u0646\u0627 \u062C\u0648\u0647 \u0627\u0644\u0635\u0641\u062D\u0629\u060C \u0641\u0645\u0634 \u0628\u0646\u062D\u0633\u0628\u0647. \u0631\u0627\u062C\u0639\u064A\u0647 \u0641\u064A \u0642\u0627\u0646\u0648\u0646 \u0627\u0644\u0645\u0631\u0627\u0641\u0639\u0627\u062A \u0642\u0628\u0644 \u0623\u064A \u062D\u0633\u0627\u0628." },
-    { id: "cassation-criminal", label: "\u0627\u0644\u0637\u0639\u0646 \u0628\u0627\u0644\u0646\u0642\u0636 \u0641\u064A \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u062C\u0646\u0627\u0626\u064A\u0629", lawKey: "civproc", article: 0, amount: 0, unit: "days", needle: "", unverified: "\u0627\u0644\u0645\u064A\u0639\u0627\u062F \u0641\u064A \u0642\u0627\u0646\u0648\u0646 57 \u0644\u0633\u0646\u0629 1959 \u0645 34\u060C \u0648\u0627\u0644\u0646\u0635 \u062F\u0647 \u0645\u0634 \u0645\u062D\u0641\u0648\u0638 \u0639\u0646\u062F\u0646\u0627\u060C \u0641\u0645\u0634 \u0628\u0646\u062D\u0633\u0628\u0647. \u0627\u0641\u062A\u062D\u064A \u0627\u0644\u0646\u0635 \u0645\u0646 \u0627\u0644\u0645\u0635\u062F\u0631 \u0642\u0628\u0644 \u0627\u0644\u062D\u0633\u0627\u0628." }
-  ];
-  var FIXED_HOLIDAYS = [
-    { md: "01-07", name: "\u0639\u064A\u062F \u0627\u0644\u0645\u064A\u0644\u0627\u062F \u0627\u0644\u0645\u062C\u064A\u062F (7 \u064A\u0646\u0627\u064A\u0631)" },
-    { md: "01-25", name: "\u0639\u064A\u062F \u0627\u0644\u0634\u0631\u0637\u0629 \u0648\u062B\u0648\u0631\u0629 25 \u064A\u0646\u0627\u064A\u0631" },
-    { md: "04-25", name: "\u0639\u064A\u062F \u062A\u062D\u0631\u064A\u0631 \u0633\u064A\u0646\u0627\u0621" },
-    { md: "05-01", name: "\u0639\u064A\u062F \u0627\u0644\u0639\u0645\u0627\u0644" },
-    { md: "06-30", name: "\u062B\u0648\u0631\u0629 30 \u064A\u0648\u0646\u064A\u0648" },
-    { md: "07-23", name: "\u062B\u0648\u0631\u0629 23 \u064A\u0648\u0644\u064A\u0648" },
-    { md: "10-06", name: "\u0639\u064A\u062F \u0627\u0644\u0642\u0648\u0627\u062A \u0627\u0644\u0645\u0633\u0644\u062D\u0629" }
-  ];
-  var MONTHS = ["\u064A\u0646\u0627\u064A\u0631", "\u0641\u0628\u0631\u0627\u064A\u0631", "\u0645\u0627\u0631\u0633", "\u0623\u0628\u0631\u064A\u0644", "\u0645\u0627\u064A\u0648", "\u064A\u0648\u0646\u064A\u0648", "\u064A\u0648\u0644\u064A\u0648", "\u0623\u063A\u0633\u0637\u0633", "\u0633\u0628\u062A\u0645\u0628\u0631", "\u0623\u0643\u062A\u0648\u0628\u0631", "\u0646\u0648\u0641\u0645\u0628\u0631", "\u062F\u064A\u0633\u0645\u0628\u0631"];
-  var WEEKDAYS = ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"];
-  function pad2(n) {
-    return n < 10 ? "0" + n : String(n);
-  }
-  function md2(d) {
-    return pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
-  }
-  function holidayOf(d) {
-    const h2 = FIXED_HOLIDAYS.find((x2) => x2.md === md2(d));
-    return h2 ? h2.name : null;
-  }
-  function isWeekend(d) {
-    const w2 = d.getDay();
-    return w2 === 5 || w2 === 6;
-  }
-  function fmt(d) {
-    return `${WEEKDAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-  }
-  function parseDate(s) {
-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
-    if (!m) return null;
-    const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-    return isNaN(d.getTime()) ? null : d;
-  }
-  function addPeriod(start, amount, unit) {
-    const d = new Date(start.getTime());
-    if (unit === "days") d.setDate(d.getDate() + amount);
-    else d.setFullYear(d.getFullYear() + amount);
-    return d;
-  }
-  function rollForward(d) {
-    let cur = new Date(d.getTime());
-    let moved = 0;
-    let reason = "";
-    while (isWeekend(cur) || holidayOf(cur)) {
-      if (!reason) reason = holidayOf(cur) || (cur.getDay() === 5 ? "\u0627\u0644\u062C\u0645\u0639\u0629" : "\u0627\u0644\u0633\u0628\u062A");
-      cur.setDate(cur.getDate() + 1);
-      moved += 1;
-      if (moved > 10) break;
-    }
-    return { date: cur, moved, reason };
-  }
-  function checkArticle(p) {
-    const law = findLawTextByKey(p.lawKey);
-    if (!law) return { ok: false, articleText: "", badge: "", source: "", lawTitle: "", why: "\u0646\u0635 \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u062F\u0647 \u0645\u0634 \u0645\u062D\u0641\u0648\u0638 \u062C\u0648\u0647 \u0627\u0644\u0635\u0641\u062D\u0629." };
-    if (law.blocked) return { ok: false, articleText: "", badge: "", source: "", lawTitle: law.title, why: "\u0646\u0635 \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u062F\u0647 \u0645\u0634 \u0645\u0646\u0634\u0648\u0631 \u0639\u0646\u062F\u0646\u0627 (\u0644\u064A\u0646\u0643 \u0644\u0644\u0645\u0635\u062F\u0631 \u0628\u0633)." };
-    const pass = passagesOf(law).find((x2) => x2.n === p.article);
-    if (!pass) return { ok: false, articleText: "", badge: "", source: "", lawTitle: law.title, why: `\u0627\u0644\u0645\u0627\u062F\u0629 ${p.article} \u0645\u0634 \u0645\u0648\u062C\u0648\u062F\u0629 \u0641\u064A \u0627\u0644\u0646\u0635 \u0627\u0644\u0645\u062D\u0641\u0648\u0638.` };
-    const badge = law.official && !(law.coverage && law.coverage.length) ? "\u0646\u0635 \u0631\u0633\u0645\u064A \u0645\u062A\u062D\u0642\u0642" : law.origin === "ocr" ? "\u0645\u0633\u062D \u0622\u0644\u064A \u0644\u0645 \u064A\u064F\u0631\u0627\u062C\u0639" : "\u0646\u0635 \u0645\u0646 \u0646\u0633\u062E\u0629 \u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A\u0629 \u063A\u064A\u0631 \u0631\u0633\u0645\u064A\u0629";
-    const okNeedle = !p.needle || normalizeAr(pass.text).indexOf(normalizeAr(p.needle)) >= 0;
-    return {
-      ok: okNeedle,
-      articleText: pass.text,
-      badge,
-      source: `${law.source} \xB7 ${law.date}`,
-      lawTitle: law.title,
-      why: okNeedle ? void 0 : "\u0627\u0644\u0646\u0635 \u0627\u0644\u0645\u062D\u0641\u0648\u0638 \u0644\u0644\u0645\u0627\u062F\u0629 \u0645\u0634 \u0641\u064A\u0647 \u0627\u0644\u062C\u0645\u0644\u0629 \u0627\u0644\u0644\u064A \u0628\u062A\u062D\u062F\u062F \u0627\u0644\u0645\u062F\u0629\u060C \u0641\u0645\u0634 \u0628\u0646\u062D\u0633\u0628."
-    };
-  }
-  function Deadlines() {
-    const [picked, setPicked] = import_react42.default.useState(PERIODS[0].id);
-    const [start, setStart] = import_react42.default.useState("");
-    const def = PERIODS.find((p) => p.id === picked) || PERIODS[0];
-    const check = import_react42.default.useMemo(() => checkArticle(def), [def]);
-    const startDate = parseDate(start);
-    const result = import_react42.default.useMemo(() => {
-      if (!check.ok || !startDate || def.amount <= 0) return null;
-      const last = addPeriod(startDate, def.amount, def.unit);
-      const rolled = rollForward(last);
-      const holiday = holidayOf(last);
-      return { last, rolled, holiday };
-    }, [check.ok, startDate, def]);
-    return /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)(import_jsx_runtime40.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)(Vo, { label: "\u0642\u0628\u0644 \u0645\u0627 \u062A\u062D\u0633\u0628\u064A", heading: "\u062D\u0627\u0633\u0628\u0629 \u0627\u0644\u0645\u0648\u0627\u0639\u064A\u062F", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Go, { title: "\u0631\u0627\u062C\u0639\u064A \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645", tone: "warning", children: "\u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 \u0645\u0633\u0627\u0639\u062F \u0644\u0644\u062A\u0631\u062A\u064A\u0628\u060C \u0645\u0634 \u0628\u062F\u064A\u0644 \u0639\u0646 \u0645\u0631\u0627\u062C\u0639\u0629 \u0627\u0644\u0645\u064A\u0639\u0627\u062F \u0641\u064A \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0648\u062A\u0627\u0631\u064A\u062E \u0628\u062F\u0627\u064A\u062A\u0647 \u0627\u0644\u0635\u062D\u064A\u062D. \u0643\u0644 \u0645\u062F\u0629 \u0647\u0646\u0627 \u0645\u0623\u062E\u0648\u0630\u0629 \u0645\u0646 \u0645\u0627\u062F\u0629 \u0645\u062D\u0641\u0648\u0638\u0629 \u062C\u0648\u0647 \u0627\u0644\u0635\u0641\u062D\u0629 \u0648\u0645\u0643\u062A\u0648\u0628 \u062A\u062D\u062A\u0647\u0627 \u0646\u0635\u0647\u0627 \u0648\u0645\u0635\u062F\u0631\u0647\u0627\u060C \u0648\u0644\u0648 \u0627\u0644\u0645\u062F\u0629 \u0645\u0634 \u0645\u0648\u062B\u0642\u0629 \u0639\u0646\u062F\u0646\u0627 \u0627\u0644\u0635\u0641\u062D\u0629 \u0628\u062A\u0642\u0648\u0644 \u0643\u062F\u0647 \u0648\u0645\u0627 \u0628\u062A\u062D\u0633\u0628\u0634." }),
-        /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(qo, { children: "\u0627\u062E\u062A\u0627\u0631\u064A \u0646\u0648\u0639 \u0627\u0644\u0645\u064A\u0639\u0627\u062F\u060C \u062D\u062F\u062F\u064A \u0627\u0644\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0644\u064A \u0628\u062A\u0628\u062F\u0623 \u0645\u0646\u0647 \u0627\u0644\u0645\u062F\u0629 (\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u062D\u0643\u0645 \u0623\u0648 \u0627\u0644\u0625\u0639\u0644\u0627\u0646 \u0623\u0648 \u0646\u0634\u0648\u0621 \u0627\u0644\u062D\u0642)\u060C \u0648\u0627\u0644\u062D\u0627\u0633\u0628\u0629 \u062A\u062C\u064A\u0628 \u0622\u062E\u0631 \u064A\u0648\u0645. \u064A\u0648\u0645 \u0627\u0644\u0628\u062F\u0627\u064A\u0629 \u0646\u0641\u0633\u0647 \u0645\u0634 \u0645\u062D\u0633\u0648\u0628 \u0641\u064A \u0627\u0644\u0645\u064A\u0639\u0627\u062F\u060C \u0648\u0644\u0648 \u0622\u062E\u0631 \u064A\u0648\u0645 \u062C\u0647 \u0639\u0637\u0644\u0629 \u0631\u0633\u0645\u064A\u0629 \u0623\u0648 \u062C\u0645\u0639\u0629/\u0633\u0628\u062A \u0627\u0644\u062D\u0633\u0627\u0628 \u0628\u064A\u0642\u0648\u0644 \u0643\u062F\u0647 \u0648\u0628\u064A\u062A\u062D\u0631\u0643 \u0644\u0623\u0648\u0644 \u064A\u0648\u0645 \u0639\u0645\u0644." })
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)(Vo, { label: "\u0661 \u2014 \u0627\u0644\u0646\u0648\u0639", heading: "\u0627\u062E\u062A\u0627\u0631\u064A \u0627\u0644\u0645\u064A\u0639\u0627\u062F", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: "qanun-filter", role: "group", "aria-label": "\u0646\u0648\u0639 \u0627\u0644\u0645\u064A\u0639\u0627\u062F", children: PERIODS.map((p) => /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(
-          "button",
-          {
-            type: "button",
-            className: p.id === def.id ? "qanun-textbtn" : "qanun-textbtn is-back",
-            "aria-pressed": p.id === def.id,
-            onClick: () => setPicked(p.id),
-            children: p.label
-          },
-          p.id
-        )) }),
-        /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-card-box", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("label", { className: "qanun-field", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: "qanun-field-label", children: "\u0627\u0644\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0644\u064A \u0628\u062A\u0628\u062F\u0623 \u0645\u0646\u0647 \u0627\u0644\u0645\u062F\u0629" }),
-            /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("input", { className: "qanun-ask-input", type: "date", value: start, onChange: (e2) => setStart(e2.target.value) })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Zo, { children: "\u0644\u0648 \u0645\u0634 \u0639\u0627\u0631\u0641\u0629 \u0627\u0644\u062A\u0627\u0631\u064A\u062E \u0628\u0627\u0644\u0638\u0628\u0637\u060C \u0631\u0627\u062C\u0639\u064A \u0648\u0631\u0642\u0629 \u0627\u0644\u062D\u0643\u0645 \u0623\u0648 \u0645\u062D\u0636\u0631 \u0627\u0644\u0625\u0639\u0644\u0627\u0646 \u0627\u0644\u0623\u0648\u0644." })
-        ] })
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)(Vo, { label: "\u0662 \u2014 \u0627\u0644\u0646\u062A\u064A\u062C\u0629", heading: "\u0622\u062E\u0631 \u064A\u0648\u0645 \u0641\u064A \u0627\u0644\u0645\u064A\u0639\u0627\u062F", children: [
-        def.unverified ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Go, { title: "\u0645\u0634 \u0628\u0646\u062D\u0633\u0628", tone: "warning", children: def.unverified }) : null,
-        !def.unverified && !check.ok ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Go, { title: "\u0645\u0634 \u0628\u0646\u062D\u0633\u0628", tone: "warning", children: check.why || "\u0645\u0634 \u0642\u0627\u062F\u0631\u064A\u0646 \u0646\u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u0645\u062F\u0629 \u0641\u064A \u0627\u0644\u0646\u0635 \u0627\u0644\u0645\u062D\u0641\u0648\u0638." }) : null,
-        !def.unverified && check.ok && !startDate ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: "qanun-ask-note", children: "\u062D\u062F\u062F\u064A \u0627\u0644\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0623\u0648\u0644 \u0639\u0634\u0627\u0646 \u062A\u0637\u0644\u0639 \u0627\u0644\u0646\u062A\u064A\u062C\u0629." }) : null,
-        result ? /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-card-box", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-result-line", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("b", { children: "\u0627\u0644\u0645\u062F\u0629:" }),
-            " ",
-            def.amount,
-            " ",
-            def.unit === "days" ? "\u064A\u0648\u0645" : "\u0633\u0646\u0629",
-            " \u0645\u0646 ",
-            fmt(startDate)
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-result-line", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("b", { children: "\u0622\u062E\u0631 \u064A\u0648\u0645:" }),
-            " ",
-            fmt(result.last)
-          ] }),
-          result.rolled.moved > 0 ? /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-result-line", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("b", { children: "\u0627\u0644\u062A\u062D\u0631\u064A\u0643:" }),
-            " \u0622\u062E\u0631 \u064A\u0648\u0645 \u0648\u0642\u0639 \u0639\u0644\u0649 ",
-            result.rolled.reason,
-            "\u060C \u0641\u0627\u062A\u062D\u0631\u0643 \u0644\u0623\u0648\u0644 \u064A\u0648\u0645 \u0639\u0645\u0644: ",
-            fmt(result.rolled.date),
-            " (\u0645\u0627\u062F\u0629 18 \u0645\u0631\u0627\u0641\u0639\u0627\u062A)"
-          ] }) : /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-result-line", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("b", { children: "\u0627\u0644\u062A\u062D\u0631\u064A\u0643:" }),
-            " \u0622\u062E\u0631 \u064A\u0648\u0645 \u0645\u0634 \u062C\u0645\u0639\u0629 \u0648\u0644\u0627 \u0633\u0628\u062A \u0648\u0644\u0627 \u0639\u0637\u0644\u0629 \u0648\u0637\u0646\u064A\u0629 \u062B\u0627\u0628\u062A\u0629\u060C \u0641\u0645\u0641\u064A\u0634 \u062A\u062D\u0631\u064A\u0643."
-          ] }),
-          result.holiday ? /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-ask-note", children: [
-            "\u0622\u062E\u0631 \u064A\u0648\u0645 \u0643\u0627\u0646 ",
-            result.holiday,
-            "."
-          ] }) : null,
-          def.unit === "years" ? /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-ask-note", children: [
-            "\u062D\u0633\u0627\u0628 \u0627\u0644\u0633\u0646\u0648\u0627\u062A \u0628\u0627\u0644\u062A\u0642\u0648\u064A\u0645: \u0646\u0641\u0633 \u0627\u0644\u064A\u0648\u0645 \u0628\u0639\u062F ",
-            def.amount,
-            " \u0633\u0646\u0629\u060C \u0648\u0645\u0645\u0643\u0646 \u064A\u0641\u0631\u0642 \u064A\u0648\u0645 \u0641\u064A \u0627\u0644\u0633\u0646\u0648\u0627\u062A \u0627\u0644\u0643\u0628\u064A\u0633\u0629 \u2014 \u0631\u0627\u062C\u0639\u064A\u0647."
-          ] }) : null,
-          def.note ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: "qanun-ask-note", children: def.note }) : null
-        ] }) : null,
-        check.ok ? /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)(Zo, { children: [
-          "\u0627\u0644\u0645\u062F\u0629 \u062F\u064A \u0645\u062D\u0633\u0648\u0628\u0629 \u0645\u0646 \u0646\u0635 \u0627\u0644\u0645\u0627\u062F\u0629 ",
-          def.article,
-          " \u0627\u0644\u0645\u062D\u0641\u0648\u0638 \u0639\u0646\u062F\u0646\u0627 \u2014 \u0627\u0644\u0646\u0635 \u062A\u062D\u062A\u060C \u0631\u0627\u062C\u0639\u064A\u0647 \u0642\u0628\u0644 \u0627\u0644\u0627\u0639\u062A\u0645\u0627\u062F."
-        ] }) : null
-      ] }),
-      !def.unverified && check.articleText ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Vo, { label: "\u0627\u0644\u0633\u0646\u062F", heading: `\u0646\u0635 \u0627\u0644\u0645\u0627\u062F\u0629 ${def.article}`, children: /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-ask-hit", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-ask-hit-head", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: "qanun-ask-law", children: check.lawTitle }),
-          /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("span", { className: "qanun-ask-art", children: [
-            "\u0645\u0627\u062F\u0629 ",
-            def.article
-          ] })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: check.ok ? "qanun-hit-badge is-ok" : "qanun-hit-badge is-warn", children: check.badge }),
-        /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "qanun-hit-meta", children: [
-          "\u0627\u0644\u0645\u0635\u062F\u0631: ",
-          check.source
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: "qanun-ask-snippet", children: check.articleText.slice(0, 420) })
-      ] }) }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)(Vo, { label: "\u0627\u0644\u0639\u0637\u0644\u0627\u062A", heading: "\u0625\u064A\u0647 \u0627\u0644\u0644\u064A \u0628\u064A\u062F\u062E\u0644 \u0641\u064A \u0627\u0644\u062D\u0633\u0627\u0628", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)(Vo, { label: "\u0646\u0635\u064A\u062D\u0629", heading: "\u0625\u0632\u0627\u064A \u062A\u0628\u062D\u062B\u064A", children: [
         /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("ul", { className: "qanun-list", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("li", { children: "\u0627\u0644\u062C\u0645\u0639\u0629 \u0648\u0627\u0644\u0633\u0628\u062A \u0646\u0647\u0627\u064A\u0629 \u0627\u0644\u0623\u0633\u0628\u0648\u0639\u060C \u0648\u0644\u0648 \u0622\u062E\u0631 \u064A\u0648\u0645 \u0641\u064A\u0647\u0645 \u0628\u064A\u062A\u062D\u0631\u0643 \u0644\u0623\u0648\u0644 \u064A\u0648\u0645 \u0639\u0645\u0644 (\u0645\u0627\u062F\u0629 18 \u0645\u0631\u0627\u0641\u0639\u0627\u062A: \xAB\u0625\u0630\u0627 \u0635\u0627\u062F\u0641 \u0622\u062E\u0631 \u0627\u0644\u0645\u064A\u0639\u0627\u062F \u0639\u0637\u0644\u0629 \u0631\u0633\u0645\u064A\u0629 \u0627\u0645\u062A\u062F \u0625\u0644\u0649 \u0623\u0648\u0644 \u064A\u0648\u0645 \u0639\u0645\u0644 \u0628\u0639\u062F\u0647\u0627\xBB)." }),
-          /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("li", { children: [
-            "\u0627\u0644\u0639\u0637\u0644\u0627\u062A \u0627\u0644\u0648\u0637\u0646\u064A\u0629 \u0627\u0644\u062B\u0627\u0628\u062A\u0629 \u0641\u064A \u0646\u0641\u0633 \u0627\u0644\u064A\u0648\u0645 \u0643\u0644 \u0633\u0646\u0629: ",
-            FIXED_HOLIDAYS.map((h2) => h2.name).join(" \xB7 "),
-            "."
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("li", { children: "\u0627\u0644\u0623\u0639\u064A\u0627\u062F \u0627\u0644\u062F\u064A\u0646\u064A\u0629 (\u0639\u064A\u062F \u0627\u0644\u0641\u0637\u0631 \u0648\u0627\u0644\u0623\u0636\u062D\u0649 \u0648\u0627\u0644\u0645\u0648\u0644\u062F \u0627\u0644\u0646\u0628\u0648\u064A \u0648\u0631\u0623\u0633 \u0627\u0644\u0633\u0646\u0629 \u0627\u0644\u0647\u062C\u0631\u064A\u0629) \u0628\u062A\u062A\u062D\u062F\u062F \u0628\u0642\u0631\u0627\u0631 \u0631\u0633\u0645\u064A \u0643\u0644 \u0633\u0646\u0629\u060C \u0641\u0645\u0634 \u0645\u062D\u0633\u0648\u0628\u0629 \u0647\u0646\u0627 \u2014 \u0631\u0627\u062C\u0639\u064A \u0642\u0631\u0627\u0631 \u0627\u0644\u0639\u0637\u0644\u0629 \u0627\u0644\u0631\u0633\u0645\u064A\u0629 \u0644\u0644\u0633\u0646\u0629 \u0627\u0644\u0644\u064A \u0628\u062A\u062D\u0633\u0628\u064A \u0641\u064A\u0647\u0627." }),
-          /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("li", { children: "\u0645\u064A\u0639\u0627\u062F \u0627\u0644\u0645\u0633\u0627\u0641\u0629 (\u0644\u0648 \u0627\u0644\u0645\u0648\u0643\u0644 \u0645\u0648\u0637\u0646\u0647 \u0628\u0639\u064A\u062F) \u0645\u0634 \u0645\u062D\u0633\u0648\u0628 \u2014 \u0645\u0627\u062F\u0629 16 \u064817 \u0645\u0631\u0627\u0641\u0639\u0627\u062A\u060C \u0648\u0628\u062A\u062D\u062A\u0627\u062C \u062D\u0633\u0627\u0628 \u0644\u0648\u062D\u062F\u0647\u0627." })
+          /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("li", { children: "\u0643\u0644\u0645\u0629 \u0648\u0627\u062D\u062F\u0629 \u0623\u0642\u0648\u0649 \u0645\u0646 \u062C\u0645\u0644\u0629: \xAB\u0646\u0641\u0642\u0629\xBB \u0623\u0648 \xAB\u0625\u064A\u062C\u0627\u0631\xBB \u0623\u0648 \xAB\u0627\u0633\u062A\u0626\u0646\u0627\u0641\xBB." }),
+          /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("li", { children: "\u0644\u0644\u0642\u0648\u0627\u0646\u064A\u0646: \u0627\u0643\u062A\u0628\u064A \u0631\u0642\u0645 \u0627\u0644\u0642\u0627\u0646\u0648\u0646 (\xAB131 \u0644\u0633\u0646\u0629 1948\xBB) \u0623\u0648 \u0627\u0633\u0645\u0647." }),
+          /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("li", { children: "\u0644\u0644\u0646\u0642\u0636: \u0631\u0642\u0645 \u0627\u0644\u0637\u0639\u0646 \u0623\u0648 \u0627\u0644\u062F\u0627\u0626\u0631\u0629 (\xAB\u062F\u0648\u0627\u0626\u0631 \u0627\u0644\u0625\u064A\u062C\u0627\u0631\u0627\u062A\xBB)." }),
+          /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("li", { children: "\u0644\u0644\u0645\u062D\u0627\u0643\u0645: \u0627\u0633\u0645 \u0627\u0644\u0645\u062D\u0643\u0645\u0629 \u0623\u0648 \u0627\u0644\u0645\u062D\u0627\u0641\u0638\u0629 \u0623\u0648 \u0627\u0644\u0634\u0627\u0631\u0639." })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(rn, { href: "https://fahmqanon.com/laws/13-1968/18", children: "\u0645\u0627\u062F\u0629 18 \u0645\u0631\u0627\u0641\u0639\u0627\u062A \u0639\u0644\u0649 \u0627\u0644\u0645\u0635\u062F\u0631" })
+        /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(qo, { children: "\u0644\u0648 \u0639\u0627\u064A\u0632\u0629 \u062A\u0641\u062A\u062D\u064A \u0646\u0635 \u0642\u0627\u0646\u0648\u0646 \u0643\u0627\u0645\u0644 \u0623\u0648 \u062A\u0628\u062D\u062B\u064A \u062C\u0648\u0647 \u0645\u0627\u062F\u0629 \u0648\u0627\u062D\u062F\u0629\u060C \u0627\u0633\u062A\u062E\u062F\u0645\u064A \u062A\u0628\u0648\u064A\u0628 \xAB\u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646\xBB \u0648\u0632\u0631\u0627\u0631 \xAB\u0627\u0642\u0631\u0623 \u0627\u0644\u0646\u0635 \u0627\u0644\u0643\u0627\u0645\u0644 \u0647\u0646\u0627\xBB \u0641\u064A \u0643\u0627\u0631\u062A \u0627\u0644\u0642\u0627\u0646\u0648\u0646." })
       ] })
     ] });
-  }
-  var APPEAL_KINDS = [
-    { id: "civil-first", label: "\u062D\u0643\u0645 \u0627\u0628\u062A\u062F\u0627\u0626\u064A \u0645\u062F\u0646\u064A \u0623\u0648 \u062A\u062C\u0627\u0631\u064A", periodId: "appeal-civil" },
-    { id: "urgent", label: "\u062D\u0643\u0645 \u0641\u064A \u0645\u0627\u062F\u0629 \u0645\u0633\u062A\u0639\u062C\u0644\u0629", periodId: "appeal-urgent" },
-    { id: "criminal", label: "\u062D\u0643\u0645 \u062C\u0646\u0627\u0626\u064A (\u062C\u0646\u062D \u0623\u0648 \u062C\u0646\u0627\u064A\u0627\u062A)", periodId: "appeal-criminal" },
-    { id: "cassation-civil", label: "\u062D\u0643\u0645 \u0646\u0647\u0627\u0626\u064A \u2014 \u0637\u0639\u0646 \u0628\u0627\u0644\u0646\u0642\u0636 (\u0645\u062F\u0646\u064A)", periodId: "cassation-civil" },
-    { id: "cassation-criminal", label: "\u062D\u0643\u0645 \u0646\u0647\u0627\u0626\u064A \u2014 \u0637\u0639\u0646 \u0628\u0627\u0644\u0646\u0642\u0636 (\u062C\u0646\u0627\u0626\u064A)", periodId: "cassation-criminal" },
-    { id: "other", label: "\u0646\u0648\u0639 \u062A\u0627\u0646\u064A", why: "\u0645\u062F\u0629 \u0627\u0644\u0637\u0639\u0646 \u0641\u064A \u0627\u0644\u0646\u0648\u0639 \u062F\u0647 \u0645\u0634 \u0645\u0648\u062B\u0651\u0642\u0629 \u0639\u0646\u062F\u0646\u0627 \u062C\u0648\u0647 \u0627\u0644\u0635\u0641\u062D\u0629\u060C \u0641\u0645\u0634 \u0628\u0646\u062D\u0633\u0628." }
-  ];
-  function appealDeadline(kindId, dateISO) {
-    const kind = APPEAL_KINDS.find((k3) => k3.id === kindId);
-    if (!kind) return { ok: false, why: "\u0627\u062E\u062A\u0627\u0631\u064A \u0646\u0648\u0639 \u0627\u0644\u062D\u0643\u0645 \u0627\u0644\u0623\u0648\u0644." };
-    if (!kind.periodId) return { ok: false, why: kind.why || "\u0645\u0634 \u0628\u0646\u062D\u0633\u0628." };
-    const period = PERIODS.find((p) => p.id === kind.periodId);
-    if (!period) return { ok: false, why: "\u0645\u0634 \u0628\u0646\u062D\u0633\u0628." };
-    if (period.unverified) return { ok: false, why: period.unverified };
-    const check = checkArticle(period);
-    if (!check.ok) return { ok: false, why: check.why || "\u0645\u0634 \u0642\u0627\u062F\u0631\u064A\u0646 \u0646\u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u0645\u062F\u0629 \u0641\u064A \u0627\u0644\u0646\u0635 \u0627\u0644\u0645\u062D\u0641\u0648\u0638." };
-    const start = parseDate(dateISO);
-    if (!start) return { ok: false, why: "\u062D\u062F\u062F\u064A \u062A\u0627\u0631\u064A\u062E \u0627\u0644\u062D\u0643\u0645." };
-    const last = addPeriod(start, period.amount, period.unit);
-    const rolled = rollForward(last);
-    const today2 = /* @__PURE__ */ new Date();
-    const a = new Date(today2.getFullYear(), today2.getMonth(), today2.getDate());
-    const b = new Date(rolled.date.getFullYear(), rolled.date.getMonth(), rolled.date.getDate());
-    const daysLeft = Math.round((b.getTime() - a.getTime()) / 864e5);
-    return {
-      ok: true,
-      last: rolled.date,
-      lastLabel: fmt(rolled.date),
-      daysLeft,
-      article: period.article,
-      lawTitle: check.lawTitle,
-      badge: check.badge,
-      source: check.source,
-      amountLabel: `${period.amount} ${period.unit === "days" ? "\u064A\u0648\u0645" : "\u0633\u0646\u0629"}`
-    };
   }
 
   // src/forms.tsx
@@ -31037,767 +31151,10 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   }
 
   // src/calendar.tsx
-  var import_react44 = __toESM(require_react());
-  var import_jsx_runtime42 = __toESM(require_jsx_runtime());
-  var MONTHS2 = ["\u064A\u0646\u0627\u064A\u0631", "\u0641\u0628\u0631\u0627\u064A\u0631", "\u0645\u0627\u0631\u0633", "\u0623\u0628\u0631\u064A\u0644", "\u0645\u0627\u064A\u0648", "\u064A\u0648\u0646\u064A\u0648", "\u064A\u0648\u0644\u064A\u0648", "\u0623\u063A\u0633\u0637\u0633", "\u0633\u0628\u062A\u0645\u0628\u0631", "\u0623\u0643\u062A\u0648\u0628\u0631", "\u0646\u0648\u0641\u0645\u0628\u0631", "\u062F\u064A\u0633\u0645\u0628\u0631"];
-  var WEEK = ["\u0627\u0644\u0633\u0628\u062A", "\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629"];
-  var AGENDA_KEY = "janet-agenda-notes-v1";
-  var CAL_URL = "https://calendar.google.com/";
-  function pad3(n) {
-    return n < 10 ? "0" + n : String(n);
-  }
-  function readList(key) {
-    try {
-      const raw = store.getItem(key);
-      const arr = raw ? JSON.parse(raw) : [];
-      return Array.isArray(arr) ? arr : [];
-    } catch {
-      return [];
-    }
-  }
-  function str(v3) {
-    return typeof v3 === "string" ? v3 : "";
-  }
-  function ymd(iso2) {
-    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso2 || "");
-    if (!match) return null;
-    return { y: Number(match[1]), m: Number(match[2]), d: Number(match[3]) };
-  }
-  function iso(y, m, d) {
-    return `${y}-${pad3(m)}-${pad3(d)}`;
-  }
-  function dayCount(y, m) {
-    return new Date(Date.UTC(y, m, 0)).getUTCDate();
-  }
-  function arShort(isoDate) {
-    const p = ymd(isoDate);
-    if (!p) return "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F";
-    return `${p.d} ${MONTHS2[p.m - 1]} ${p.y}`;
-  }
-  function itemsOfMonth(y, m) {
-    const out = [];
-    const last = dayCount(y, m);
-    for (const c of readList("janet-cases-v1")) {
-      const s = ymd(str(c.nextSession));
-      if (!s || s.y !== y || s.m !== m) continue;
-      const num2 = str(c.number);
-      const yr2 = str(c.year);
-      const client = str(c.client);
-      out.push({
-        id: "case-" + str(c.id) + "-" + str(c.nextSession),
-        date: iso(y, m, s.d),
-        kind: "\u062C\u0644\u0633\u0629",
-        title: `\u062C\u0644\u0633\u0629 \u0642\u0636\u064A\u0629 ${num2}${yr2 ? " \u0644\u0633\u0646\u0629 " + yr2 : ""}`,
-        meta: [str(c.court), str(c.circuit), client ? "\u0627\u0644\u0645\u0648\u0643\u0644: " + client : "", str(c.status)].filter(Boolean).join(" \xB7 "),
-        to: "/cases"
-      });
-    }
-    const oblRaw = readList("janet-obligations-v1");
-    const oblRows = oblRaw.length ? oblRaw : obligationSeed();
-    for (const o of oblRows) {
-      const period = str(o.period) === "annual" ? "annual" : "monthly";
-      const dueMonth = Number(str(o.dueMonth)) || 0;
-      if (period === "annual" && dueMonth !== m) continue;
-      const day = Math.min(Math.max(Number(str(o.dueDay)) || 1, 1), last);
-      out.push({
-        id: "obl-" + str(o.id) + "-" + iso(y, m, day),
-        date: iso(y, m, day),
-        kind: "\u0627\u0644\u062A\u0632\u0627\u0645",
-        title: str(o.title),
-        meta: [period === "annual" ? "\u0633\u0646\u0648\u064A" : "\u0634\u0647\u0631\u064A", str(o.owner), str(o.law)].filter(Boolean).join(" \xB7 "),
-        to: "/obligations"
-      });
-    }
-    for (const k3 of readList("janet-contracts-v1")) {
-      const ends = ymd(str(k3.ends));
-      if (ends) {
-        if (ends.y === y && ends.m === m) {
-          out.push({
-            id: "ctr-end-" + str(k3.id) + "-" + str(k3.ends),
-            date: iso(y, m, ends.d),
-            kind: "\u0639\u0642\u062F",
-            title: `\u0627\u0646\u062A\u0647\u0627\u0621 \u0639\u0642\u062F \u2014 ${str(k3.party) || "\u0628\u062F\u0648\u0646 \u0637\u0631\u0641"}`,
-            meta: [str(k3.kind), str(k3.owner)].filter(Boolean).join(" \xB7 "),
-            to: "/contracts-log"
-          });
-        }
-        const notice = Math.max(Number(str(k3.noticeDays)) || 0, 0);
-        if (notice > 0) {
-          const d = new Date(Date.UTC(ends.y, ends.m - 1, ends.d));
-          d.setUTCDate(d.getUTCDate() - notice);
-          const nd = { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() };
-          if (nd.y === y && nd.m === m) {
-            out.push({
-              id: "ctr-notice-" + str(k3.id) + "-" + iso(nd.y, nd.m, nd.d),
-              date: iso(nd.y, nd.m, nd.d),
-              kind: "\u0639\u0642\u062F",
-              title: `\u0622\u062E\u0631 \u064A\u0648\u0645 \u0644\u0625\u0634\u0639\u0627\u0631 \u0639\u062F\u0645 \u0627\u0644\u062A\u062C\u062F\u064A\u062F \u2014 ${str(k3.party) || "\u0628\u062F\u0648\u0646 \u0637\u0631\u0641"}`,
-              meta: `\u0642\u0628\u0644 \u0627\u0644\u0627\u0646\u062A\u0647\u0627\u0621 \u0628\u0640${notice} \u064A\u0648\u0645\u064B\u0627 \xB7 ${str(k3.kind)}`,
-              to: "/contracts-log"
-            });
-          }
-        }
-      }
-    }
-    return out.sort((a, b) => a.date.localeCompare(b.date));
-  }
-  function kindClass(k3) {
-    if (k3 === "\u062C\u0644\u0633\u0629") return "is-hearing";
-    if (k3 === "\u0627\u0644\u062A\u0632\u0627\u0645") return "is-duty";
-    return "is-contract";
-  }
-  function Calendar() {
-    const today2 = import_react44.default.useMemo(() => /* @__PURE__ */ new Date(), []);
-    const [cursor, setCursor] = import_react44.default.useState({ y: today2.getFullYear(), m: today2.getMonth() + 1 });
-    const [picked, setPicked] = import_react44.default.useState(today2.getDate());
-    const [showNotes, setShowNotes] = import_react44.default.useState(false);
-    const [notes, setNotes] = import_react44.default.useState(() => readList(AGENDA_KEY).filter((x2) => typeof x2 === "string"));
-    const [draft, setDraft] = import_react44.default.useState("");
-    const items = import_react44.default.useMemo(() => itemsOfMonth(cursor.y, cursor.m), [cursor]);
-    const byDay = import_react44.default.useMemo(() => {
-      const map = {};
-      for (const it3 of items) {
-        const p = ymd(it3.date);
-        if (!p) continue;
-        (map[p.d] = map[p.d] || []).push(it3);
-      }
-      return map;
-    }, [items]);
-    const hearings = items.filter((i) => i.kind === "\u062C\u0644\u0633\u0629").length;
-    const duties = items.filter((i) => i.kind === "\u0627\u0644\u062A\u0632\u0627\u0645").length;
-    const deals = items.filter((i) => i.kind === "\u0639\u0642\u062F").length;
-    const isThisMonth = cursor.y === today2.getFullYear() && cursor.m === today2.getMonth() + 1;
-    const move = (delta) => {
-      setCursor((c) => {
-        const m = c.m + delta;
-        if (m < 1) return { y: c.y - 1, m: 12 };
-        if (m > 12) return { y: c.y + 1, m: 1 };
-        return { y: c.y, m };
-      });
-      setPicked(1);
-    };
-    const first = new Date(Date.UTC(cursor.y, cursor.m - 1, 1));
-    const lead = (first.getUTCDay() + 1) % 7;
-    const days = dayCount(cursor.y, cursor.m);
-    const cells = [...Array(lead).fill(null), ...Array.from({ length: days }, (_2, i) => i + 1)];
-    while (cells.length % 7 !== 0) cells.push(null);
-    const dayItems = byDay[picked] || [];
-    const exportMonth = () => {
-      const events = items.map((it3) => ({
-        uid: it3.id,
-        title: it3.title,
-        dateISO: it3.date,
-        description: it3.meta,
-        alarmDaysBefore: it3.kind === "\u062C\u0644\u0633\u0629" ? 1 : 3,
-        sequence: 1
-      }));
-      if (events.length) downloadIcs(`\u0623\u062C\u0646\u062F\u0629-${cursor.y}-${pad3(cursor.m)}`, events);
-    };
-    const saveNotes = (next) => {
-      setNotes(next);
-      store.setItem(AGENDA_KEY, JSON.stringify(next));
-    };
-    return /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)(import_jsx_runtime42.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Go, { title: "\u0634\u0627\u0634\u0629 \u0648\u0627\u062D\u062F\u0629 \u0644\u0644\u0634\u0647\u0631", tone: "note", children: "\u0627\u0644\u062A\u0642\u0648\u064A\u0645 \u062F\u0647 \u0628\u064A\u0642\u0631\u0623 \u0645\u0646 \u0627\u0644\u062A\u0627\u0628\u0627\u062A \u0627\u0644\u062A\u0627\u0646\u064A\u0629 \u0646\u0641\u0633\u0647\u0627: \u0627\u0644\u062C\u0644\u0633\u0627\u062A \u0645\u0646 \xAB\u0642\u0636\u0627\u064A\u0627\u064A\xBB\u060C \u0648\u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645\u0627\u062A \u0645\u0646 \xAB\u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645\u0627\u062A \u0627\u0644\u062F\u0648\u0631\u064A\u0629\xBB\u060C \u0648\u0627\u0644\u0645\u0648\u0627\u0639\u064A\u062F \u0645\u0646 \xAB\u0633\u062C\u0644 \u0627\u0644\u0639\u0642\u0648\u062F\xBB. \u0623\u064A \u062A\u0639\u062F\u064A\u0644 \u062A\u0639\u0645\u0644\u064A\u0647 \u0647\u0646\u0627\u0643 \u0628\u064A\u0638\u0647\u0631 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0637\u0648\u0644 \u2014 \u0645\u0641\u064A\u0634 \u0625\u062F\u062E\u0627\u0644 \u0645\u0643\u0631\u0631 \u0647\u0646\u0627." }),
-      /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)(Vo, { label: `${MONTHS2[cursor.m - 1]} ${cursor.y}`, heading: "\u0627\u0644\u0634\u0647\u0631 \u062F\u0647 \u0641\u064A\u0647 \u0625\u064A\u0647", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-cal-bar", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => move(-1), "aria-label": "\u0627\u0644\u0634\u0647\u0631 \u0627\u0644\u0633\u0627\u0628\u0642", children: "\u2039 \u0627\u0644\u0633\u0627\u0628\u0642" }),
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-cal-month", children: [
-            MONTHS2[cursor.m - 1],
-            " ",
-            cursor.y
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => move(1), "aria-label": "\u0627\u0644\u0634\u0647\u0631 \u0627\u0644\u062A\u0627\u0644\u064A", children: "\u0627\u0644\u062A\u0627\u0644\u064A \u203A" })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-cal-sum", children: items.length ? `${items.length} \u0628\u0646\u062F \u0641\u064A ${MONTHS2[cursor.m - 1]}: ${hearings} \u062C\u0644\u0633\u0629 \xB7 ${duties} \u0627\u0644\u062A\u0632\u0627\u0645 \xB7 ${deals} \u0645\u0648\u0639\u062F \u0639\u0642\u062F` : `\u0645\u0641\u064A\u0634 \u0623\u064A \u0628\u0646\u062F \u0641\u064A ${MONTHS2[cursor.m - 1]} \u2014 \u0644\u0627 \u062C\u0644\u0633\u0627\u062A \u0648\u0644\u0627 \u0627\u0644\u062A\u0632\u0627\u0645\u0627\u062A \u0648\u0644\u0627 \u0645\u0648\u0627\u0639\u064A\u062F \u0639\u0642\u0648\u062F.` }),
-        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-cal-grid", role: "grid", "aria-label": `\u062A\u0642\u0648\u064A\u0645 ${MONTHS2[cursor.m - 1]} ${cursor.y}`, children: [
-          WEEK.map((w2) => /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-cal-wd", children: w2 }, w2)),
-          cells.map((d, i) => {
-            if (d === null) return /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-cal-cell is-empty" }, "e" + i);
-            const list = byDay[d] || [];
-            const isToday = isThisMonth && d === today2.getDate();
-            const cls = ["qanun-cal-cell"];
-            if (list.length) cls.push("has-items");
-            if (d === picked) cls.push("is-picked");
-            if (isToday) cls.push("is-today");
-            return /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("button", { type: "button", className: cls.join(" "), onClick: () => setPicked(d), "aria-label": `${d} ${MONTHS2[cursor.m - 1]}`, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: "qanun-cal-num", children: d }),
-              list.length ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: "qanun-cal-dots", children: list.slice(0, 3).map((it3, j) => /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("i", { className: kindClass(it3.kind) }, j)) }) : null
-            ] }, d);
-          })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-cal-legend", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("span", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("i", { className: "is-hearing" }),
-            " \u062C\u0644\u0633\u0629"
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("span", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("i", { className: "is-duty" }),
-            " \u0627\u0644\u062A\u0632\u0627\u0645"
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("span", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("i", { className: "is-contract" }),
-            " \u0639\u0642\u062F"
-          ] })
-        ] }),
-        items.length ? /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-ask-row", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: exportMonth, children: "\u0646\u0632\u0651\u0644\u064A \u0627\u0644\u0634\u0647\u0631 \u0643\u0645\u0644\u0641 \u062A\u0642\u0648\u064A\u0645 (.ics)" }),
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-ask-note", children: "\u0628\u064A\u062A\u062D\u0641\u0638 \u0641\u064A \u062A\u0642\u0648\u064A\u0645 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 \u0628\u062A\u0646\u0628\u064A\u0647 \u0642\u0628\u0644 \u0627\u0644\u062C\u0644\u0633\u0629 \u0628\u064A\u0648\u0645 \u0648\u0642\u0628\u0644 \u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645 \u0648\u0627\u0644\u0639\u0642\u062F \u0628\u062B\u0644\u0627\u062B\u0629 \u0623\u064A\u0627\u0645." })
-        ] }) : null
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Vo, { label: `${picked} ${MONTHS2[cursor.m - 1]}`, heading: "\u0628\u0646\u0648\u062F \u0627\u0644\u064A\u0648\u0645 \u0627\u0644\u0645\u062E\u062A\u0627\u0631", children: dayItems.length ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-cal-list", children: dayItems.map((it3) => /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-cal-item " + kindClass(it3.kind), children: [
-        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-cal-item-top", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: "qanun-cal-kind", children: it3.kind }),
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: "qanun-cal-title", children: it3.title })
-        ] }),
-        it3.meta ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-cal-meta", children: it3.meta }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Link2, { to: it3.to, className: "qanun-cal-open", children: "\u0627\u0641\u062A\u062D\u064A \u0627\u0644\u062A\u0627\u0628 \u0627\u0644\u0645\u0633\u0624\u0648\u0644" })
-      ] }, it3.id)) }) : /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-ask-note", children: "\u0645\u0641\u064A\u0634 \u062D\u0627\u062C\u0629 \u0645\u0633\u062C\u0644\u0629 \u0641\u064A \u0627\u0644\u064A\u0648\u0645 \u062F\u0647. \u062F\u0648\u0633\u064A \u0639\u0644\u0649 \u064A\u0648\u0645 \u0641\u064A\u0647 \u0646\u0642\u0637\u0629 \u0639\u0634\u0627\u0646 \u062A\u0634\u0648\u0641\u064A \u0628\u0646\u0648\u062F\u0647." }) }),
-      items.length ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Vo, { label: "\u0643\u0644 \u0627\u0644\u0634\u0647\u0631", heading: `\u0628\u0646\u0648\u062F ${MONTHS2[cursor.m - 1]} \u0628\u0627\u0644\u062A\u0631\u062A\u064A\u0628`, children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-cal-list", children: items.map((it3) => /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-cal-item " + kindClass(it3.kind), children: [
-        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-cal-item-top", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: "qanun-cal-date", children: arShort(it3.date) }),
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: "qanun-cal-kind", children: it3.kind }),
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: "qanun-cal-title", children: it3.title })
-        ] }),
-        it3.meta ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-cal-meta", children: it3.meta }) : null
-      ] }, it3.id)) }) }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)(Vo, { label: "\u0645\u0644\u0627\u062D\u0638\u0627\u062A \u0633\u0631\u064A\u0639\u0629", heading: "\u0645\u0644\u0627\u062D\u0638\u0627\u062A \u0627\u0644\u0623\u062C\u0646\u062F\u0629", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-ask-row", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => setShowNotes((v3) => !v3), children: showNotes ? "\u0625\u062E\u0641\u0627\u0621 \u0627\u0644\u0645\u0644\u0627\u062D\u0638\u0627\u062A" : `\u0627\u0644\u0645\u0644\u0627\u062D\u0638\u0627\u062A (${notes.length})` }),
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("a", { className: "qanun-textbtn", href: CAL_URL, target: "_blank", rel: "noreferrer", children: "\u0627\u0641\u062A\u062D\u064A \u062A\u0642\u0648\u064A\u0645 \u062C\u0648\u062C\u0644" })
-        ] }),
-        showNotes ? /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)(import_jsx_runtime42.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-ask-row", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(
-              "input",
-              {
-                className: "qanun-ask-input",
-                type: "text",
-                value: draft,
-                onChange: (e2) => setDraft(e2.target.value),
-                onKeyDown: (e2) => {
-                  if (e2.key === "Enter" && draft.trim()) {
-                    saveNotes([draft.trim(), ...notes].slice(0, 200));
-                    setDraft("");
-                  }
-                },
-                placeholder: "\u0645\u062B\u0627\u0644: \u062C\u0644\u0633\u0629 \u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621 \u0661\u0660 \u0635 \u2014 \u0645\u062D\u0643\u0645\u0629 \u0627\u0644\u0623\u0633\u0631\u0629\u060C \u0627\u0644\u0642\u0636\u064A\u0629 \u0631\u0642\u0645 \u2026"
-              }
-            ),
-            /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => {
-              if (!draft.trim()) return;
-              saveNotes([draft.trim(), ...notes].slice(0, 200));
-              setDraft("");
-            }, children: "\u0623\u0636\u064A\u0641\u064A" })
-          ] }),
-          notes.length ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-naqd-list", children: notes.map((n, i) => /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-naqd-item", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-naqd-title", children: n }),
-            /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => saveNotes(notes.filter((_2, j) => j !== i)), children: "\u0627\u0645\u0633\u062D\u064A" })
-          ] }, i)) }) : /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-ask-note", children: "\u0645\u0641\u064A\u0634 \u0645\u0644\u0627\u062D\u0638\u0627\u062A \u0644\u0633\u0647." })
-        ] }) : /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Zo, { children: "\u0627\u0644\u0645\u0644\u0627\u062D\u0638\u0627\u062A \u0627\u0644\u0642\u062F\u064A\u0645\u0629 \u0645\u062D\u0641\u0648\u0638\u0629 \u0632\u064A \u0645\u0627 \u0647\u064A \u0641\u064A \u0646\u0641\u0633 \u0645\u0643\u0627\u0646\u0647\u0627 \u2014 \u0627\u0636\u063A\u0637\u064A \xAB\u0627\u0644\u0645\u0644\u0627\u062D\u0638\u0627\u062A\xBB \u062A\u0639\u0631\u0636\u064A\u0647\u0627." })
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Zo, { children: "\u0627\u0644\u062A\u0642\u0648\u064A\u0645 \u0628\u064A\u0642\u0631\u0623 \u0645\u0646 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647 \u0628\u0633. \u0644\u0648 \u0641\u062A\u062D\u062A\u064A \u0627\u0644\u0645\u0646\u0635\u0629 \u0645\u0646 \u0645\u0648\u0628\u0627\u064A\u0644 \u062A\u0627\u0646\u064A\u060C \u0627\u0644\u062C\u0644\u0633\u0627\u062A \u0648\u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645\u0627\u062A \u0627\u0644\u0644\u064A \u0645\u062A\u0633\u062C\u0644\u0629 \u0647\u0646\u0627\u0643 \u0647\u064A \u0627\u0644\u0644\u064A \u0647\u062A\u0638\u0647\u0631." })
-    ] });
-  }
-
-  // src/clients.tsx
   var import_react45 = __toESM(require_react());
-  var import_jsx_runtime43 = __toESM(require_jsx_runtime());
-  var KEY5 = "janet-clients-v1";
-  var CASES_KEY = "janet-cases-v1";
-  function load5() {
-    try {
-      const raw = store.getItem(KEY5);
-      const arr = raw ? JSON.parse(raw) : [];
-      return Array.isArray(arr) ? arr : [];
-    } catch {
-      return [];
-    }
-  }
-  function persist4(list) {
-    store.setItem(KEY5, JSON.stringify(list));
-  }
-  function uid3(p) {
-    return p + Math.random().toString(36).slice(2, 9);
-  }
-  function today() {
-    const d = /* @__PURE__ */ new Date();
-    const p = (n) => n < 10 ? "0" + n : String(n);
-    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-  }
-  function arDate4(iso2) {
-    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso2 || "");
-    if (!m) return "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F";
-    const months = ["\u064A\u0646\u0627\u064A\u0631", "\u0641\u0628\u0631\u0627\u064A\u0631", "\u0645\u0627\u0631\u0633", "\u0623\u0628\u0631\u064A\u0644", "\u0645\u0627\u064A\u0648", "\u064A\u0648\u0646\u064A\u0648", "\u064A\u0648\u0644\u064A\u0648", "\u0623\u063A\u0633\u0637\u0633", "\u0633\u0628\u062A\u0645\u0628\u0631", "\u0623\u0643\u062A\u0648\u0628\u0631", "\u0646\u0648\u0641\u0645\u0628\u0631", "\u062F\u064A\u0633\u0645\u0628\u0631"];
-    return `${Number(m[3])} ${months[Number(m[2]) - 1]} ${m[1]}`;
-  }
-  function money2(v3) {
-    try {
-      return new Intl.NumberFormat("ar-EG").format(Math.round(v3)) + " \u062C\u0646\u064A\u0647\u064B\u0627";
-    } catch {
-      return String(Math.round(v3));
-    }
-  }
-  function num(v3) {
-    return Number(String(v3).replace(/[^\d.]/g, "")) || 0;
-  }
-  function keyName(s) {
-    return (s || "").replace(/\s+/g, " ").trim();
-  }
-  function loadCases2() {
-    try {
-      const raw = store.getItem(CASES_KEY);
-      const arr = raw ? JSON.parse(raw) : [];
-      return Array.isArray(arr) ? arr : [];
-    } catch {
-      return [];
-    }
-  }
-  var EMPTY5 = { id: "", name: "", phone: "", idNo: "", address: "", notes: "", poas: [], entries: [], updatedAt: "" };
-  function Clients() {
-    const canStore = import_react45.default.useMemo(() => storageAvailable(), []);
-    const [list, setList] = import_react45.default.useState(() => load5());
-    const [cases, setCases] = import_react45.default.useState(() => loadCases2());
-    const [q2, setQ] = import_react45.default.useState("");
-    const [draft, setDraft] = import_react45.default.useState(EMPTY5);
-    const [openId, setOpenId] = import_react45.default.useState("");
-    const [msg, setMsg] = import_react45.default.useState("");
-    const save3 = (next) => {
-      setList(next);
-      persist4(next);
-    };
-    const refreshCases = () => setCases(loadCases2());
-    const editing = draft.id ? draft : null;
-    const startNew = () => {
-      setDraft({ ...EMPTY5, id: uid3("cl") });
-      setMsg("");
-    };
-    const startEdit = (c) => {
-      setDraft({ ...c, poas: [...c.poas], entries: [...c.entries] });
-      setMsg("");
-    };
-    const cancel = () => {
-      setDraft(EMPTY5);
-      setMsg("");
-    };
-    const commit = () => {
-      if (!draft.name.trim()) {
-        setMsg("\u0627\u0633\u0645 \u0627\u0644\u0645\u0648\u0643\u0644 \u0645\u0637\u0644\u0648\u0628 \u2014 \u062F\u0647 \u0627\u0644\u0644\u064A \u0628\u064A\u0631\u0628\u0637 \u0627\u0644\u0633\u062C\u0644 \u0628\u0627\u0644\u0642\u0636\u0627\u064A\u0627.");
-        return;
-      }
-      const rec = { ...draft, name: keyName(draft.name), updatedAt: today() };
-      const exists = list.some((c) => c.id === rec.id);
-      const next = exists ? list.map((c) => c.id === rec.id ? rec : c) : [rec, ...list];
-      save3(next);
-      setDraft(EMPTY5);
-      setMsg(exists ? "\u0627\u062A\u062D\u062F\u0651\u062B\u062A \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u0648\u0643\u0644." : "\u0627\u062A\u0636\u0627\u0641 \u0627\u0644\u0645\u0648\u0643\u0644 \u0644\u0644\u0633\u062C\u0644.");
-      setOpenId(rec.id);
-    };
-    const remove = (id2) => {
-      save3(list.filter((c) => c.id !== id2));
-      if (openId === id2) setOpenId("");
-    };
-    const patch = (id2, fn) => save3(list.map((c) => c.id === id2 ? fn(c) : c));
-    const casesOf = (name) => cases.filter((c) => keyName(c.client) === keyName(name));
-    const feesOf = (name) => {
-      let agreed = 0;
-      let paid = 0;
-      for (const c of casesOf(name)) {
-        agreed += num(c.feesAgreed);
-        for (const p of c.feesPaid || []) paid += num(p.amount);
-      }
-      return { agreed, paid };
-    };
-    const needle = q2.trim();
-    const shown = needle ? list.filter((c) => (c.name + " " + c.phone + " " + c.idNo + " " + c.address + " " + c.notes).includes(needle)) : list;
-    const caseNames = Array.from(new Set(cases.map((c) => keyName(c.client)).filter(Boolean)));
-    const unregistered = caseNames.filter((n) => !list.some((c) => keyName(c.name) === n));
-    return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)(import_jsx_runtime43.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Go, { title: "\u0631\u0628\u0637 \u0628\u0627\u0644\u0642\u0636\u0627\u064A\u0627 \u0628\u0627\u0644\u0627\u0633\u0645", tone: "note", children: "\u0627\u0644\u0642\u0636\u064A\u0629 \u0628\u062A\u062A\u0631\u0628\u0637 \u0628\u0627\u0644\u0645\u0648\u0643\u0644 \u0644\u0645\u0627 \u0627\u0633\u0645\u0647 \u0641\u064A \u062A\u0627\u0628 \xAB\u0642\u0636\u0627\u064A\u0627\u064A\xBB \u064A\u0637\u0627\u0628\u0642 \u0627\u0633\u0645\u0647 \u0647\u0646\u0627. \u0644\u0648 \u0627\u0644\u0627\u0633\u0645 \u0645\u0643\u062A\u0648\u0628 \u0628\u0635\u064A\u063A\u0629 \u062A\u0627\u0646\u064A\u0629 \u0641\u064A \u0627\u0644\u0642\u0636\u064A\u0629\u060C \u0639\u062F\u0651\u0644\u064A \u0648\u0627\u062D\u062F \u0645\u0646\u0647\u0645 \u0644\u062D\u062F \u0645\u0627 \u064A\u062A\u0637\u0627\u0628\u0642\u0648\u0627 \u2014 \u0627\u0644\u0633\u062C\u0644 \u0628\u064A\u0642\u0648\u0644\u0643 \u0623\u0633\u0645\u0627\u0621 \u0627\u0644\u0642\u0636\u0627\u064A\u0627 \u0627\u0644\u0644\u064A \u0644\u0633\u0647 \u0645\u0634 \u0645\u062A\u0633\u062C\u0644\u0629 \u0647\u0646\u0627 \u062A\u062D\u062A." }),
-      !canStore ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "qanun-storage-warn qanun-inline-warn", children: storageNoteText() }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)(Vo, { label: `${list.length} \u0645\u0648\u0643\u0644\u064B\u0627`, heading: "\u0633\u062C\u0644 \u0627\u0644\u0645\u0648\u0643\u0644\u064A\u0646", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-ask-row", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("input", { className: "qanun-filter-input", type: "search", value: q2, onChange: (e2) => setQ(e2.target.value), placeholder: "\u0627\u0628\u062D\u062B \u0628\u0627\u0644\u0627\u0633\u0645 \u0623\u0648 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 \u0623\u0648 \u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0642\u0648\u0645\u064A", "aria-label": "\u0628\u062D\u062B \u0641\u064A \u0627\u0644\u0645\u0648\u0643\u0644\u064A\u0646" }),
-          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: startNew, children: "+ \u0645\u0648\u0643\u0644 \u062C\u062F\u064A\u062F" })
-        ] }),
-        draft.id ? /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-card-box qanun-client-form", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-form-grid", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("label", { className: "qanun-field", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "qanun-field-label", children: "\u0627\u0644\u0627\u0633\u0645" }),
-              /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("input", { className: "qanun-ask-input", value: draft.name, onChange: (e2) => setDraft({ ...draft, name: e2.target.value }), placeholder: "\u0627\u0644\u0627\u0633\u0645 \u0632\u064A \u0645\u0627 \u0647\u0648 \u0645\u0643\u062A\u0648\u0628 \u0641\u064A \u0627\u0644\u0642\u0636\u064A\u0629" })
-            ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("label", { className: "qanun-field", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "qanun-field-label", children: "\u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644" }),
-              /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("input", { className: "qanun-ask-input", inputMode: "tel", value: draft.phone, onChange: (e2) => setDraft({ ...draft, phone: e2.target.value }) })
-            ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("label", { className: "qanun-field", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "qanun-field-label", children: "\u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0642\u0648\u0645\u064A (\u0627\u062E\u062A\u064A\u0627\u0631\u064A)" }),
-              /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("input", { className: "qanun-ask-input", inputMode: "numeric", value: draft.idNo, onChange: (e2) => setDraft({ ...draft, idNo: e2.target.value }) })
-            ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("label", { className: "qanun-field", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "qanun-field-label", children: "\u0627\u0644\u0639\u0646\u0648\u0627\u0646 (\u0627\u062E\u062A\u064A\u0627\u0631\u064A)" }),
-              /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("input", { className: "qanun-ask-input", value: draft.address, onChange: (e2) => setDraft({ ...draft, address: e2.target.value }) })
-            ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "qanun-field-label", children: "\u0645\u0644\u0627\u062D\u0638\u0627\u062A" }),
-              /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("textarea", { className: "qanun-ask-input qanun-textarea", rows: 3, value: draft.notes, onChange: (e2) => setDraft({ ...draft, notes: e2.target.value }) })
-            ] })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-ask-row", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: commit, children: editing ? "\u0627\u062D\u0641\u0638\u064A \u0627\u0644\u062A\u0639\u062F\u064A\u0644" : "\u0623\u0636\u064A\u0641\u064A \u0627\u0644\u0645\u0648\u0643\u0644" }),
-            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: cancel, children: "\u0625\u0644\u063A\u0627\u0621" })
-          ] }),
-          msg ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "qanun-ask-note", children: msg }) : null
-        ] }) : msg ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "qanun-ask-note", children: msg }) : null,
-        shown.length ? shown.map((c) => {
-          const open = openId === c.id;
-          const linked = casesOf(c.name);
-          const fees = feesOf(c.name);
-          const received = c.entries.filter((e2) => e2.dir === "\u0648\u0627\u0631\u062F").reduce((s, e2) => s + num(e2.amount), 0);
-          const spent = c.entries.filter((e2) => e2.dir === "\u0645\u0635\u0631\u0648\u0641").reduce((s, e2) => s + num(e2.amount), 0);
-          const balance = fees.agreed - fees.paid - received + spent;
-          return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-client" + (open ? " is-open" : ""), children: [
-            /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("button", { type: "button", className: "qanun-client-head", onClick: () => setOpenId(open ? "" : c.id), "aria-expanded": open, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "qanun-client-name", children: c.name }),
-              /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { className: "qanun-client-badges", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("i", { children: [
-                  linked.length,
-                  " \u0642\u0636\u064A\u0629"
-                ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("i", { children: [
-                  c.poas.length,
-                  " \u062A\u0648\u0643\u064A\u0644"
-                ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("i", { className: balance > 0 ? "is-due" : "", children: balance > 0 ? "\u0628\u0627\u0642\u064A " + money2(balance) : "\u0645\u0633\u062F\u062F" })
-              ] })
-            ] }),
-            open ? /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-client-body", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-client-facts", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("b", { children: "\u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644:" }),
-                  " ",
-                  /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("bdi", { children: c.phone || "\u063A\u064A\u0631 \u0645\u0633\u062C\u0644" })
-                ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("b", { children: "\u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0642\u0648\u0645\u064A:" }),
-                  " ",
-                  /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("bdi", { children: c.idNo || "\u063A\u064A\u0631 \u0645\u0633\u062C\u0644" })
-                ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("b", { children: "\u0627\u0644\u0639\u0646\u0648\u0627\u0646:" }),
-                  " ",
-                  c.address || "\u063A\u064A\u0631 \u0645\u0633\u062C\u0644"
-                ] }),
-                c.notes ? /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("b", { children: "\u0645\u0644\u0627\u062D\u0638\u0627\u062A:" }),
-                  " ",
-                  c.notes
-                ] }) : null
-              ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-client-sec", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-client-sec-head", children: [
-                  "\u0627\u0644\u062A\u0648\u0643\u064A\u0644\u0627\u062A ",
-                  /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => patch(c.id, (x2) => ({ ...x2, poas: [...x2.poas, { id: uid3("p"), kind: "\u062A\u0648\u0643\u064A\u0644 \u062E\u0627\u0635", number: "", date: "", scope: "" }] })), children: "+ \u062A\u0648\u0643\u064A\u0644" })
-                ] }),
-                c.poas.length ? c.poas.map((p, i) => /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-client-row", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("select", { className: "qanun-ask-input", value: p.kind, onChange: (e2) => patch(c.id, (x2) => ({ ...x2, poas: x2.poas.map((y, j) => j === i ? { ...y, kind: e2.target.value } : y) })), children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("option", { children: "\u062A\u0648\u0643\u064A\u0644 \u062E\u0627\u0635" }),
-                    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("option", { children: "\u062A\u0648\u0643\u064A\u0644 \u0639\u0627\u0645" }),
-                    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("option", { children: "\u062A\u0648\u0643\u064A\u0644 \u0639\u0627\u0645 \u0641\u064A \u0627\u0644\u0642\u0636\u0627\u064A\u0627" }),
-                    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("option", { children: "\u062A\u0648\u0643\u064A\u0644 \u0628\u0627\u0644\u0628\u064A\u0639" }),
-                    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("option", { children: "\u062A\u0648\u0643\u064A\u0644 \u0625\u062F\u0627\u0631\u064A" })
-                  ] }),
-                  /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("input", { className: "qanun-ask-input", value: p.number, placeholder: "\u0631\u0642\u0645 \u0627\u0644\u062A\u0648\u0643\u064A\u0644 / \u0627\u0644\u062A\u0648\u062B\u064A\u0642", onChange: (e2) => patch(c.id, (x2) => ({ ...x2, poas: x2.poas.map((y, j) => j === i ? { ...y, number: e2.target.value } : y) })) }),
-                  /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("input", { className: "qanun-ask-input", type: "date", value: p.date, onChange: (e2) => patch(c.id, (x2) => ({ ...x2, poas: x2.poas.map((y, j) => j === i ? { ...y, date: e2.target.value } : y) })) }),
-                  /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("input", { className: "qanun-ask-input", value: p.scope, placeholder: "\u0646\u0637\u0627\u0642 \u0627\u0644\u062A\u0648\u0643\u064A\u0644", onChange: (e2) => patch(c.id, (x2) => ({ ...x2, poas: x2.poas.map((y, j) => j === i ? { ...y, scope: e2.target.value } : y) })) }),
-                  /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => patch(c.id, (x2) => ({ ...x2, poas: x2.poas.filter((y) => y.id !== p.id) })), children: "\u0627\u0645\u0633\u062D\u064A" })
-                ] }, p.id)) : /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "qanun-ask-note", children: "\u0645\u0641\u064A\u0634 \u062A\u0648\u0643\u064A\u0644\u0627\u062A \u0645\u0633\u062C\u0644\u0629." })
-              ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-client-sec", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "qanun-client-sec-head", children: "\u0627\u0644\u0642\u0636\u0627\u064A\u0627 \u0627\u0644\u0645\u0631\u062A\u0628\u0637\u0629 \u0628\u0627\u0644\u0627\u0633\u0645" }),
-                linked.length ? linked.map((cs2) => /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-client-row is-case", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { children: [
-                    "\u0642\u0636\u064A\u0629 ",
-                    cs2.number,
-                    cs2.year ? " \u0644\u0633\u0646\u0629 " + cs2.year : ""
-                  ] }),
-                  /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { className: "qanun-cal-meta", children: [
-                    cs2.court,
-                    " \xB7 ",
-                    cs2.status
-                  ] }),
-                  /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { children: num(cs2.feesAgreed) ? "\u0623\u062A\u0639\u0627\u0628 " + money2(num(cs2.feesAgreed)) : "\u0623\u062A\u0639\u0627\u0628 \u063A\u064A\u0631 \u0645\u0633\u062C\u0644\u0629" })
-                ] }, cs2.id)) : /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "qanun-ask-note", children: "\u0645\u0641\u064A\u0634 \u0642\u0636\u064A\u0629 \u0628\u0627\u0644\u0627\u0633\u0645 \u062F\u0647 \u0641\u064A \xAB\u0642\u0636\u0627\u064A\u0627\u064A\xBB. \u0633\u062C\u0651\u0644\u064A \u0627\u0644\u0642\u0636\u064A\u0629 \u0647\u0646\u0627\u0643 \u0628\u0646\u0641\u0633 \u0627\u0644\u0627\u0633\u0645 \u0648\u0647\u062A\u0638\u0647\u0631 \u0647\u0646\u0627 \u0644\u0648\u062D\u062F\u0647\u0627." }),
-                /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "qanun-ask-row", children: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Link2, { to: "/cases", className: "qanun-textbtn", children: "\u0627\u0641\u062A\u062D\u064A \u0642\u0636\u0627\u064A\u0627\u064A" }) })
-              ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-client-sec", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-client-sec-head", children: [
-                  "\u0627\u0644\u062D\u0633\u0627\u0628\u0627\u062A ",
-                  /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => patch(c.id, (x2) => ({ ...x2, entries: [...x2.entries, { id: uid3("e"), date: today(), amount: "", note: "", dir: "\u0648\u0627\u0631\u062F" }] })), children: "+ \u062D\u0631\u0643\u0629" })
-                ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-client-sum", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { children: [
-                    "\u0623\u062A\u0639\u0627\u0628 \u0645\u062A\u0641\u0642 \u0639\u0644\u064A\u0647\u0627: ",
-                    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("b", { children: money2(fees.agreed) })
-                  ] }),
-                  /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { children: [
-                    "\u0645\u062F\u0641\u0648\u0639 \u0641\u064A \u0627\u0644\u0642\u0636\u0627\u064A\u0627: ",
-                    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("b", { children: money2(fees.paid) })
-                  ] }),
-                  /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { children: [
-                    "\u0648\u0627\u0631\u062F \u0625\u0636\u0627\u0641\u064A: ",
-                    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("b", { children: money2(received) })
-                  ] }),
-                  /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { children: [
-                    "\u0645\u0635\u0631\u0648\u0641 \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0643\u0644: ",
-                    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("b", { children: money2(spent) })
-                  ] }),
-                  /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { className: balance > 0 ? "qanun-due" : "", children: [
-                    "\u0627\u0644\u0628\u0627\u0642\u064A: ",
-                    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("b", { children: money2(balance) })
-                  ] })
-                ] }),
-                c.entries.length ? c.entries.map((en2, i) => /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-client-row", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("input", { className: "qanun-ask-input", type: "date", value: en2.date, onChange: (e2) => patch(c.id, (x2) => ({ ...x2, entries: x2.entries.map((y, j) => j === i ? { ...y, date: e2.target.value } : y) })) }),
-                  /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("select", { className: "qanun-ask-input", value: en2.dir, onChange: (e2) => patch(c.id, (x2) => ({ ...x2, entries: x2.entries.map((y, j) => j === i ? { ...y, dir: e2.target.value } : y) })), children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("option", { value: "\u0648\u0627\u0631\u062F", children: "\u0648\u0627\u0631\u062F" }),
-                    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("option", { value: "\u0645\u0635\u0631\u0648\u0641", children: "\u0645\u0635\u0631\u0648\u0641" })
-                  ] }),
-                  /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("input", { className: "qanun-ask-input", inputMode: "numeric", value: en2.amount, placeholder: "\u0627\u0644\u0645\u0628\u0644\u063A", onChange: (e2) => patch(c.id, (x2) => ({ ...x2, entries: x2.entries.map((y, j) => j === i ? { ...y, amount: e2.target.value } : y) })) }),
-                  /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("input", { className: "qanun-ask-input", value: en2.note, placeholder: "\u0627\u0644\u0628\u064A\u0627\u0646", onChange: (e2) => patch(c.id, (x2) => ({ ...x2, entries: x2.entries.map((y, j) => j === i ? { ...y, note: e2.target.value } : y) })) }),
-                  /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => patch(c.id, (x2) => ({ ...x2, entries: x2.entries.filter((y) => y.id !== en2.id) })), children: "\u0627\u0645\u0633\u062D\u064A" })
-                ] }, en2.id)) : null,
-                /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Zo, { children: "\u0627\u0644\u0623\u062A\u0639\u0627\u0628 \u0627\u0644\u0645\u062A\u0641\u0642 \u0639\u0644\u064A\u0647\u0627 \u0648\u0627\u0644\u0645\u062F\u0641\u0648\u0639 \u0628\u064A\u064A\u062C\u0648\u0627 \u0645\u0646 \u062A\u0627\u0628 \xAB\u0642\u0636\u0627\u064A\u0627\u064A\xBB \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627\u060C \u0648\u0627\u0644\u062D\u0631\u0643\u0627\u062A \u0627\u0644\u0625\u0636\u0627\u0641\u064A\u0629 \u0628\u062A\u062A\u0633\u062C\u0644 \u0647\u0646\u0627 (\u0645\u0635\u0627\u0631\u064A\u0641\u060C \u062A\u062D\u0635\u064A\u0644\u060C \u0633\u062F\u0627\u062F \u062C\u0632\u0626\u064A)." })
-              ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-ask-row", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => startEdit(c), children: "\u062A\u0639\u062F\u064A\u0644 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A" }),
-                /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => remove(c.id), children: "\u0627\u0645\u0633\u062D\u064A \u0627\u0644\u0645\u0648\u0643\u0644" }),
-                /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { className: "qanun-cite-date", children: [
-                  "\u0622\u062E\u0631 \u062A\u062D\u062F\u064A\u062B: ",
-                  c.updatedAt ? arDate4(c.updatedAt) : "\u063A\u064A\u0631 \u0645\u0633\u062C\u0644"
-                ] })
-              ] })
-            ] }) : null
-          ] }, c.id);
-        }) : /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "qanun-ask-note", children: needle ? "\u0645\u0641\u064A\u0634 \u0645\u0648\u0643\u0644 \u0645\u0637\u0627\u0628\u0642 \u0644\u0644\u0628\u062D\u062B." : "\u0627\u0644\u0633\u062C\u0644 \u0641\u0627\u0636\u064A. \u0627\u0636\u063A\u0637\u064A \xAB+ \u0645\u0648\u0643\u0644 \u062C\u062F\u064A\u062F\xBB \u0648\u0633\u062C\u0651\u0644\u064A \u0623\u0648\u0644 \u0645\u0648\u0643\u0644." })
-      ] }),
-      unregistered.length ? /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)(Vo, { label: `${unregistered.length} \u0627\u0633\u0645\u064B\u0627`, heading: "\u0623\u0633\u0645\u0627\u0621 \u0641\u064A \u0627\u0644\u0642\u0636\u0627\u064A\u0627 \u0645\u0634 \u0645\u062A\u0633\u062C\u0644\u0629 \u0647\u0646\u0627", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "qanun-ask-note", children: "\u0627\u0644\u0623\u0633\u0645\u0627\u0621 \u062F\u064A \u0645\u062A\u0633\u062C\u0644\u0629 \u0643\u0645\u0648\u0643\u0644\u064A\u0646 \u0641\u064A \xAB\u0642\u0636\u0627\u064A\u0627\u064A\xBB \u0648\u0645\u0627\u0644\u0647\u0627\u0634 \u0633\u062C\u0644 \u0647\u0646\u0627. \u0627\u0636\u063A\u0637\u064A \u0627\u0644\u0627\u0633\u0645 \u0639\u0634\u0627\u0646 \u064A\u0628\u062F\u0623 \u0633\u062C\u0644 \u0628\u064A\u0647." }),
-        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "qanun-filter-chips", children: unregistered.map((n) => /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("button", { type: "button", className: "qanun-chip", onClick: () => {
-          setDraft({ ...EMPTY5, id: uid3("cl"), name: n });
-          setMsg("");
-        }, children: n }, n)) })
-      ] }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Zo, { children: "\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u062F\u064A \u0645\u062D\u0641\u0648\u0638\u0629 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647 \u0628\u0633 \u062C\u0648\u0647 \u0627\u0644\u0635\u0641\u062D\u0629\u060C \u0648\u0645\u0641\u064A\u0634 \u0631\u0641\u0639 \u0644\u0623\u064A \u0633\u064A\u0631\u0641\u0631 \u063A\u064A\u0631 \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629 \u0627\u0644\u0644\u064A \u0628\u062A\u062A\u0627\u062E\u062F \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643 \u0648\u0627\u0644\u062F\u0631\u0627\u064A\u0641 \u0628\u062D\u0633\u0627\u0628\u0643." })
-    ] });
-  }
-
-  // src/tts.tsx
-  var import_react46 = __toESM(require_react());
-  var import_jsx_runtime44 = __toESM(require_jsx_runtime());
-  var MAX_CHUNK = 180;
-  function splitChunks(text) {
-    const clean = (text || "").replace(/\s+/g, " ").trim();
-    if (!clean) return [];
-    const sentences = clean.split(/(?<=[.!؟?؛:])\s+/);
-    const out = [];
-    let cur = "";
-    for (const s of sentences) {
-      if ((cur + " " + s).trim().length <= MAX_CHUNK) {
-        cur = (cur + " " + s).trim();
-        continue;
-      }
-      if (cur) out.push(cur);
-      if (s.length <= MAX_CHUNK) {
-        cur = s;
-        continue;
-      }
-      let part = "";
-      for (const w2 of s.split(" ")) {
-        if ((part + " " + w2).trim().length <= MAX_CHUNK) part = (part + " " + w2).trim();
-        else {
-          if (part) out.push(part);
-          part = w2;
-        }
-      }
-      cur = part;
-    }
-    if (cur) out.push(cur);
-    return out;
-  }
-  function pickVoice(voices) {
-    if (!voices || !voices.length) return null;
-    const ar2 = voices.filter((v3) => (v3.lang || "").toLowerCase().indexOf("ar") === 0);
-    if (!ar2.length) return null;
-    return ar2.find((v3) => /ar-eg/i.test(v3.lang)) || ar2[0];
-  }
-  function ListenButton({ text, label = "\u0627\u0633\u0645\u0639\u064A", compact }) {
-    const [playing, setPlaying] = import_react46.default.useState(false);
-    const [rate, setRate] = import_react46.default.useState(1);
-    const [msg, setMsg] = import_react46.default.useState("");
-    const idxRef = import_react46.default.useRef(0);
-    const chunksRef = import_react46.default.useRef([]);
-    const rateRef = import_react46.default.useRef(1);
-    const supported = typeof window !== "undefined" && "speechSynthesis" in window;
-    import_react46.default.useEffect(() => {
-      rateRef.current = rate;
-    }, [rate]);
-    import_react46.default.useEffect(() => () => {
-      try {
-        window.speechSynthesis.cancel();
-      } catch {
-      }
-    }, []);
-    const stop = () => {
-      try {
-        window.speechSynthesis.cancel();
-      } catch {
-      }
-      setPlaying(false);
-      idxRef.current = 0;
-    };
-    const speakFrom = (chunks, voice) => {
-      const i = idxRef.current;
-      if (i >= chunks.length) {
-        setPlaying(false);
-        idxRef.current = 0;
-        return;
-      }
-      const u = new SpeechSynthesisUtterance(chunks[i]);
-      u.voice = voice;
-      u.lang = voice.lang || "ar-EG";
-      u.rate = rateRef.current;
-      u.onend = () => {
-        idxRef.current = i + 1;
-        speakFrom(chunks, voice);
-      };
-      u.onerror = () => {
-        setPlaying(false);
-        setMsg("\u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0648\u0642\u0641\u062A \u2014 \u062C\u0631\u0651\u0628\u064A \u062A\u0627\u0646\u064A.");
-      };
-      try {
-        window.speechSynthesis.speak(u);
-      } catch {
-        setPlaying(false);
-        setMsg("\u0627\u0644\u062C\u0647\u0627\u0632 \u0645\u0634 \u0642\u0627\u062F\u0631 \u064A\u0634\u063A\u0651\u0644 \u0627\u0644\u0635\u0648\u062A.");
-      }
-    };
-    const start = () => {
-      if (!supported) {
-        setMsg("\u0627\u0644\u0645\u062A\u0635\u0641\u062D \u062F\u0647 \u0645\u0634 \u0628\u064A\u062F\u0639\u0645 \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0627\u0644\u0635\u0648\u062A\u064A\u0629.");
-        return;
-      }
-      const chunks = splitChunks(text);
-      if (!chunks.length) {
-        setMsg("\u0645\u0641\u064A\u0634 \u0646\u0635 \u064A\u062A\u0642\u0631\u0623 \u0647\u0646\u0627.");
-        return;
-      }
-      const synth = window.speechSynthesis;
-      const go2 = (voices2) => {
-        const voice = pickVoice(voices2);
-        if (!voice) {
-          setMsg("\u0627\u0644\u062C\u0647\u0627\u0632 \u0645\u0641\u064A\u0647\u0648\u0634 \u0635\u0648\u062A \u0639\u0631\u0628\u064A \u0645\u062B\u0628\u0651\u062A\u060C \u0641\u0645\u0634 \u0647\u064A\u0646\u0641\u0639 \u064A\u0642\u0631\u0627. \u0646\u0632\u0651\u0644\u064A \u0635\u0648\u062A \u0639\u0631\u0628\u064A \u0645\u0646 \u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0627\u0644\u062C\u0647\u0627\u0632 (\u0627\u0644\u0644\u063A\u0629 \u0648\u0627\u0644\u0646\u0637\u0642) \u0648\u062C\u0631\u0651\u0628\u064A \u062A\u0627\u0646\u064A.");
-          return;
-        }
-        setMsg("");
-        chunksRef.current = chunks;
-        idxRef.current = 0;
-        setPlaying(true);
-        try {
-          synth.cancel();
-        } catch {
-        }
-        speakFrom(chunks, voice);
-      };
-      const voices = synth.getVoices();
-      if (voices && voices.length) {
-        go2(voices);
-        return;
-      }
-      let done = false;
-      const onVoices = () => {
-        if (done) return;
-        done = true;
-        go2(synth.getVoices());
-      };
-      synth.addEventListener("voiceschanged", onVoices, { once: true });
-      setTimeout(() => {
-        if (!done) onVoices();
-      }, 700);
-    };
-    const toggle = () => {
-      if (playing) {
-        stop();
-        return;
-      }
-      start();
-    };
-    const changeRate = (r) => {
-      setRate(r);
-      rateRef.current = r;
-      if (playing) {
-        try {
-          window.speechSynthesis.cancel();
-        } catch {
-        }
-        const synth = window.speechSynthesis;
-        const voice = pickVoice(synth.getVoices());
-        if (voice && chunksRef.current.length) setTimeout(() => speakFrom(chunksRef.current, voice), 60);
-      }
-    };
-    return /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: compact ? "qanun-listen is-compact" : "qanun-listen", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("button", { type: "button", className: "qanun-textbtn is-back qanun-listen-btn", onClick: toggle, "aria-pressed": playing, children: playing ? "\u0648\u0642\u0641\u064A \u0627\u0644\u0642\u0631\u0627\u0621\u0629" : label }),
-      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("div", { className: "qanun-listen-rates", role: "group", "aria-label": "\u0633\u0631\u0639\u0629 \u0627\u0644\u0642\u0631\u0627\u0621\u0629", children: [0.75, 1, 1.25].map((r) => /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
-        "button",
-        {
-          type: "button",
-          className: r === rate ? "qanun-rate is-on" : "qanun-rate",
-          "aria-pressed": r === rate,
-          onClick: () => changeRate(r),
-          children: r === 1 ? "\u0639\u0627\u062F\u064A" : String(r)
-        },
-        r
-      )) }),
-      msg ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("div", { className: "qanun-listen-note", children: msg }) : null
-    ] });
-  }
-
-  // src/photos/wasit-1.jpg
-  var wasit_1_default = "./assets/RKZ4XPCH.jpg";
-
-  // src/photos/wasit-2.jpg
-  var wasit_2_default = "./assets/NNALYSB7.jpg";
-
-  // src/photos/wasit-3.jpg
-  var wasit_3_default = "./assets/4O5XSXFH.jpg";
-
-  // src/booktexts.ts
-  var bookTexts = [
-    {
-      key: "\u0627\u0644\u0648\u0633\u064A\u0637 \u0641\u064A \u0634\u0631\u062D \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0627\u0644\u0645\u062F\u0646\u064A \u2014 \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0623\u0648\u0644: \u0646\u0638\u0631\u064A\u0629 \u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645 \u0628\u0648\u062C\u0647 \u0639\u0627\u0645 (\u0645\u0635\u0627\u062F\u0631 \u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645)",
-      title: "\u0627\u0644\u0648\u0633\u064A\u0637 \u0641\u064A \u0634\u0631\u062D \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0627\u0644\u0645\u062F\u0646\u064A \u2014 \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0623\u0648\u0644: \u0646\u0638\u0631\u064A\u0629 \u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645 \u0628\u0648\u062C\u0647 \u0639\u0627\u0645 (\u0645\u0635\u0627\u062F\u0631 \u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645)",
-      author: "\u0639\u0628\u062F \u0627\u0644\u0631\u0632\u0627\u0642 \u0623\u062D\u0645\u062F \u0627\u0644\u0633\u0646\u0647\u0648\u0631\u064A",
-      source: "\u0645\u0643\u062A\u0628\u0629 \u0627\u0644\u0625\u0633\u0643\u0646\u062F\u0631\u064A\u0629 \u2014 \u0646\u0633\u062E\u0629 \u0645\u0645\u0633\u0648\u062D\u0629 \u0639\u0644\u0649 \u0623\u0631\u0634\u064A\u0641 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A",
-      sourceUrl: "https://archive.org/details/9_20250410",
-      date: "\u0646\u0633\u062E\u0629 \u0645\u0645\u0633\u0648\u062D\u0629",
-      note: "\u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0644\u064A \u0639\u0646\u062F\u0646\u0627 \u0635\u0648\u0631 \u0645\u0645\u0633\u0648\u062D\u0629 \u0645\u0634 \u0646\u0635\u060C \u0641\u0645\u0641\u064A\u0634 \u0632\u0631\u0627\u0631 \u0633\u0645\u0627\u0639 \u0648\u0645\u0641\u064A\u0634 \u0628\u062D\u062B \u062C\u0648\u0647 \u0627\u0644\u0646\u0635. \u062A\u062D\u062A \u0635\u0648\u0631 \u0645\u0646 \u0623\u0648\u0644 \u0627\u0644\u0635\u0641\u062D\u0627\u062A \u0648\u0644\u064A\u0646\u0643 \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0643\u0627\u0645\u0644\u0629 (1336 \u0635\u0641\u062D\u0629). \u0627\u0644\u0645\u0624\u0644\u0641 \u062A\u0648\u0641\u064A 1971\u060C \u0641\u0627\u0644\u062D\u0642\u0648\u0642 \u0627\u0644\u0645\u0627\u0644\u064A\u0629 \u0627\u0646\u062A\u0647\u062A \u0641\u064A \u0645\u0635\u0631 \u0628\u0639\u062F 50 \u0633\u0646\u0629\u060C \u0648\u0627\u0644\u0645\u0635\u062F\u0631 \u0645\u0630\u0643\u0648\u0631.",
-      verified: false,
-      blocks: [],
-      pages: 1336,
-      preview: [wasit_1_default, wasit_2_default, wasit_3_default],
-      downloadUrl: "https://archive.org/download/9_20250410/1-%D9%86%D8%B8%D8%B1%D9%8A%D8%A9-%D8%A7%D9%84%D9%84%D8%AA%D8%B2%D8%A7%D9%85-%D8%A8%D9%88%D8%AC%D9%87-%D8%B9%D8%A7%D9%85-%D9%85%D8%B5%D8%A7%D8%AF%D8%B1-%D8%A7%D9%84%D8%A5%D9%84%D8%AA%D8%B2%D8%A7%D9%85%20(1).pdf",
-      textAvailable: false
-    }
-  ];
-  function findBookText(title) {
-    return bookTexts.find((b) => b.key === title || b.title === title);
-  }
-  function bookTextBody(bt3) {
-    return bt3.blocks.map((b) => b.t || b.h || "").filter(Boolean).join("\n");
-  }
 
   // src/cases.tsx
-  var import_react47 = __toESM(require_react());
+  var import_react44 = __toESM(require_react());
 
   // src/csv.ts
   function detectDelimiter(line) {
@@ -31908,12 +31265,12 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   ].join("\r\n");
 
   // src/cases.tsx
-  var import_jsx_runtime45 = __toESM(require_jsx_runtime());
+  var import_jsx_runtime42 = __toESM(require_jsx_runtime());
   var KEY6 = "janet-cases-v1";
   var MAX_FILE = 700 * 1024;
   var MAX_TOTAL = 2.5 * 1024 * 1024;
   var STATUSES = ["\u0645\u062A\u062F\u0627\u0648\u0644\u0629", "\u0645\u062D\u062C\u0648\u0632\u0629 \u0644\u0644\u062D\u0643\u0645", "\u0645\u0646\u062A\u0647\u064A\u0629"];
-  function load6() {
+  function load5() {
     try {
       const raw = store.getItem(KEY6);
       const arr = raw ? JSON.parse(raw) : [];
@@ -31922,13 +31279,44 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       return [];
     }
   }
-  function persist5(list) {
+  function persist4(list) {
     store.setItem(KEY6, JSON.stringify(list));
   }
-  function uid4() {
+  function uid3() {
     return "c" + Math.random().toString(36).slice(2, 9);
   }
-  function arDate5(iso2) {
+  function isoOf(d) {
+    const p = (n) => n < 10 ? "0" + n : String(n);
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  }
+  function appealView(c) {
+    const today2 = /* @__PURE__ */ new Date();
+    const a = new Date(today2.getFullYear(), today2.getMonth(), today2.getDate());
+    const left = (d) => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - a.getTime()) / 864e5);
+    const fixed = (c.appealFixed || "").trim();
+    if (fixed) {
+      const d = new Date(fixed);
+      if (!isNaN(d.getTime())) {
+        return { ok: true, estimated: false, dateISO: fixed, label: arDate4(fixed), daysLeft: left(d), basis: "\u0627\u0644\u0645\u064A\u0639\u0627\u062F \u0627\u0644\u0645\u0639\u062A\u0645\u062F: \u0643\u062A\u0628\u062A\u0647 \u062C\u0627\u0646\u064A\u062A \u0628\u0625\u064A\u062F\u0647\u0627." };
+      }
+    }
+    if (!c.judgmentKind) return { ok: false, estimated: true, why: "\u0645\u0641\u064A\u0634 \u0646\u0648\u0639 \u062D\u0643\u0645 \u0645\u062D\u062F\u062F\u060C \u0641\u0645\u0641\u064A\u0634 \u062D\u0633\u0627\u0628." };
+    const notice = (c.appealNotice || "").trim();
+    const startISO = notice || c.judgmentDate;
+    const r = appealDeadline(c.judgmentKind, startISO);
+    if (!r.ok || !r.last) return { ok: false, estimated: true, why: r.why || "\u0645\u0634 \u0628\u0646\u062D\u0633\u0628 \u0627\u0644\u0646\u0648\u0639 \u062F\u0647." };
+    return {
+      ok: true,
+      estimated: !notice,
+      dateISO: isoOf(r.last),
+      label: r.lastLabel,
+      daysLeft: r.daysLeft,
+      article: r.article,
+      lawTitle: r.lawTitle,
+      basis: notice ? `\u0645\u062D\u0633\u0648\u0628 \u0645\u0646 \u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0625\u0639\u0644\u0627\u0646 \u0627\u0644\u0644\u064A \u0643\u062A\u0628\u062A\u064A\u0647 (${arDate4(notice)}) \u2014 \u0627\u0644\u0645\u0627\u062F\u0629 ${r.article} \u0645\u0646 ${r.lawTitle}.` : `\u062A\u0642\u062F\u064A\u0631\u064A \u2014 \u0645\u062D\u0633\u0648\u0628 \u0645\u0646 \u062A\u0627\u0631\u064A\u062E \u0627\u0644\u062D\u0643\u0645. \u0627\u0644\u0645\u0627\u062F\u0629 ${r.article} \u0645\u0646 ${r.lawTitle}: \u0627\u0644\u0645\u064A\u0639\u0627\u062F \u064A\u0628\u062F\u0623 \u0645\u0646 \u0627\u0644\u0625\u0639\u0644\u0627\u0646 \u0641\u064A \u062D\u0627\u0644\u0627\u062A \u0627\u0644\u062A\u062E\u0644\u0641 \u0639\u0646 \u0627\u0644\u062D\u0636\u0648\u0631\u060C \u0648\u0627\u0644\u0645\u0627\u062F\u0629 18 \u0628\u062A\u0645\u062F \u0644\u0648 \u0622\u062E\u0631 \u064A\u0648\u0645 \u0639\u0637\u0644\u0629. \u0623\u0643\u062F\u064A \u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0625\u0639\u0644\u0627\u0646 \u062A\u062D\u062A.`
+    };
+  }
+  function arDate4(iso2) {
     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso2 || "");
     if (!m) return "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F\u0629";
     const months = ["\u064A\u0646\u0627\u064A\u0631", "\u0641\u0628\u0631\u0627\u064A\u0631", "\u0645\u0627\u0631\u0633", "\u0623\u0628\u0631\u064A\u0644", "\u0645\u0627\u064A\u0648", "\u064A\u0648\u0646\u064A\u0648", "\u064A\u0648\u0644\u064A\u0648", "\u0623\u063A\u0633\u0637\u0633", "\u0633\u0628\u062A\u0645\u0628\u0631", "\u0623\u0643\u062A\u0648\u0628\u0631", "\u0646\u0648\u0641\u0645\u0628\u0631", "\u062F\u064A\u0633\u0645\u0628\u0631"];
@@ -31944,7 +31332,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     const dates = `${d}T100000/${d}T110000`;
     return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${text}&dates=${dates}&details=${details}&location=${loc}&ctz=Africa/Cairo`;
   }
-  var EMPTY6 = {
+  var EMPTY5 = {
     id: "",
     number: "",
     year: "",
@@ -31962,44 +31350,46 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     refs: [],
     judgmentKind: "",
     judgmentDate: "",
+    appealNotice: "",
+    appealFixed: "",
     feesAgreed: "",
     feesPaid: [],
     feesNote: "",
     updatedAt: ""
   };
   function Field({ label, children }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("label", { className: "qanun-field", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: "qanun-field-label", children: label }),
+    return /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("label", { className: "qanun-field", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: "qanun-field-label", children: label }),
       children
     ] });
   }
   function CaseForm({ value, onSave, onCancel }) {
-    const [c, setC] = import_react47.default.useState(value);
+    const [c, setC] = import_react44.default.useState(value);
     const set = (k3, v3) => setC((p) => ({ ...p, [k3]: v3 }));
-    return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-card-box", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-ask-head", children: value.id ? "\u062A\u0639\u062F\u064A\u0644 \u0627\u0644\u0642\u0636\u064A\u0629" : "\u0642\u0636\u064A\u0629 \u062C\u062F\u064A\u062F\u0629" }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-form-grid", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Field, { label: "\u0631\u0642\u0645 \u0627\u0644\u0642\u0636\u064A\u0629", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("input", { className: "qanun-ask-input", value: c.number, onChange: (e2) => set("number", e2.target.value), inputMode: "numeric" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Field, { label: "\u0627\u0644\u0633\u0646\u0629", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("input", { className: "qanun-ask-input", value: c.year, onChange: (e2) => set("year", e2.target.value), inputMode: "numeric" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Field, { label: "\u0627\u0644\u0645\u062D\u0643\u0645\u0629", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("input", { className: "qanun-ask-input", value: c.court, onChange: (e2) => set("court", e2.target.value) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Field, { label: "\u0627\u0644\u062F\u0627\u0626\u0631\u0629", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("input", { className: "qanun-ask-input", value: c.circuit, onChange: (e2) => set("circuit", e2.target.value) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Field, { label: "\u0627\u0644\u0645\u062F\u0639\u064A", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("input", { className: "qanun-ask-input", value: c.plaintiffs, onChange: (e2) => set("plaintiffs", e2.target.value) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Field, { label: "\u0627\u0644\u0645\u062F\u0639\u0649 \u0639\u0644\u064A\u0647", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("input", { className: "qanun-ask-input", value: c.defendants, onChange: (e2) => set("defendants", e2.target.value) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Field, { label: "\u0646\u0648\u0639 \u0627\u0644\u0642\u0636\u064A\u0629", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("input", { className: "qanun-ask-input", value: c.kind, onChange: (e2) => set("kind", e2.target.value), placeholder: "\u0623\u0633\u0631\u0629\u060C \u0625\u064A\u062C\u0627\u0631\u060C \u0645\u062F\u0646\u064A\u2026" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Field, { label: "\u0627\u0644\u0645\u0648\u0643\u0644", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("input", { className: "qanun-ask-input", value: c.client, onChange: (e2) => set("client", e2.target.value) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Field, { label: "\u0623\u0648\u0644 \u062C\u0644\u0633\u0629", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("input", { className: "qanun-ask-input", type: "date", value: c.firstSession, onChange: (e2) => set("firstSession", e2.target.value) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Field, { label: "\u0627\u0644\u062C\u0644\u0633\u0629 \u0627\u0644\u062C\u0627\u064A\u0629", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("input", { className: "qanun-ask-input", type: "date", value: c.nextSession, onChange: (e2) => set("nextSession", e2.target.value) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Field, { label: "\u0646\u0648\u0639 \u0627\u0644\u062D\u0643\u0645 (\u0644\u0645\u064A\u0639\u0627\u062F \u0627\u0644\u0637\u0639\u0646)", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("select", { className: "qanun-ask-input", value: c.judgmentKind, onChange: (e2) => set("judgmentKind", e2.target.value), children: [
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("option", { value: "", children: "\u0628\u062F\u0648\u0646" }),
-          APPEAL_KINDS.map((k3) => /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("option", { value: k3.id, children: k3.label }, k3.id))
+    return /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-card-box", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-ask-head", children: value.id ? "\u062A\u0639\u062F\u064A\u0644 \u0627\u0644\u0642\u0636\u064A\u0629" : "\u0642\u0636\u064A\u0629 \u062C\u062F\u064A\u062F\u0629" }),
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-form-grid", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Field, { label: "\u0631\u0642\u0645 \u0627\u0644\u0642\u0636\u064A\u0629", children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("input", { className: "qanun-ask-input", value: c.number, onChange: (e2) => set("number", e2.target.value), inputMode: "numeric" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Field, { label: "\u0627\u0644\u0633\u0646\u0629", children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("input", { className: "qanun-ask-input", value: c.year, onChange: (e2) => set("year", e2.target.value), inputMode: "numeric" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Field, { label: "\u0627\u0644\u0645\u062D\u0643\u0645\u0629", children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("input", { className: "qanun-ask-input", value: c.court, onChange: (e2) => set("court", e2.target.value) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Field, { label: "\u0627\u0644\u062F\u0627\u0626\u0631\u0629", children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("input", { className: "qanun-ask-input", value: c.circuit, onChange: (e2) => set("circuit", e2.target.value) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Field, { label: "\u0627\u0644\u0645\u062F\u0639\u064A", children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("input", { className: "qanun-ask-input", value: c.plaintiffs, onChange: (e2) => set("plaintiffs", e2.target.value) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Field, { label: "\u0627\u0644\u0645\u062F\u0639\u0649 \u0639\u0644\u064A\u0647", children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("input", { className: "qanun-ask-input", value: c.defendants, onChange: (e2) => set("defendants", e2.target.value) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Field, { label: "\u0646\u0648\u0639 \u0627\u0644\u0642\u0636\u064A\u0629", children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("input", { className: "qanun-ask-input", value: c.kind, onChange: (e2) => set("kind", e2.target.value), placeholder: "\u0623\u0633\u0631\u0629\u060C \u0625\u064A\u062C\u0627\u0631\u060C \u0645\u062F\u0646\u064A\u2026" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Field, { label: "\u0627\u0644\u0645\u0648\u0643\u0644", children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("input", { className: "qanun-ask-input", value: c.client, onChange: (e2) => set("client", e2.target.value) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Field, { label: "\u0623\u0648\u0644 \u062C\u0644\u0633\u0629", children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("input", { className: "qanun-ask-input", type: "date", value: c.firstSession, onChange: (e2) => set("firstSession", e2.target.value) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Field, { label: "\u0627\u0644\u062C\u0644\u0633\u0629 \u0627\u0644\u062C\u0627\u064A\u0629", children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("input", { className: "qanun-ask-input", type: "date", value: c.nextSession, onChange: (e2) => set("nextSession", e2.target.value) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Field, { label: "\u0646\u0648\u0639 \u0627\u0644\u062D\u0643\u0645 (\u0644\u0645\u064A\u0639\u0627\u062F \u0627\u0644\u0637\u0639\u0646)", children: /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("select", { className: "qanun-ask-input", value: c.judgmentKind, onChange: (e2) => set("judgmentKind", e2.target.value), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("option", { value: "", children: "\u0628\u062F\u0648\u0646" }),
+          APPEAL_KINDS.map((k3) => /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("option", { value: k3.id, children: k3.label }, k3.id))
         ] }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Field, { label: "\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u062D\u0643\u0645", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("input", { className: "qanun-ask-input", type: "date", value: c.judgmentDate, onChange: (e2) => set("judgmentDate", e2.target.value) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Field, { label: "\u0627\u0644\u062D\u0627\u0644\u0629", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("select", { className: "qanun-ask-input", value: c.status, onChange: (e2) => set("status", e2.target.value), children: STATUSES.map((s) => /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("option", { value: s, children: s }, s)) }) })
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Field, { label: "\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u062D\u0643\u0645", children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("input", { className: "qanun-ask-input", type: "date", value: c.judgmentDate, onChange: (e2) => set("judgmentDate", e2.target.value) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Field, { label: "\u0627\u0644\u062D\u0627\u0644\u0629", children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("select", { className: "qanun-ask-input", value: c.status, onChange: (e2) => set("status", e2.target.value), children: STATUSES.map((s) => /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("option", { value: s, children: s }, s)) }) })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Field, { label: "\u0645\u0644\u0627\u062D\u0638\u0627\u062A", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("textarea", { className: "qanun-ask-input qanun-textarea", rows: 4, value: c.notes, onChange: (e2) => set("notes", e2.target.value) }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-ask-row", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => onSave({ ...c, id: c.id || uid4(), updatedAt: (/* @__PURE__ */ new Date()).toISOString() }), children: "\u062D\u0641\u0638" }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: onCancel, children: "\u0625\u0644\u063A\u0627\u0621" })
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Field, { label: "\u0645\u0644\u0627\u062D\u0638\u0627\u062A", children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("textarea", { className: "qanun-ask-input qanun-textarea", rows: 4, value: c.notes, onChange: (e2) => set("notes", e2.target.value) }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-ask-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => onSave({ ...c, id: c.id || uid3(), updatedAt: (/* @__PURE__ */ new Date()).toISOString() }), children: "\u062D\u0641\u0638" }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: onCancel, children: "\u0625\u0644\u063A\u0627\u0621" })
       ] })
     ] });
   }
@@ -32017,8 +31407,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         }
         const now = (/* @__PURE__ */ new Date()).toISOString();
         const added = parsed.rows.map((row) => ({
-          ...EMPTY6,
-          id: uid4(),
+          ...EMPTY5,
+          id: uid3(),
           number: row.number || "",
           year: row.year || "",
           court: row.court || "",
@@ -32073,38 +31463,38 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       try {
         const data2 = JSON.parse(String(r.result));
         const arr = Array.isArray(data2) ? data2 : data2.cases;
-        if (Array.isArray(arr)) done(arr.map((x2) => ({ ...EMPTY6, ...x2, id: x2.id || uid4() })));
+        if (Array.isArray(arr)) done(arr.map((x2) => ({ ...EMPTY5, ...x2, id: x2.id || uid3() })));
       } catch {
       }
     };
     r.readAsText(f3);
   }
   function Cases() {
-    const canStore = import_react47.default.useMemo(() => storageAvailable(), []);
-    const [list, setList] = import_react47.default.useState(load6);
-    const [q2, setQ] = import_react47.default.useState("");
-    const [court, setCourt] = import_react47.default.useState("\u0627\u0644\u0643\u0644");
-    const [status, setStatus] = import_react47.default.useState("\u0627\u0644\u0643\u0644");
-    const [sortNext, setSortNext] = import_react47.default.useState(true);
-    const [editing, setEditing] = import_react47.default.useState(null);
-    const [openId, setOpenId] = import_react47.default.useState(null);
-    const [lawView, setLawView] = import_react47.default.useState(null);
-    const [notice, setNotice] = import_react47.default.useState("");
+    const canStore = import_react44.default.useMemo(() => storageAvailable(), []);
+    const [list, setList] = import_react44.default.useState(load5);
+    const [q2, setQ] = import_react44.default.useState("");
+    const [court, setCourt] = import_react44.default.useState("\u0627\u0644\u0643\u0644");
+    const [status, setStatus] = import_react44.default.useState("\u0627\u0644\u0643\u0644");
+    const [sortNext, setSortNext] = import_react44.default.useState(true);
+    const [editing, setEditing] = import_react44.default.useState(null);
+    const [openId, setOpenId] = import_react44.default.useState(null);
+    const [lawView, setLawView] = import_react44.default.useState(null);
+    const [notice, setNotice] = import_react44.default.useState("");
     const save3 = (c) => {
       const next = list.some((x2) => x2.id === c.id) ? list.map((x2) => x2.id === c.id ? c : x2) : [c, ...list];
       setList(next);
-      persist5(next);
+      persist4(next);
       setEditing(null);
       setNotice("\u0627\u062A\u062D\u0641\u0638\u062A \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647.");
     };
     const remove = (id2) => {
       const next = list.filter((x2) => x2.id !== id2);
       setList(next);
-      persist5(next);
+      persist4(next);
       setOpenId(null);
     };
-    const courts = import_react47.default.useMemo(() => Array.from(new Set(list.map((c) => c.court).filter(Boolean))), [list]);
-    const shown = import_react47.default.useMemo(() => {
+    const courts = import_react44.default.useMemo(() => Array.from(new Set(list.map((c) => c.court).filter(Boolean))), [list]);
+    const shown = import_react44.default.useMemo(() => {
       const needle = q2.trim();
       const arr = list.filter((c) => {
         if (court !== "\u0627\u0644\u0643\u0644" && c.court !== court) return false;
@@ -32115,10 +31505,10 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       if (sortNext) arr.sort((a, b) => (a.nextSession || "9999").localeCompare(b.nextSession || "9999"));
       return arr;
     }, [list, q2, court, status, sortNext]);
-    if (lawView) return /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(CaseLawView, { text: lawView.text, article: lawView.article, onBack: () => setLawView(null) });
+    if (lawView) return /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(CaseLawView, { text: lawView.text, article: lawView.article, onBack: () => setLawView(null) });
     const openCase = openId ? list.find((c) => c.id === openId) : void 0;
     if (openCase) {
-      return /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+      return /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(
         CaseDetail,
         {
           c: openCase,
@@ -32132,83 +31522,83 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
           onChange: (c) => {
             const next = list.map((x2) => x2.id === c.id ? c : x2);
             setList(next);
-            persist5(next);
+            persist4(next);
           }
         }
       );
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-ask", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-ask-head", children: "\u0642\u0636\u0627\u064A\u0627\u064A" }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Go, { title: "\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647 \u0628\u0633", tone: "warning", children: "\u0627\u0644\u0642\u0636\u0627\u064A\u0627 \u0648\u0627\u0644\u0645\u0633\u062A\u0646\u062F\u0627\u062A \u0628\u062A\u062A\u062E\u0632\u0646 \u0641\u064A \u0645\u062A\u0635\u0641\u062D \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647 (localStorage). \u0645\u0641\u064A\u0634 \u0645\u0632\u0627\u0645\u0646\u0629 \u0633\u062D\u0627\u0628\u064A\u0629 \u0648\u0644\u0627 \u062D\u0633\u0627\u0628: \u0644\u0648 \u0641\u062A\u062D\u062A\u064A \u0627\u0644\u0635\u0641\u062D\u0629 \u0645\u0646 \u0645\u0648\u0628\u0627\u064A\u0644 \u062A\u0627\u0646\u064A \u0623\u0648 \u0645\u062A\u0635\u0641\u062D \u062A\u0627\u0646\u064A \u0645\u0634 \u0647\u062A\u0644\u0627\u0642\u064A\u0647\u0627. \u0644\u0644\u0646\u0642\u0644 \u0623\u0648 \u0644\u0644\u0627\u062D\u062A\u0641\u0627\u0638 \u0628\u0646\u0633\u062E\u0629 \u0627\u0633\u062A\u062E\u062F\u0645\u064A \xAB\u062A\u0635\u062F\u064A\u0631\xBB \u0648\xAB\u0627\u0633\u062A\u064A\u0631\u0627\u062F\xBB \u062A\u062D\u062A." }),
-      !canStore ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-storage-warn qanun-inline-warn", children: storageNoteText() }) : null,
-      notice ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-ask-note", children: notice }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-ask-row", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("input", { className: "qanun-ask-input", type: "search", value: q2, onChange: (e2) => setQ(e2.target.value), placeholder: "\u0627\u0628\u062D\u062B \u0628\u0631\u0642\u0645 \u0627\u0644\u0642\u0636\u064A\u0629 \u0623\u0648 \u0627\u0644\u0645\u0648\u0643\u0644 \u0623\u0648 \u0627\u0644\u0637\u0631\u0641" }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => setEditing({ ...EMPTY6 }), children: "\u0642\u0636\u064A\u0629 \u062C\u062F\u064A\u062F\u0629" })
+    return /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-ask", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-ask-head", children: "\u0642\u0636\u0627\u064A\u0627\u064A" }),
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Go, { title: "\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647 \u0628\u0633", tone: "warning", children: "\u0627\u0644\u0642\u0636\u0627\u064A\u0627 \u0648\u0627\u0644\u0645\u0633\u062A\u0646\u062F\u0627\u062A \u0628\u062A\u062A\u062E\u0632\u0646 \u0641\u064A \u0645\u062A\u0635\u0641\u062D \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647 (localStorage). \u0645\u0641\u064A\u0634 \u0645\u0632\u0627\u0645\u0646\u0629 \u0633\u062D\u0627\u0628\u064A\u0629 \u0648\u0644\u0627 \u062D\u0633\u0627\u0628: \u0644\u0648 \u0641\u062A\u062D\u062A\u064A \u0627\u0644\u0635\u0641\u062D\u0629 \u0645\u0646 \u0645\u0648\u0628\u0627\u064A\u0644 \u062A\u0627\u0646\u064A \u0623\u0648 \u0645\u062A\u0635\u0641\u062D \u062A\u0627\u0646\u064A \u0645\u0634 \u0647\u062A\u0644\u0627\u0642\u064A\u0647\u0627. \u0644\u0644\u0646\u0642\u0644 \u0623\u0648 \u0644\u0644\u0627\u062D\u062A\u0641\u0627\u0638 \u0628\u0646\u0633\u062E\u0629 \u0627\u0633\u062A\u062E\u062F\u0645\u064A \xAB\u062A\u0635\u062F\u064A\u0631\xBB \u0648\xAB\u0627\u0633\u062A\u064A\u0631\u0627\u062F\xBB \u062A\u062D\u062A." }),
+      !canStore ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-storage-warn qanun-inline-warn", children: storageNoteText() }) : null,
+      notice ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-ask-note", children: notice }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-ask-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("input", { className: "qanun-ask-input", type: "search", value: q2, onChange: (e2) => setQ(e2.target.value), placeholder: "\u0627\u0628\u062D\u062B \u0628\u0631\u0642\u0645 \u0627\u0644\u0642\u0636\u064A\u0629 \u0623\u0648 \u0627\u0644\u0645\u0648\u0643\u0644 \u0623\u0648 \u0627\u0644\u0637\u0631\u0641" }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => setEditing({ ...EMPTY5 }), children: "\u0642\u0636\u064A\u0629 \u062C\u062F\u064A\u062F\u0629" })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-filter-chips", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: court === "\u0627\u0644\u0643\u0644" ? "qanun-chip is-on" : "qanun-chip", onClick: () => setCourt("\u0627\u0644\u0643\u0644"), children: "\u0643\u0644 \u0627\u0644\u0645\u062D\u0627\u0643\u0645" }),
-        courts.map((c) => /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: court === c ? "qanun-chip is-on" : "qanun-chip", onClick: () => setCourt(c), children: c }, c))
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-filter-chips", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: court === "\u0627\u0644\u0643\u0644" ? "qanun-chip is-on" : "qanun-chip", onClick: () => setCourt("\u0627\u0644\u0643\u0644"), children: "\u0643\u0644 \u0627\u0644\u0645\u062D\u0627\u0643\u0645" }),
+        courts.map((c) => /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: court === c ? "qanun-chip is-on" : "qanun-chip", onClick: () => setCourt(c), children: c }, c))
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-filter-chips", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: status === "\u0627\u0644\u0643\u0644" ? "qanun-chip is-on" : "qanun-chip", onClick: () => setStatus("\u0627\u0644\u0643\u0644"), children: "\u0643\u0644 \u0627\u0644\u062D\u0627\u0644\u0627\u062A" }),
-        STATUSES.map((s) => /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: status === s ? "qanun-chip is-on" : "qanun-chip", onClick: () => setStatus(s), children: s }, s)),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: sortNext ? "qanun-chip is-on" : "qanun-chip", onClick: () => setSortNext((v3) => !v3), children: "\u0623\u0642\u0631\u0628 \u062C\u0644\u0633\u0629 \u0627\u0644\u0623\u0648\u0644" })
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-filter-chips", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: status === "\u0627\u0644\u0643\u0644" ? "qanun-chip is-on" : "qanun-chip", onClick: () => setStatus("\u0627\u0644\u0643\u0644"), children: "\u0643\u0644 \u0627\u0644\u062D\u0627\u0644\u0627\u062A" }),
+        STATUSES.map((s) => /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: status === s ? "qanun-chip is-on" : "qanun-chip", onClick: () => setStatus(s), children: s }, s)),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: sortNext ? "qanun-chip is-on" : "qanun-chip", onClick: () => setSortNext((v3) => !v3), children: "\u0623\u0642\u0631\u0628 \u062C\u0644\u0633\u0629 \u0627\u0644\u0623\u0648\u0644" })
       ] }),
-      editing ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(CaseForm, { value: editing, onSave: save3, onCancel: () => setEditing(null) }) : null,
-      shown.length ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-naqd-list", children: shown.map((c) => /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("button", { type: "button", className: "qanun-naqd-item qanun-case-row", onClick: () => setOpenId(c.id), children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-naqd-title", children: [
+      editing ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(CaseForm, { value: editing, onSave: save3, onCancel: () => setEditing(null) }) : null,
+      shown.length ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-naqd-list", children: shown.map((c) => /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("button", { type: "button", className: "qanun-naqd-item qanun-case-row", onClick: () => setOpenId(c.id), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-naqd-title", children: [
           c.number ? `\u0642\u0636\u064A\u0629 ${c.number}` : "\u0642\u0636\u064A\u0629 \u0628\u062F\u0648\u0646 \u0631\u0642\u0645",
           c.year ? ` \u0644\u0633\u0646\u0629 ${c.year}` : ""
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-hit-meta", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-hit-meta", children: [
           c.court || "\u0645\u062D\u0643\u0645\u0629 \u063A\u064A\u0631 \u0645\u062D\u062F\u062F\u0629",
           c.circuit ? ` \xB7 ${c.circuit}` : "",
           " \xB7 ",
           c.status
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-hit-meta", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-hit-meta", children: [
           "\u0627\u0644\u062C\u0644\u0633\u0629 \u0627\u0644\u062C\u0627\u064A\u0629: ",
-          arDate5(c.nextSession)
+          arDate4(c.nextSession)
         ] }),
         (() => {
-          const r = c.judgmentKind ? appealDeadline(c.judgmentKind, c.judgmentDate) : null;
-          return r && r.ok ? /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: r.daysLeft !== void 0 && r.daysLeft <= 7 ? "qanun-appeal-line is-near" : "qanun-appeal-line", children: [
-            "\u0622\u062E\u0631 \u0645\u064A\u0639\u0627\u062F \u0637\u0639\u0646: ",
-            r.lastLabel,
-            " (",
-            r.daysLeft !== void 0 && r.daysLeft >= 0 ? `\u0641\u0627\u0636\u0644 ${r.daysLeft} \u064A\u0648\u0645` : `\u0641\u0627\u062A ${Math.abs(r.daysLeft || 0)} \u064A\u0648\u0645`,
-            ") \xB7 \u0645 ",
-            r.article
-          ] }) : null;
+          const v3 = appealView(c);
+          if (!v3.ok) return null;
+          return /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: v3.daysLeft !== void 0 && v3.daysLeft <= 7 ? "qanun-appeal-line is-near" : "qanun-appeal-line", children: [
+            v3.estimated ? "\u0622\u062E\u0631 \u0645\u064A\u0639\u0627\u062F \u0637\u0639\u0646 (\u062A\u0642\u062F\u064A\u0631\u064A): " : "\u0645\u064A\u0639\u0627\u062F \u0627\u0644\u0637\u0639\u0646 \u0627\u0644\u0645\u0639\u062A\u0645\u062F: ",
+            v3.label,
+            " \xB7 ",
+            v3.daysLeft !== void 0 && v3.daysLeft >= 0 ? `\u0641\u0627\u0636\u0644 ${v3.daysLeft} \u064A\u0648\u0645` : `\u0641\u0627\u062A ${Math.abs(v3.daysLeft || 0)} \u064A\u0648\u0645`,
+            v3.estimated ? " \xB7 \u0645\u062D\u0633\u0648\u0628 \u0645\u0646 \u062A\u0627\u0631\u064A\u062E \u0627\u0644\u062D\u0643\u0645 \u2014 \u0631\u0627\u062C\u0639\u064A \u0627\u0644\u0625\u0639\u0644\u0627\u0646" : ""
+          ] });
         })()
-      ] }, c.id)) }) : /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-ask-note", children: list.length ? "\u0645\u0641\u064A\u0634 \u0642\u0636\u064A\u0629 \u0645\u0637\u0627\u0628\u0642\u0629 \u0644\u0644\u0641\u0644\u062A\u0631." : "\u0645\u0641\u064A\u0634 \u0642\u0636\u0627\u064A\u0627 \u0645\u062D\u0641\u0648\u0638\u0629 \u0644\u0633\u0647 \u2014 \u0627\u0628\u062F\u0623\u064A \u0628\u0640\xAB\u0642\u0636\u064A\u0629 \u062C\u062F\u064A\u062F\u0629\xBB." }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-ask-row", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => downloadIcs("\u0645\u0648\u0627\u0639\u064A\u062F-\u0643\u0644-\u0627\u0644\u0642\u0636\u0627\u064A\u0627", list.flatMap(caseEvents)), children: "\u0635\u062F\u0651\u0631\u064A \u0643\u0644 \u0627\u0644\u0645\u0648\u0627\u0639\u064A\u062F (.ics)" }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("label", { className: "qanun-textbtn is-back qanun-file-label", children: [
+      ] }, c.id)) }) : /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-ask-note", children: list.length ? "\u0645\u0641\u064A\u0634 \u0642\u0636\u064A\u0629 \u0645\u0637\u0627\u0628\u0642\u0629 \u0644\u0644\u0641\u0644\u062A\u0631." : "\u0645\u0641\u064A\u0634 \u0642\u0636\u0627\u064A\u0627 \u0645\u062D\u0641\u0648\u0638\u0629 \u0644\u0633\u0647 \u2014 \u0627\u0628\u062F\u0623\u064A \u0628\u0640\xAB\u0642\u0636\u064A\u0629 \u062C\u062F\u064A\u062F\u0629\xBB." }),
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-ask-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => downloadIcs("\u0645\u0648\u0627\u0639\u064A\u062F-\u0643\u0644-\u0627\u0644\u0642\u0636\u0627\u064A\u0627", list.flatMap(caseEvents)), children: "\u0635\u062F\u0651\u0631\u064A \u0643\u0644 \u0627\u0644\u0645\u0648\u0627\u0639\u064A\u062F (.ics)" }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("label", { className: "qanun-textbtn is-back qanun-file-label", children: [
           "\u0627\u0633\u062A\u064A\u0631\u0627\u062F \u0645\u0646 Excel/CSV",
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("input", { type: "file", accept: ".csv,text/csv", onChange: (e2) => importCsv(e2, (added, info) => {
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("input", { type: "file", accept: ".csv,text/csv", onChange: (e2) => importCsv(e2, (added, info) => {
             if (added.length) {
               const merged = mergeLists(list, added);
               setList(merged);
-              persist5(merged);
+              persist4(merged);
             }
             setNotice(info);
           }) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: downloadCsvSample, children: "\u0646\u0645\u0648\u0630\u062C CSV \u0641\u0627\u0636\u064A" }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => exportJson2(list), children: "\u062A\u0635\u062F\u064A\u0631 JSON" }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("label", { className: "qanun-textbtn is-back qanun-file-label", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: downloadCsvSample, children: "\u0646\u0645\u0648\u0630\u062C CSV \u0641\u0627\u0636\u064A" }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => exportJson2(list), children: "\u062A\u0635\u062F\u064A\u0631 JSON" }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("label", { className: "qanun-textbtn is-back qanun-file-label", children: [
           "\u0627\u0633\u062A\u064A\u0631\u0627\u062F JSON",
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("input", { type: "file", accept: "application/json", onChange: (e2) => importJson(e2, (imported) => {
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("input", { type: "file", accept: "application/json", onChange: (e2) => importJson(e2, (imported) => {
             const merged = mergeLists(list, imported);
             setList(merged);
-            persist5(merged);
+            persist4(merged);
             setNotice(`\u0627\u062A\u0636\u0627\u0641 ${imported.length} \u0642\u0636\u064A\u0629 \u0645\u0646 \u0627\u0644\u0645\u0644\u0641.`);
           }) })
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Zo, { children: "\u0627\u0644\u062A\u0635\u062F\u064A\u0631 \u0628\u064A\u0646\u0632\u0651\u0644 \u0645\u0644\u0641 \u0641\u064A\u0647 \u0643\u0644 \u0627\u0644\u0642\u0636\u0627\u064A\u0627 \u0648\u0627\u0644\u0645\u0633\u062A\u0646\u062F\u0627\u062A \u0627\u0644\u0635\u063A\u064A\u0631\u0629. \u0627\u0644\u0627\u0633\u062A\u064A\u0631\u0627\u062F \u0628\u064A\u0636\u064A\u0641 \u0627\u0644\u0644\u064A \u0641\u064A \u0627\u0644\u0645\u0644\u0641 \u0644\u0644\u0645\u0648\u062C\u0648\u062F\u060C \u0648\u0645\u0634 \u0628\u064A\u0645\u0633\u062D \u062D\u0627\u062C\u0629." })
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Zo, { children: "\u0627\u0644\u062A\u0635\u062F\u064A\u0631 \u0628\u064A\u0646\u0632\u0651\u0644 \u0645\u0644\u0641 \u0641\u064A\u0647 \u0643\u0644 \u0627\u0644\u0642\u0636\u0627\u064A\u0627 \u0648\u0627\u0644\u0645\u0633\u062A\u0646\u062F\u0627\u062A \u0627\u0644\u0635\u063A\u064A\u0631\u0629. \u0627\u0644\u0627\u0633\u062A\u064A\u0631\u0627\u062F \u0628\u064A\u0636\u064A\u0641 \u0627\u0644\u0644\u064A \u0641\u064A \u0627\u0644\u0645\u0644\u0641 \u0644\u0644\u0645\u0648\u062C\u0648\u062F\u060C \u0648\u0645\u0634 \u0628\u064A\u0645\u0633\u062D \u062D\u0627\u062C\u0629." })
     ] });
   }
   function caseEvents(c) {
@@ -32221,22 +31611,19 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     if (c.firstSession) {
       evs.push({ uid: `first-${c.id}`, title: `\u0623\u0648\u0644 \u062C\u0644\u0633\u0629 ${label}`, dateISO: c.firstSession, description: `\u0623\u0648\u0644 \u062C\u0644\u0633\u0629${where}` });
     }
-    if (c.judgmentKind && c.judgmentDate) {
-      const r = appealDeadline(c.judgmentKind, c.judgmentDate);
-      if (r.ok && r.last) {
-        const iso2 = `${r.last.getFullYear()}-${String(r.last.getMonth() + 1).padStart(2, "0")}-${String(r.last.getDate()).padStart(2, "0")}`;
-        evs.push({
-          uid: `appeal-${c.id}`,
-          title: `\u0622\u062E\u0631 \u0645\u064A\u0639\u0627\u062F \u0637\u0639\u0646 \u2014 ${label}`,
-          dateISO: iso2,
-          description: `\u0645\u062D\u0633\u0648\u0628 \u0645\u0646 \u0627\u0644\u0645\u0627\u062F\u0629 ${r.article} \u2014 ${r.lawTitle}`,
-          alarmDaysBefore: 5
-        });
-      }
+    const ap = appealView(c);
+    if (ap.ok && !ap.estimated && ap.dateISO) {
+      evs.push({
+        uid: `appeal-${c.id}`,
+        title: `\u0622\u062E\u0631 \u0645\u064A\u0639\u0627\u062F \u0637\u0639\u0646 (\u0645\u0639\u062A\u0645\u062F) \u2014 ${label}`,
+        dateISO: ap.dateISO,
+        description: `${ap.basis || ""}${ap.article ? " \u2014 \u0627\u0644\u0645\u0627\u062F\u0629 " + ap.article + " \u0645\u0646 " + (ap.lawTitle || "") : ""}`,
+        alarmDaysBefore: 5
+      });
     }
     return evs;
   }
-  function money3(v3) {
+  function money2(v3) {
     const n = Number(String(v3 || "").replace(/[^\d.]/g, ""));
     return isFinite(n) ? n : 0;
   }
@@ -32248,8 +31635,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     }
   }
   function invoiceBlocks(c) {
-    const agreed = money3(c.feesAgreed);
-    const paid = (c.feesPaid || []).reduce((sum, p) => sum + money3(p.amount), 0);
+    const agreed = money2(c.feesAgreed);
+    const paid = (c.feesPaid || []).reduce((sum, p) => sum + money2(p.amount), 0);
     const rest = agreed - paid;
     const label = c.number ? `\u0642\u0636\u064A\u0629 ${c.number}${c.year ? ` \u0644\u0633\u0646\u0629 ${c.year}` : ""}` : "\u0642\u0636\u064A\u0629 \u0628\u062F\u0648\u0646 \u0631\u0642\u0645";
     const lines = [];
@@ -32261,7 +31648,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     if ((c.feesPaid || []).length) {
       lines.push("");
       lines.push("\u0627\u0644\u062F\u0641\u0639\u0627\u062A:");
-      for (const p of c.feesPaid) lines.push(`- ${p.date || "\u0628\u062F\u0648\u0646 \u062A\u0627\u0631\u064A\u062E"}: ${fmtMoney(money3(p.amount))}${p.note ? ` (${p.note})` : ""}`);
+      for (const p of c.feesPaid) lines.push(`- ${p.date || "\u0628\u062F\u0648\u0646 \u062A\u0627\u0631\u064A\u062E"}: ${fmtMoney(money2(p.amount))}${p.note ? ` (${p.note})` : ""}`);
     }
     lines.push("");
     lines.push(`\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0645\u062F\u0641\u0648\u0639: ${fmtMoney(paid)}`);
@@ -32277,78 +31664,78 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     ];
   }
   function FeesBlock({ c, onChange }) {
-    const [amount, setAmount] = import_react47.default.useState("");
-    const [date, setDate] = import_react47.default.useState("");
-    const [note, setNote] = import_react47.default.useState("");
-    const agreed = money3(c.feesAgreed);
-    const paid = (c.feesPaid || []).reduce((sum, p) => sum + money3(p.amount), 0);
+    const [amount, setAmount] = import_react44.default.useState("");
+    const [date, setDate] = import_react44.default.useState("");
+    const [note, setNote] = import_react44.default.useState("");
+    const agreed = money2(c.feesAgreed);
+    const paid = (c.feesPaid || []).reduce((sum, p) => sum + money2(p.amount), 0);
     const rest = agreed - paid;
     const addPayment = () => {
-      if (!money3(amount)) return;
-      const p = { id: uid4(), amount, date, note };
+      if (!money2(amount)) return;
+      const p = { id: uid3(), amount, date, note };
       onChange({ ...c, feesPaid: [...c.feesPaid || [], p] });
       setAmount("");
       setDate("");
       setNote("");
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-card-box qanun-fees", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-ask-head", children: "\u0627\u0644\u0623\u062A\u0639\u0627\u0628 \u0648\u0627\u0644\u0645\u062F\u0641\u0648\u0639\u0627\u062A" }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-form-grid", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("label", { className: "qanun-field", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: "qanun-field-label", children: "\u0627\u0644\u0623\u062A\u0639\u0627\u0628 \u0627\u0644\u0645\u062A\u0641\u0642 \u0639\u0644\u064A\u0647\u0627" }),
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("input", { className: "qanun-ask-input", inputMode: "numeric", value: c.feesAgreed, placeholder: "\u0645\u062B\u0627\u0644: 25000", onChange: (e2) => onChange({ ...c, feesAgreed: e2.target.value }) })
+    return /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-card-box qanun-fees", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-ask-head", children: "\u0627\u0644\u0623\u062A\u0639\u0627\u0628 \u0648\u0627\u0644\u0645\u062F\u0641\u0648\u0639\u0627\u062A" }),
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-form-grid", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("label", { className: "qanun-field", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: "qanun-field-label", children: "\u0627\u0644\u0623\u062A\u0639\u0627\u0628 \u0627\u0644\u0645\u062A\u0641\u0642 \u0639\u0644\u064A\u0647\u0627" }),
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("input", { className: "qanun-ask-input", inputMode: "numeric", value: c.feesAgreed, placeholder: "\u0645\u062B\u0627\u0644: 25000", onChange: (e2) => onChange({ ...c, feesAgreed: e2.target.value }) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("label", { className: "qanun-field", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: "qanun-field-label", children: "\u0645\u0644\u0627\u062D\u0638\u0629 \u0639\u0644\u0649 \u0627\u0644\u0623\u062A\u0639\u0627\u0628" }),
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("input", { className: "qanun-ask-input", value: c.feesNote, placeholder: "\u0627\u062A\u0641\u0627\u0642 \u0639\u0644\u0649 \u0645\u0631\u0627\u062D\u0644 / \u0646\u0633\u0628\u0629 \u0646\u062C\u0627\u062D\u2026", onChange: (e2) => onChange({ ...c, feesNote: e2.target.value }) })
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("label", { className: "qanun-field", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: "qanun-field-label", children: "\u0645\u0644\u0627\u062D\u0638\u0629 \u0639\u0644\u0649 \u0627\u0644\u0623\u062A\u0639\u0627\u0628" }),
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("input", { className: "qanun-ask-input", value: c.feesNote, placeholder: "\u0627\u062A\u0641\u0627\u0642 \u0639\u0644\u0649 \u0645\u0631\u0627\u062D\u0644 / \u0646\u0633\u0628\u0629 \u0646\u062C\u0627\u062D\u2026", onChange: (e2) => onChange({ ...c, feesNote: e2.target.value }) })
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-fees-sum", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-result-line", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("b", { children: "\u0627\u0644\u0623\u062A\u0639\u0627\u0628 \u0627\u0644\u0645\u062A\u0641\u0642 \u0639\u0644\u064A\u0647\u0627:" }),
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-fees-sum", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-result-line", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("b", { children: "\u0627\u0644\u0623\u062A\u0639\u0627\u0628 \u0627\u0644\u0645\u062A\u0641\u0642 \u0639\u0644\u064A\u0647\u0627:" }),
           " ",
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("bdi", { children: fmtMoney(agreed) })
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("bdi", { children: fmtMoney(agreed) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-result-line", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("b", { children: "\u0627\u0644\u0645\u062F\u0641\u0648\u0639:" }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-result-line", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("b", { children: "\u0627\u0644\u0645\u062F\u0641\u0648\u0639:" }),
           " ",
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("bdi", { children: fmtMoney(paid) })
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("bdi", { children: fmtMoney(paid) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-result-line", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("b", { children: "\u0627\u0644\u0645\u062A\u0628\u0642\u064A:" }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-result-line", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("b", { children: "\u0627\u0644\u0645\u062A\u0628\u0642\u064A:" }),
           " ",
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: rest > 0 ? "qanun-fees-rest" : "", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("bdi", { children: fmtMoney(rest) }) })
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: rest > 0 ? "qanun-fees-rest" : "", children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("bdi", { children: fmtMoney(rest) }) })
         ] })
       ] }),
-      (c.feesPaid || []).length ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("ul", { className: "qanun-list qanun-fees-list", children: (c.feesPaid || []).map((p) => /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("li", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { children: [
+      (c.feesPaid || []).length ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("ul", { className: "qanun-list qanun-fees-list", children: (c.feesPaid || []).map((p) => /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("li", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("span", { children: [
           p.date || "\u0628\u062F\u0648\u0646 \u062A\u0627\u0631\u064A\u062E",
           " \u2014 ",
-          fmtMoney(money3(p.amount)),
+          fmtMoney(money2(p.amount)),
           p.note ? ` (${p.note})` : ""
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => onChange({ ...c, feesPaid: (c.feesPaid || []).filter((x2) => x2.id !== p.id) }), children: "\u0645\u0633\u062D" })
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => onChange({ ...c, feesPaid: (c.feesPaid || []).filter((x2) => x2.id !== p.id) }), children: "\u0645\u0633\u062D" })
       ] }, p.id)) }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-form-grid", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("label", { className: "qanun-field", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: "qanun-field-label", children: "\u062F\u0641\u0639\u0629 \u062C\u062F\u064A\u062F\u0629 (\u0645\u0628\u0644\u063A)" }),
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("input", { className: "qanun-ask-input", inputMode: "numeric", value: amount, placeholder: "\u0645\u062B\u0627\u0644: 5000", onChange: (e2) => setAmount(e2.target.value) })
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-form-grid", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("label", { className: "qanun-field", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: "qanun-field-label", children: "\u062F\u0641\u0639\u0629 \u062C\u062F\u064A\u062F\u0629 (\u0645\u0628\u0644\u063A)" }),
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("input", { className: "qanun-ask-input", inputMode: "numeric", value: amount, placeholder: "\u0645\u062B\u0627\u0644: 5000", onChange: (e2) => setAmount(e2.target.value) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("label", { className: "qanun-field", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: "qanun-field-label", children: "\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u062F\u0641\u0639\u0629" }),
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("input", { className: "qanun-ask-input", type: "date", value: date, onChange: (e2) => setDate(e2.target.value) })
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("label", { className: "qanun-field", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: "qanun-field-label", children: "\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u062F\u0641\u0639\u0629" }),
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("input", { className: "qanun-ask-input", type: "date", value: date, onChange: (e2) => setDate(e2.target.value) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: "qanun-field-label", children: "\u0645\u0644\u0627\u062D\u0638\u0629 (\u0627\u062E\u062A\u064A\u0627\u0631\u064A)" }),
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("input", { className: "qanun-ask-input", value: note, placeholder: "\u062F\u0641\u0639\u0629 \u0623\u0648\u0644\u0649 / \u0633\u062F\u0627\u062F \u062C\u0632\u0626\u064A\u2026", onChange: (e2) => setNote(e2.target.value) })
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: "qanun-field-label", children: "\u0645\u0644\u0627\u062D\u0638\u0629 (\u0627\u062E\u062A\u064A\u0627\u0631\u064A)" }),
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("input", { className: "qanun-ask-input", value: note, placeholder: "\u062F\u0641\u0639\u0629 \u0623\u0648\u0644\u0649 / \u0633\u062F\u0627\u062F \u062C\u0632\u0626\u064A\u2026", onChange: (e2) => setNote(e2.target.value) })
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-ask-row", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: addPayment, children: "\u0623\u0636\u064A\u0641\u064A \u0627\u0644\u062F\u0641\u0639\u0629" }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => downloadDocx("\u0628\u064A\u0627\u0646-\u0623\u062A\u0639\u0627\u0628-" + (c.number || c.id), invoiceBlocks(c)), children: "\u0628\u064A\u0627\u0646 Word" }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => downloadPrintHtml("\u0628\u064A\u0627\u0646 \u0623\u062A\u0639\u0627\u0628", invoiceBlocks(c).map((b) => b.text).join("\n"), "\u0628\u064A\u0627\u0646-\u0623\u062A\u0639\u0627\u0628-" + (c.number || c.id)), children: "\u0646\u0633\u062E\u0629 \u0644\u0644\u0637\u0628\u0627\u0639\u0629 (PDF)" })
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-ask-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: addPayment, children: "\u0623\u0636\u064A\u0641\u064A \u0627\u0644\u062F\u0641\u0639\u0629" }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => downloadDocx("\u0628\u064A\u0627\u0646-\u0623\u062A\u0639\u0627\u0628-" + (c.number || c.id), invoiceBlocks(c)), children: "\u0628\u064A\u0627\u0646 Word" }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => downloadPrintHtml("\u0628\u064A\u0627\u0646 \u0623\u062A\u0639\u0627\u0628", invoiceBlocks(c).map((b) => b.text).join("\n"), "\u0628\u064A\u0627\u0646-\u0623\u062A\u0639\u0627\u0628-" + (c.number || c.id)), children: "\u0646\u0633\u062E\u0629 \u0644\u0644\u0637\u0628\u0627\u0639\u0629 (PDF)" })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-ask-note", children: "\u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 \u0645\u062D\u0644\u064A \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643: \u0645\u0634 \u0641\u0627\u062A\u0648\u0631\u0629 \u0636\u0631\u064A\u0628\u064A\u0629\u060C \u0648\u0645\u0641\u064A\u0634 \u0623\u064A \u062A\u062D\u0635\u064A\u0644 \u0623\u0648 \u0631\u0628\u0637 \u0628\u0645\u0646\u0638\u0648\u0645\u0629 \u0627\u0644\u0641\u0627\u062A\u0648\u0631\u0629 \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A\u0629 (\u062F\u0647 \u0645\u062D\u062A\u0627\u062C \u0633\u064A\u0631\u0641\u0631 \u0648\u0645\u062D\u0627\u0633\u0628)." })
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-ask-note", children: "\u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 \u0645\u062D\u0644\u064A \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643: \u0645\u0634 \u0641\u0627\u062A\u0648\u0631\u0629 \u0636\u0631\u064A\u0628\u064A\u0629\u060C \u0648\u0645\u0641\u064A\u0634 \u0623\u064A \u062A\u062D\u0635\u064A\u0644 \u0623\u0648 \u0631\u0628\u0637 \u0628\u0645\u0646\u0638\u0648\u0645\u0629 \u0627\u0644\u0641\u0627\u062A\u0648\u0631\u0629 \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A\u0629 (\u062F\u0647 \u0645\u062D\u062A\u0627\u062C \u0633\u064A\u0631\u0641\u0631 \u0648\u0645\u062D\u0627\u0633\u0628)." })
     ] });
   }
   function caseDossier(c) {
@@ -32359,7 +31746,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     L2.push(`\u0627\u0644\u0645\u062D\u0643\u0645\u0629: ${c.court || "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F\u0629"}${c.circuit ? ` \u2014 ${c.circuit}` : ""}`);
     L2.push(`\u0627\u0644\u0623\u0637\u0631\u0627\u0641: ${c.plaintiffs || "\u2014"} \u0636\u062F ${c.defendants || "\u2014"}`);
     L2.push(`\u0627\u0644\u0646\u0648\u0639: ${c.kind || "\u2014"} \xB7 \u0627\u0644\u0645\u0648\u0643\u0644: ${c.client || "\u2014"} \xB7 \u0627\u0644\u062D\u0627\u0644\u0629: ${c.status}`);
-    L2.push(`\u0623\u0648\u0644 \u062C\u0644\u0633\u0629: ${arDate5(c.firstSession)} \xB7 \u0627\u0644\u062C\u0644\u0633\u0629 \u0627\u0644\u062C\u0627\u064A\u0629: ${arDate5(c.nextSession)}`);
+    L2.push(`\u0623\u0648\u0644 \u062C\u0644\u0633\u0629: ${arDate4(c.firstSession)} \xB7 \u0627\u0644\u062C\u0644\u0633\u0629 \u0627\u0644\u062C\u0627\u064A\u0629: ${arDate4(c.nextSession)}`);
     L2.push("");
     if (c.judgmentKind) {
       const r = appealDeadline(c.judgmentKind, c.judgmentDate);
@@ -32370,11 +31757,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       L2.push("");
     }
     if (c.feesAgreed || (c.feesPaid || []).length) {
-      const agreed = money3(c.feesAgreed);
-      const paid = (c.feesPaid || []).reduce((sum, p) => sum + money3(p.amount), 0);
+      const agreed = money2(c.feesAgreed);
+      const paid = (c.feesPaid || []).reduce((sum, p) => sum + money2(p.amount), 0);
       L2.push("\u0627\u0644\u0623\u062A\u0639\u0627\u0628:");
       L2.push(`- \u0627\u0644\u0645\u062A\u0641\u0642: ${fmtMoney(agreed)} \xB7 \u0627\u0644\u0645\u062F\u0641\u0648\u0639: ${fmtMoney(paid)} \xB7 \u0627\u0644\u0645\u062A\u0628\u0642\u064A: ${fmtMoney(agreed - paid)}`);
-      for (const p of c.feesPaid) L2.push(`- \u062F\u0641\u0639\u0629 ${p.date || "\u0628\u062F\u0648\u0646 \u062A\u0627\u0631\u064A\u062E"}: ${fmtMoney(money3(p.amount))}${p.note ? ` (${p.note})` : ""}`);
+      for (const p of c.feesPaid) L2.push(`- \u062F\u0641\u0639\u0629 ${p.date || "\u0628\u062F\u0648\u0646 \u062A\u0627\u0631\u064A\u062E"}: ${fmtMoney(money2(p.amount))}${p.note ? ` (${p.note})` : ""}`);
       L2.push("");
     }
     if (c.refs.length) {
@@ -32399,62 +31786,99 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     L2.push("\u0627\u0644\u0645\u0644\u0641 \u062F\u0647 \u0646\u0633\u062E\u0629 \u0645\u0646 \u0628\u064A\u0627\u0646\u0627\u062A \u0645\u062D\u0641\u0648\u0638\u0629 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632 \u0627\u0644\u0645\u0643\u062A\u0628\u060C \u0648\u0627\u0644\u0635\u0648\u0631 \u0648\u0627\u0644\u0645\u0633\u062A\u0646\u062F\u0627\u062A \u0627\u0644\u0623\u0635\u0644\u064A\u0629 \u0645\u0634 \u062C\u0648\u0627\u0647.");
     return L2.join("\n");
   }
-  function AppealBlock({ c }) {
-    const [kind, setKind] = import_react47.default.useState(c.judgmentKind || "");
-    const [date, setDate] = import_react47.default.useState(c.judgmentDate || "");
-    const r = kind ? appealDeadline(kind, date) : null;
-    return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-card-box qanun-appeal", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-ask-head", children: "\u0645\u064A\u0639\u0627\u062F \u0627\u0644\u0637\u0639\u0646" }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-form-grid", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("label", { className: "qanun-field", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: "qanun-field-label", children: "\u0646\u0648\u0639 \u0627\u0644\u062D\u0643\u0645" }),
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("select", { className: "qanun-ask-input", value: kind, onChange: (e2) => setKind(e2.target.value), children: [
-            /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("option", { value: "", children: "\u0627\u062E\u062A\u0627\u0631\u064A \u0627\u0644\u0646\u0648\u0639" }),
-            APPEAL_KINDS.map((k3) => /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("option", { value: k3.id, children: k3.label }, k3.id))
+  function AppealBlock({ c, onChange }) {
+    const [kind, setKind] = import_react44.default.useState(c.judgmentKind || "");
+    const [date, setDate] = import_react44.default.useState(c.judgmentDate || "");
+    const preview = kind ? appealDeadline(kind, date) : null;
+    const v3 = appealView(c);
+    const set = (patch) => onChange({ ...c, ...patch });
+    return /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-card-box qanun-appeal", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-ask-head", children: "\u0645\u064A\u0639\u0627\u062F \u0627\u0644\u0637\u0639\u0646" }),
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-ask-note", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("b", { children: "\u0627\u0644\u0645\u064A\u0639\u0627\u062F \u0627\u0644\u0644\u064A \u0628\u064A\u062A\u062D\u0633\u0628 \u0645\u0646 \u062A\u0627\u0631\u064A\u062E \u0627\u0644\u062D\u0643\u0645 \u062A\u0642\u062F\u064A\u0631\u064A \u0645\u0634 \u0646\u0647\u0627\u0626\u064A:" }),
+        " \u0627\u0644\u0645\u0627\u062F\u0629 213 \u0645\u0646 \u0627\u0644\u0645\u0631\u0627\u0641\u0639\u0627\u062A \u0628\u062A\u062E\u0644\u0651\u064A \u0628\u062F\u0627\u064A\u0629 \u0627\u0644\u0645\u064A\u0639\u0627\u062F \u0645\u0646 \u062A\u0627\u0631\u064A\u062E ",
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("b", { children: "\u0625\u0639\u0644\u0627\u0646" }),
+        " \u0627\u0644\u062D\u0643\u0645 \u0641\u064A \u062D\u0627\u0644\u0627\u062A \u0627\u0644\u062A\u062E\u0644\u0641 \u0639\u0646 \u0627\u0644\u062D\u0636\u0648\u0631\u060C \u0648\u0627\u0644\u0645\u0627\u062F\u0629 18 \u0628\u062A\u0645\u062F \u0622\u062E\u0631 \u064A\u0648\u0645 \u0644\u0648 \u0648\u0642\u0639 \u0639\u0637\u0644\u0629 \u0631\u0633\u0645\u064A\u0629. \u0648\u0627\u0644\u0646\u0635 \u0627\u0644\u0644\u064A \u0639\u0646\u062F\u0646\u0627 \u0646\u0633\u062E\u0629 \u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A\u0629 \u0645\u0634 \u0627\u0644\u062C\u0631\u064A\u062F\u0629 \u0627\u0644\u0631\u0633\u0645\u064A\u0629. \u0639\u0634\u0627\u0646 \u0643\u062F\u0647 \u0623\u064A \u062D\u0633\u0627\u0628 \u0647\u0646\u0627 \u0645\u0643\u062A\u0648\u0628 \xAB\u062A\u0642\u062F\u064A\u0631\u064A\xBB \u0648\u0645\u0634 \u0628\u064A\u062A\u0635\u062F\u0651\u0631 \u0641\u064A \u0645\u0644\u0641 \u0627\u0644\u062A\u0642\u0648\u064A\u0645 \u063A\u064A\u0631 \u0644\u0645\u0627 \u064A\u062A\u0623\u0643\u062F."
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-form-grid", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("label", { className: "qanun-field", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: "qanun-field-label", children: "\u0646\u0648\u0639 \u0627\u0644\u062D\u0643\u0645" }),
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("select", { className: "qanun-ask-input", value: kind, onChange: (e2) => setKind(e2.target.value), children: [
+            /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("option", { value: "", children: "\u0627\u062E\u062A\u0627\u0631\u064A \u0627\u0644\u0646\u0648\u0639" }),
+            APPEAL_KINDS.map((k3) => /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("option", { value: k3.id, children: k3.label }, k3.id))
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("label", { className: "qanun-field", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: "qanun-field-label", children: "\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u062D\u0643\u0645" }),
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("input", { className: "qanun-ask-input", type: "date", value: date, onChange: (e2) => setDate(e2.target.value) })
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("label", { className: "qanun-field", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: "qanun-field-label", children: "\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u062D\u0643\u0645" }),
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("input", { className: "qanun-ask-input", type: "date", value: date, onChange: (e2) => setDate(e2.target.value) })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("label", { className: "qanun-field", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: "qanun-field-label", children: "\u062A\u0627\u0631\u064A\u062E \u0625\u0639\u0644\u0627\u0646 \u0627\u0644\u062D\u0643\u0645 (\u0645\u0624\u0643\u062F)" }),
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("input", { className: "qanun-ask-input", type: "date", value: c.appealNotice || "", onChange: (e2) => set({ appealNotice: e2.target.value }) })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("label", { className: "qanun-field", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: "qanun-field-label", children: "\u0645\u064A\u0639\u0627\u062F \u0627\u0644\u0637\u0639\u0646 \u0627\u0644\u0646\u0647\u0627\u0626\u064A (\u062A\u0643\u062A\u0628\u064A\u0647 \u0628\u0625\u064A\u062F\u0643)" }),
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("input", { className: "qanun-ask-input", type: "date", value: c.appealFixed || "", onChange: (e2) => set({ appealFixed: e2.target.value }) })
         ] })
       ] }),
-      r && r.ok ? /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-appeal-result", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-result-line", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("b", { children: "\u0622\u062E\u0631 \u0645\u064A\u0639\u0627\u062F:" }),
+      preview && preview.ok ? /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-appeal-result", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-result-line", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("b", { children: "\u0645\u0639\u0627\u064A\u0646\u0629 \u0627\u0644\u062D\u0633\u0627\u0628 \u0645\u0646 \u062A\u0627\u0631\u064A\u062E \u0627\u0644\u062D\u0643\u0645:" }),
           " ",
-          r.lastLabel
+          preview.lastLabel,
+          " ",
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: "qanun-est-tag", children: "\u062A\u0642\u062F\u064A\u0631\u064A" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-result-line", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("b", { children: "\u0627\u0644\u0645\u062F\u0629:" }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-result-line", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("b", { children: "\u0627\u0644\u0645\u062F\u0629:" }),
           " ",
-          r.amountLabel,
+          preview.amountLabel,
           " \u2014 ",
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("b", { children: "\u0627\u0644\u0633\u0646\u062F:" }),
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("b", { children: "\u0627\u0644\u0633\u0646\u062F:" }),
           " \u0627\u0644\u0645\u0627\u062F\u0629 ",
-          r.article,
+          preview.article,
           " \u0645\u0646 ",
-          r.lawTitle
+          preview.lawTitle
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: r.daysLeft !== void 0 && r.daysLeft >= 0 && r.daysLeft <= 7 ? "qanun-appeal-count is-near" : "qanun-appeal-count", children: r.daysLeft !== void 0 && r.daysLeft >= 0 ? `\u0641\u0627\u0636\u0644 ${r.daysLeft} \u064A\u0648\u0645` : `\u0641\u0627\u062A \u0627\u0644\u0645\u064A\u0639\u0627\u062F \u0628\u0640 ${Math.abs(r.daysLeft || 0)} \u064A\u0648\u0645` }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-ask-note", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-ask-note", children: [
           "\u0646\u0633\u062E\u0629 \u0627\u0644\u0646\u0635: ",
-          r.badge,
+          preview.badge,
           " \xB7 ",
-          r.source
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-ask-note", children: "\u0627\u0644\u062D\u0633\u0627\u0628 \u0645\u0646 \u062A\u0627\u0631\u064A\u062E \u0627\u0644\u062D\u0643\u0645 \u0632\u064A \u062D\u0627\u0633\u0628\u0629 \u0627\u0644\u0645\u0648\u0627\u0639\u064A\u062F\u060C \u0648\u0644\u0648 \u0622\u062E\u0631 \u064A\u0648\u0645 \u0639\u0637\u0644\u0629 \u0628\u064A\u062A\u062D\u0631\u0643 \u0644\u0623\u0648\u0644 \u064A\u0648\u0645 \u0639\u0645\u0644 (\u0645 18 \u0645\u0631\u0627\u0641\u0639\u0627\u062A). \u0631\u0627\u062C\u0639\u064A \u0627\u0644\u0646\u0635 \u0642\u0628\u0644 \u0627\u0644\u0627\u0639\u062A\u0645\u0627\u062F." })
+          preview.source
+        ] })
       ] }) : null,
-      r && !r.ok ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-ask-note qanun-appeal-no", children: r.why }) : null,
-      !r ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-ask-note", children: "\u0627\u062E\u062A\u0627\u0631\u064A \u0646\u0648\u0639 \u0627\u0644\u062D\u0643\u0645 \u0648\u062A\u0627\u0631\u064A\u062E\u0647 \u0639\u0634\u0627\u0646 \u064A\u062A\u062D\u0633\u0628 \u0627\u0644\u0645\u064A\u0639\u0627\u062F \u0645\u0646 \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629 \u0639\u0646\u062F\u0646\u0627." }) : null,
-      r && r.ok && (kind !== c.judgmentKind || date !== c.judgmentDate) ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-ask-note", children: "\u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 \u0644\u0644\u0645\u0639\u0627\u064A\u0646\u0629 \u2014 \u0627\u0636\u063A\u0637\u064A \xAB\u062A\u0639\u062F\u064A\u0644\xBB \u0648\u0627\u062D\u0641\u0638\u064A \u0627\u0644\u0646\u0648\u0639 \u0648\u0627\u0644\u062A\u0627\u0631\u064A\u062E \u0639\u0634\u0627\u0646 \u064A\u0641\u0636\u0644\u0648\u0627 \u0645\u0639 \u0627\u0644\u0642\u0636\u064A\u0629." }) : null
+      preview && !preview.ok ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-ask-note qanun-appeal-no", children: preview.why }) : null,
+      v3.ok ? /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-appeal-result is-final", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-result-line", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("b", { children: v3.estimated ? "\u0627\u0644\u0645\u064A\u0639\u0627\u062F \u0627\u0644\u062A\u0642\u062F\u064A\u0631\u064A \u0627\u0644\u0645\u062D\u0641\u0648\u0638 \u0645\u0639 \u0627\u0644\u0642\u0636\u064A\u0629:" : "\u0627\u0644\u0645\u064A\u0639\u0627\u062F \u0627\u0644\u0645\u0639\u062A\u0645\u062F:" }),
+          " ",
+          v3.label,
+          " ",
+          v3.estimated ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: "qanun-est-tag", children: "\u062A\u0642\u062F\u064A\u0631\u064A" }) : null
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: v3.daysLeft !== void 0 && v3.daysLeft >= 0 && v3.daysLeft <= 7 ? "qanun-appeal-count is-near" : "qanun-appeal-count", children: v3.daysLeft !== void 0 && v3.daysLeft >= 0 ? `\u0641\u0627\u0636\u0644 ${v3.daysLeft} \u064A\u0648\u0645` : `\u0641\u0627\u062A \u0627\u0644\u0645\u064A\u0639\u0627\u062F \u0628\u0640 ${Math.abs(v3.daysLeft || 0)} \u064A\u0648\u0645` }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-ask-note", children: v3.basis }),
+        v3.estimated ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-ask-note qanun-appeal-no", children: "\u0627\u0644\u0645\u064A\u0639\u0627\u062F \u062F\u0647 \u0645\u0634 \u0628\u064A\u062A\u0635\u062F\u0651\u0631 \u0641\u064A \u0645\u0644\u0641 \u0627\u0644\u062A\u0642\u0648\u064A\u0645 (.ics) \u0643\u062A\u0646\u0628\u064A\u0647 \u0644\u062D\u062F \u0645\u0627 \u062A\u0643\u062A\u0628\u064A \u062A\u0627\u0631\u064A\u062E \u0625\u0639\u0644\u0627\u0646 \u0645\u0624\u0643\u062F \u0623\u0648 \u0627\u0644\u0645\u064A\u0639\u0627\u062F \u0627\u0644\u0646\u0647\u0627\u0626\u064A \u0641\u0648\u0642." }) : null
+      ] }) : v3.why ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-ask-note", children: v3.why }) : null,
+      preview && preview.ok && (kind !== c.judgmentKind || date !== c.judgmentDate) ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-ask-note", children: "\u0627\u0644\u0646\u0648\u0639 \u0648\u0627\u0644\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0644\u064A \u0641\u0648\u0642 \u0644\u0644\u0645\u0639\u0627\u064A\u0646\u0629 \u2014 \u0627\u0636\u063A\u0637\u064A \xAB\u062A\u0639\u062F\u064A\u0644\xBB \u0648\u0627\u062D\u0641\u0638\u064A\u0647\u0645 \u0645\u0639 \u0627\u0644\u0642\u0636\u064A\u0629 \u0639\u0634\u0627\u0646 \u0627\u0644\u062D\u0633\u0627\u0628 \u064A\u0641\u0636\u0644 \u0645\u0631\u0628\u0648\u0637 \u0628\u064A\u0647\u0627." }) : null
     ] });
   }
   function CaseDetail({ c, onBack, onEdit, onDelete, onLaw, onChange }) {
-    const [note, setNote] = import_react47.default.useState(c.notes);
-    const [refLaw, setRefLaw] = import_react47.default.useState(lawTexts[0].key);
-    const [refArt, setRefArt] = import_react47.default.useState("");
+    const [note, setNote] = import_react44.default.useState(c.notes);
+    const [refLaw, setRefLaw] = import_react44.default.useState(lawTexts[0].key);
+    const [refArt, setRefArt] = import_react44.default.useState("");
     const cal = gcalLink(c);
     const totalDocs = c.docs.reduce((s, d) => s + (d.dataUrl ? d.dataUrl.length : 0), 0);
+    const [links, setLinks] = import_react44.default.useState(() => loadCaseDocs().filter((d) => d.caseId === c.id));
+    const [ocrDocs] = import_react44.default.useState(() => {
+      try {
+        const raw = store.getItem("janet-ocr-v1");
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr.filter((d) => d.caseId === c.id) : [];
+      } catch {
+        return [];
+      }
+    });
     const addDoc = (e2) => {
       const f3 = e2.target.files && e2.target.files[0];
       if (!f3) return;
@@ -32469,73 +31893,73 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
           window.alert("\u0645\u0633\u0627\u062D\u0629 \u0627\u0644\u0645\u0633\u062A\u0646\u062F\u0627\u062A \u0627\u0645\u062A\u0644\u062A (2.5 \u0645\u064A\u062C\u0627). \u0627\u0645\u0633\u062D\u064A \u0645\u0633\u062A\u0646\u062F \u0642\u062F\u064A\u0645 \u0623\u0648 \u062E\u0632\u0651\u0646\u064A\u0647 \u0628\u0631\u0647.");
           return;
         }
-        onChange({ ...c, docs: [...c.docs, { id: uid4(), name: f3.name, size: f3.size, dataUrl }] });
+        onChange({ ...c, docs: [...c.docs, { id: uid3(), name: f3.name, size: f3.size, dataUrl }] });
       };
       r.readAsDataURL(f3);
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-ask", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-ask-row", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: onBack, children: "\u0631\u062C\u0648\u0639 \u0644\u0644\u0642\u0636\u0627\u064A\u0627" }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: onEdit, children: "\u062A\u0639\u062F\u064A\u0644" })
+    return /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-ask", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-ask-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: onBack, children: "\u0631\u062C\u0648\u0639 \u0644\u0644\u0642\u0636\u0627\u064A\u0627" }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: onEdit, children: "\u062A\u0639\u062F\u064A\u0644" })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-ask-head", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-ask-head", children: [
         c.number ? `\u0642\u0636\u064A\u0629 ${c.number}` : "\u0642\u0636\u064A\u0629 \u0628\u062F\u0648\u0646 \u0631\u0642\u0645",
         c.year ? ` \u0644\u0633\u0646\u0629 ${c.year}` : ""
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-case-meta", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("b", { children: "\u0627\u0644\u0645\u062D\u0643\u0645\u0629:" }),
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-case-meta", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("b", { children: "\u0627\u0644\u0645\u062D\u0643\u0645\u0629:" }),
           " ",
           c.court || "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F\u0629",
           c.circuit ? ` \u2014 ${c.circuit}` : ""
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("b", { children: "\u0627\u0644\u0623\u0637\u0631\u0627\u0641:" }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("b", { children: "\u0627\u0644\u0623\u0637\u0631\u0627\u0641:" }),
           " ",
           c.plaintiffs || "\u2014",
           " \u0636\u062F ",
           c.defendants || "\u2014"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("b", { children: "\u0627\u0644\u0646\u0648\u0639:" }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("b", { children: "\u0627\u0644\u0646\u0648\u0639:" }),
           " ",
           c.kind || "\u2014",
           " \xB7 ",
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("b", { children: "\u0627\u0644\u0645\u0648\u0643\u0644:" }),
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("b", { children: "\u0627\u0644\u0645\u0648\u0643\u0644:" }),
           " ",
           c.client || "\u2014"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("b", { children: "\u0623\u0648\u0644 \u062C\u0644\u0633\u0629:" }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("b", { children: "\u0623\u0648\u0644 \u062C\u0644\u0633\u0629:" }),
           " ",
-          arDate5(c.firstSession),
+          arDate4(c.firstSession),
           " \xB7 ",
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("b", { children: "\u0627\u0644\u062C\u0644\u0633\u0629 \u0627\u0644\u062C\u0627\u064A\u0629:" }),
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("b", { children: "\u0627\u0644\u062C\u0644\u0633\u0629 \u0627\u0644\u062C\u0627\u064A\u0629:" }),
           " ",
-          arDate5(c.nextSession)
+          arDate4(c.nextSession)
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("b", { children: "\u0627\u0644\u062D\u0627\u0644\u0629:" }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("b", { children: "\u0627\u0644\u062D\u0627\u0644\u0629:" }),
           " ",
           c.status
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(AppealBlock, { c }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(FeesBlock, { c, onChange }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-ask-row", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => downloadIcs(`\u0645\u0648\u0627\u0639\u064A\u062F-\u0642\u0636\u064A\u0629-${c.number || c.id}`, caseEvents(c)), children: "\u0623\u0636\u064A\u0641\u064A \u0645\u0648\u0627\u0639\u064A\u062F \u0627\u0644\u0642\u0636\u064A\u0629 \u0644\u0644\u062A\u0642\u0648\u064A\u0645 (.ics)" }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => downloadPrintHtml("\u0645\u0644\u0641 \u0627\u0644\u0642\u0636\u064A\u0629", caseDossier(c), "\u0645\u0644\u0641-\u0642\u0636\u064A\u0629-" + (c.number || c.id)), children: "\u0645\u0644\u0641 \u0627\u0644\u0642\u0636\u064A\u0629 (PDF \u0644\u0644\u0637\u0628\u0627\u0639\u0629)" })
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(AppealBlock, { c, onChange }),
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(FeesBlock, { c, onChange }),
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-ask-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => downloadIcs(`\u0645\u0648\u0627\u0639\u064A\u062F-\u0642\u0636\u064A\u0629-${c.number || c.id}`, caseEvents(c)), children: "\u0623\u0636\u064A\u0641\u064A \u0645\u0648\u0627\u0639\u064A\u062F \u0627\u0644\u0642\u0636\u064A\u0629 \u0644\u0644\u062A\u0642\u0648\u064A\u0645 (.ics)" }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => downloadPrintHtml("\u0645\u0644\u0641 \u0627\u0644\u0642\u0636\u064A\u0629", caseDossier(c), "\u0645\u0644\u0641-\u0642\u0636\u064A\u0629-" + (c.number || c.id)), children: "\u0645\u0644\u0641 \u0627\u0644\u0642\u0636\u064A\u0629 (PDF \u0644\u0644\u0637\u0628\u0627\u0639\u0629)" })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-ask-note", children: "\u0627\u0644\u0645\u0644\u0641 \u0628\u064A\u062A\u0641\u062A\u062D \u0641\u064A \u062A\u0642\u0648\u064A\u0645 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644\u060C \u0648\u0627\u0644\u062A\u0642\u0648\u064A\u0645 \u0647\u0648 \u0627\u0644\u0644\u064A \u0628\u064A\u0646\u0628\u0651\u0647: \u062A\u0646\u0628\u064A\u0647 \u0642\u0628\u0644 \u0627\u0644\u062C\u0644\u0633\u0629 \u0628\u064A\u0648\u0645\u064A\u0646\u060C \u0648\u0642\u0628\u0644 \u0622\u062E\u0631 \u0645\u064A\u0639\u0627\u062F \u0637\u0639\u0646 \u0628\u062E\u0645\u0633\u0629 \u0623\u064A\u0627\u0645. \u0627\u0644\u0645\u064A\u0639\u0627\u062F \u0646\u0641\u0633\u0647 \u0645\u062D\u0633\u0648\u0628 \u0645\u0646 \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629\u060C \u0648\u0627\u0644\u062A\u0642\u0648\u064A\u0645 \u0645\u0634 \u0628\u064A\u0639\u064A\u062F \u0627\u0644\u062D\u0633\u0627\u0628." }),
-      cal ? /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-ask-row", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("a", { className: "qanun-textbtn", href: cal, target: "_blank", rel: "noreferrer", children: "\u0623\u0636\u064A\u0641\u064A \u0627\u0644\u062C\u0644\u0633\u0629 \u0644\u0644\u062A\u0642\u0648\u064A\u0645" }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { className: "qanun-ask-note", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-ask-note", children: "\u0627\u0644\u0645\u0644\u0641 \u0628\u064A\u062A\u0641\u062A\u062D \u0641\u064A \u062A\u0642\u0648\u064A\u0645 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644\u060C \u0648\u0627\u0644\u062A\u0642\u0648\u064A\u0645 \u0647\u0648 \u0627\u0644\u0644\u064A \u0628\u064A\u0646\u0628\u0651\u0647: \u062A\u0646\u0628\u064A\u0647 \u0642\u0628\u0644 \u0627\u0644\u062C\u0644\u0633\u0629 \u0628\u064A\u0648\u0645\u064A\u0646\u060C \u0648\u0642\u0628\u0644 \u0622\u062E\u0631 \u0645\u064A\u0639\u0627\u062F \u0637\u0639\u0646 \u0628\u062E\u0645\u0633\u0629 \u0623\u064A\u0627\u0645. \u0627\u0644\u0645\u064A\u0639\u0627\u062F \u0646\u0641\u0633\u0647 \u0645\u062D\u0633\u0648\u0628 \u0645\u0646 \u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629\u060C \u0648\u0627\u0644\u062A\u0642\u0648\u064A\u0645 \u0645\u0634 \u0628\u064A\u0639\u064A\u062F \u0627\u0644\u062D\u0633\u0627\u0628." }),
+      cal ? /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-ask-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("a", { className: "qanun-textbtn", href: cal, target: "_blank", rel: "noreferrer", children: "\u0623\u0636\u064A\u0641\u064A \u0627\u0644\u062C\u0644\u0633\u0629 \u0644\u0644\u062A\u0642\u0648\u064A\u0645" }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("span", { className: "qanun-ask-note", children: [
           "\u0628\u062A\u0641\u062A\u062D \u0635\u0641\u062D\u0629 \u062D\u062F\u062B \u062C\u0648\u062C\u0644 \u0628\u062A\u0627\u0631\u064A\u062E ",
-          arDate5(c.nextSession),
+          arDate4(c.nextSession),
           " \u0627\u0644\u0633\u0627\u0639\u0629 10 \u0635 \u2014 \u062A\u0639\u062F\u0651\u0644\u064A \u0627\u0644\u0648\u0642\u062A \u0642\u0628\u0644 \u0627\u0644\u062D\u0641\u0638."
         ] })
-      ] }) : /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-ask-note", children: "\u062D\u062F\u062F\u064A \xAB\u0627\u0644\u062C\u0644\u0633\u0629 \u0627\u0644\u062C\u0627\u064A\u0629\xBB \u0627\u0644\u0623\u0648\u0644 \u0639\u0634\u0627\u0646 \u0632\u0631\u0627\u0631 \u0627\u0644\u062A\u0642\u0648\u064A\u0645 \u064A\u0634\u062A\u063A\u0644." }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Field, { label: "\u0645\u0644\u0627\u062D\u0638\u0627\u062A", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-ask-note", children: "\u062D\u062F\u062F\u064A \xAB\u0627\u0644\u062C\u0644\u0633\u0629 \u0627\u0644\u062C\u0627\u064A\u0629\xBB \u0627\u0644\u0623\u0648\u0644 \u0639\u0634\u0627\u0646 \u0632\u0631\u0627\u0631 \u0627\u0644\u062A\u0642\u0648\u064A\u0645 \u064A\u0634\u062A\u063A\u0644." }),
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Field, { label: "\u0645\u0644\u0627\u062D\u0638\u0627\u062A", children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(
         "textarea",
         {
           className: "qanun-ask-input qanun-textarea",
@@ -32547,51 +31971,92 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
           }
         }
       ) }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-ask-head qanun-sub", children: "\u0627\u0644\u0645\u0633\u062A\u0646\u062F\u0627\u062A" }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("label", { className: "qanun-textbtn qanun-file-label", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-ask-head qanun-sub", children: "\u0627\u0644\u0645\u0633\u062A\u0646\u062F\u0627\u062A" }),
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("label", { className: "qanun-textbtn qanun-file-label", children: [
         "\u0625\u0636\u0627\u0641\u0629 \u0645\u0633\u062A\u0646\u062F",
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("input", { type: "file", onChange: addDoc })
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("input", { type: "file", onChange: addDoc })
       ] }),
-      c.docs.length ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-naqd-list", children: c.docs.map((d) => /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-naqd-item", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-naqd-title", children: d.name }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-hit-meta", children: [
+      c.docs.length ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-naqd-list", children: c.docs.map((d) => /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-naqd-item", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-naqd-title", children: d.name }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-hit-meta", children: [
           Math.round(d.size / 1024),
           " \u0643\u064A\u0644\u0648\u0628\u0627\u064A\u062A"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-ask-row", children: [
-          d.dataUrl ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("a", { className: "qanun-textbtn is-back", href: d.dataUrl, download: d.name, children: "\u062A\u0646\u0632\u064A\u0644" }) : null,
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => onChange({ ...c, docs: c.docs.filter((x2) => x2.id !== d.id) }), children: "\u0645\u0633\u062D" })
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-ask-row", children: [
+          d.dataUrl ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("a", { className: "qanun-textbtn is-back", href: d.dataUrl, download: d.name, children: "\u062A\u0646\u0632\u064A\u0644" }) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => onChange({ ...c, docs: c.docs.filter((x2) => x2.id !== d.id) }), children: "\u0645\u0633\u062D" })
         ] })
-      ] }, d.id)) }) : /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-ask-note", children: "\u0645\u0641\u064A\u0634 \u0645\u0633\u062A\u0646\u062F\u0627\u062A. \u0628\u062A\u062A\u062E\u0632\u0646 \u062C\u0648\u0647 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0642\u0636\u064A\u0629 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 (\u062D\u062F 700 \u0643\u064A\u0644\u0648\u0628\u0627\u064A\u062A \u0644\u0644\u0645\u0644\u0641\u060C 2.5 \u0645\u064A\u062C\u0627 \u0644\u0644\u0643\u0644)." }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-ask-head qanun-sub", children: "\u0645\u0648\u0627\u062F \u0642\u0627\u0646\u0648\u0646\u064A\u0629 \u0645\u0631\u062A\u0628\u0637\u0629" }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-ask-row", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("select", { className: "qanun-ask-input", value: refLaw, onChange: (e2) => setRefLaw(e2.target.value), children: lawTexts.map((t) => /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("option", { value: t.key, children: t.name }, t.key)) }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("input", { className: "qanun-ask-input qanun-art-input", value: refArt, onChange: (e2) => setRefArt(e2.target.value), placeholder: "\u0631\u0642\u0645 \u0627\u0644\u0645\u0627\u062F\u0629", inputMode: "numeric" }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => {
+      ] }, d.id)) }) : /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-ask-note", children: "\u0645\u0641\u064A\u0634 \u0645\u0644\u0641\u0627\u062A \u0645\u0631\u0641\u0648\u0639\u0629. \u0628\u062A\u062A\u062E\u0632\u0646 \u062C\u0648\u0647 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0642\u0636\u064A\u0629 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 (\u062D\u062F 700 \u0643\u064A\u0644\u0648\u0628\u0627\u064A\u062A \u0644\u0644\u0645\u0644\u0641\u060C 2.5 \u0645\u064A\u062C\u0627 \u0644\u0644\u0643\u0644)." }),
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-ask-head qanun-sub", children: "\u0645\u0633\u062A\u0646\u062F\u0627\u062A \u0645\u0631\u0628\u0648\u0637\u0629 \u0628\u0627\u0644\u0642\u0636\u064A\u0629" }),
+      ocrDocs.length || links.length ? /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-naqd-list", children: [
+        ocrDocs.map((d) => /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-naqd-item", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-naqd-title", children: [
+            d.title,
+            " ",
+            /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: "qanun-est-tag", children: "\u0645\u0646 \u0642\u0631\u0627\u0621\u0629 \u0645\u0633\u062A\u0646\u062F" })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-hit-meta", children: [
+            d.when,
+            " \xB7 ",
+            d.text.length,
+            " \u062D\u0631\u0641 \xB7 \u0646\u0635 \u0645\u0642\u0631\u0648\u0621 \u0622\u0644\u064A\u064B\u0627"
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("details", { className: "qanun-cite-full", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("summary", { children: "\u0627\u0644\u0646\u0635" }),
+            /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-lawtext-para qanun-ocr-text", children: d.text })
+          ] })
+        ] }, "o" + d.id)),
+        links.map((d) => /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-naqd-item", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-naqd-title", children: [
+            d.title,
+            " ",
+            /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: "qanun-est-tag", children: d.kind })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-hit-meta", children: [
+            d.when,
+            " \xB7 \u0645\u062D\u0641\u0648\u0638 \u0645\u0646 \xAB",
+            d.source === "memo" ? "\u0645\u0648\u0644\u0651\u062F \u0627\u0644\u0645\u0630\u0643\u0631\u0627\u062A" : "\u062A\u062D\u0631\u064A\u0631 \u0645\u0633\u062A\u0646\u062F",
+            "\xBB"
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("details", { className: "qanun-cite-full", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("summary", { children: "\u0627\u0644\u0646\u0635" }),
+            /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-lawtext-para qanun-ocr-text", children: d.text })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-ask-row", children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => {
+            removeCaseDoc(d.id);
+            setLinks(loadCaseDocs().filter((x2) => x2.caseId === c.id));
+          }, children: "\u0627\u0645\u0633\u062D\u064A \u0627\u0644\u0631\u0628\u0637" }) })
+        ] }, d.id))
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-ask-note", children: "\u0645\u0641\u064A\u0634 \u0645\u0633\u062A\u0646\u062F\u0627\u062A \u0645\u0631\u0628\u0648\u0637\u0629. \u0627\u0631\u0628\u0637\u064A \u0645\u0633\u062A\u0646\u062F \u0645\u0646 \xAB\u0642\u0631\u0627\u0621\u0629 \u0645\u0633\u062A\u0646\u062F\xBB \u0623\u0648 \u0627\u062D\u0641\u0638\u064A \u0645\u0633\u0648\u062F\u0629 \u0645\u0646 \xAB\u062A\u062D\u0631\u064A\u0631 \u0645\u0633\u062A\u0646\u062F\xBB \u0623\u0648 \xAB\u0645\u0648\u0644\u0651\u062F \u0627\u0644\u0645\u0630\u0643\u0631\u0627\u062A\xBB \u0648\u0627\u062E\u062A\u0627\u0631\u064A \u0627\u0644\u0642\u0636\u064A\u0629 \u062F\u064A." }),
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-ask-head qanun-sub", children: "\u0645\u0648\u0627\u062F \u0642\u0627\u0646\u0648\u0646\u064A\u0629 \u0645\u0631\u062A\u0628\u0637\u0629" }),
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-ask-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("select", { className: "qanun-ask-input", value: refLaw, onChange: (e2) => setRefLaw(e2.target.value), children: lawTexts.map((t) => /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("option", { value: t.key, children: t.name }, t.key)) }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("input", { className: "qanun-ask-input qanun-art-input", value: refArt, onChange: (e2) => setRefArt(e2.target.value), placeholder: "\u0631\u0642\u0645 \u0627\u0644\u0645\u0627\u062F\u0629", inputMode: "numeric" }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => {
           const n = Number(refArt);
           if (!n) return;
           onChange({ ...c, refs: [...c.refs.filter((r) => !(r.lawKey === refLaw && r.article === n)), { lawKey: refLaw, article: n }] });
           setRefArt("");
         }, children: "\u0625\u0636\u0627\u0641\u0629" })
       ] }),
-      c.refs.length ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-naqd-list", children: c.refs.map((r) => {
+      c.refs.length ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-naqd-list", children: c.refs.map((r) => {
         const t = findLawTextByKey(r.lawKey);
-        return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-naqd-item", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-naqd-title", children: [
+        return /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-naqd-item", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-naqd-title", children: [
             t ? t.name : r.lawKey,
             " \u2014 \u0627\u0644\u0645\u0627\u062F\u0629 ",
             r.article
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-ask-row", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => onLaw(r.lawKey, r.article), children: "\u0627\u0641\u062A\u062D\u064A \u0627\u0644\u0645\u0627\u062F\u0629" }),
-            /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => onChange({ ...c, refs: c.refs.filter((x2) => !(x2.lawKey === r.lawKey && x2.article === r.article)) }), children: "\u0645\u0633\u062D" })
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-ask-row", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => onLaw(r.lawKey, r.article), children: "\u0627\u0641\u062A\u062D\u064A \u0627\u0644\u0645\u0627\u062F\u0629" }),
+            /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => onChange({ ...c, refs: c.refs.filter((x2) => !(x2.lawKey === r.lawKey && x2.article === r.article)) }), children: "\u0645\u0633\u062D" })
           ] })
         ] }, r.lawKey + r.article);
-      }) }) : /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-ask-note", children: "\u0645\u0641\u064A\u0634 \u0645\u0648\u0627\u062F \u0645\u0631\u062A\u0628\u0637\u0629. \u0627\u0644\u0631\u0628\u0637 \u0628\u064A\u0641\u062A\u062D \u0646\u0635 \u0627\u0644\u0645\u0627\u062F\u0629 \u0645\u0646 \u0627\u0644\u0646\u0635\u0648\u0635 \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629 \u062C\u0648\u0647 \u0627\u0644\u0635\u0641\u062D\u0629." }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-ask-row", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => {
+      }) }) : /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-ask-note", children: "\u0645\u0641\u064A\u0634 \u0645\u0648\u0627\u062F \u0645\u0631\u062A\u0628\u0637\u0629. \u0627\u0644\u0631\u0628\u0637 \u0628\u064A\u0641\u062A\u062D \u0646\u0635 \u0627\u0644\u0645\u0627\u062F\u0629 \u0645\u0646 \u0627\u0644\u0646\u0635\u0648\u0635 \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629 \u062C\u0648\u0647 \u0627\u0644\u0635\u0641\u062D\u0629." }),
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-ask-row", children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => {
         if (window.confirm("\u062A\u0623\u0643\u064A\u062F \u0645\u0633\u062D \u0627\u0644\u0642\u0636\u064A\u0629\u061F")) onDelete();
       }, children: "\u0645\u0633\u062D \u0627\u0644\u0642\u0636\u064A\u0629" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Zo, { children: "\u0627\u0644\u0642\u0636\u064A\u0629 \u062F\u064A \u0645\u062D\u0641\u0648\u0638\u0629 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647 \u0628\u0633. \u0644\u0648 \u0645\u0633\u062D\u062A\u064A \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0647\u062A\u0636\u064A\u0639 \u2014 \u0627\u0639\u0645\u0644\u064A \xAB\u062A\u0635\u062F\u064A\u0631\xBB \u0645\u0646 \u062A\u0627\u0628 \u0642\u0636\u0627\u064A\u0627\u064A \u0645\u0646 \u0648\u0642\u062A \u0644\u0644\u062A\u0627\u0646\u064A." })
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Zo, { children: "\u0627\u0644\u0642\u0636\u064A\u0629 \u062F\u064A \u0645\u062D\u0641\u0648\u0638\u0629 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647 \u0628\u0633. \u0644\u0648 \u0645\u0633\u062D\u062A\u064A \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0647\u062A\u0636\u064A\u0639 \u2014 \u0627\u0639\u0645\u0644\u064A \xAB\u062A\u0635\u062F\u064A\u0631\xBB \u0645\u0646 \u062A\u0627\u0628 \u0642\u0636\u0627\u064A\u0627\u064A \u0645\u0646 \u0648\u0642\u062A \u0644\u0644\u062A\u0627\u0646\u064A." })
     ] });
   }
   function CaseLawView({ text, article, onBack }) {
@@ -32599,22 +32064,805 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     const idx = blocks.findIndex((b) => b.h && new RegExp("(^|\\s)" + article + "$").test(b.h));
     const start = idx >= 0 ? idx : 0;
     const slice = blocks.slice(start, start + 6);
-    return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-ask", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-ask-row", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: onBack, children: "\u0631\u062C\u0648\u0639 \u0644\u0644\u0642\u0636\u064A\u0629" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-ask-head", children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-ask", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-ask-row", children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: onBack, children: "\u0631\u062C\u0648\u0639 \u0644\u0644\u0642\u0636\u064A\u0629" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-ask-head", children: [
         text.name,
         " \u2014 \u0627\u0644\u0645\u0627\u062F\u0629 ",
         article
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "qanun-ask-note", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "qanun-ask-note", children: [
         "\u0646\u0633\u062E\u0629 ",
         text.date,
         " \xB7 \u0627\u0644\u0645\u0635\u062F\u0631: ",
         text.source
       ] }),
-      idx >= 0 ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-lawtext-body", children: slice.map((b, i) => b.h ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-art-h", children: b.h }, i) : /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-art", children: b.t }, i)) }) : /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-ask-note", children: "\u0627\u0644\u0645\u0627\u062F\u0629 \u062F\u064A \u0645\u0634 \u0645\u0648\u062C\u0648\u062F\u0629 \u0641\u064A \u0627\u0644\u0646\u0635 \u0627\u0644\u0645\u062D\u0641\u0648\u0638 \u0639\u0646\u062F\u0646\u0627 \u2014 \u0627\u0641\u062A\u062D\u064A \u0646\u0635 \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0645\u0646 \u062A\u0627\u0628 \u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646." }),
-      text.coverage ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-lawtext-badge is-warn", children: text.coverage }) : null
+      idx >= 0 ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-lawtext-body", children: slice.map((b, i) => b.h ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-art-h", children: b.h }, i) : /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-art", children: b.t }, i)) }) : /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-ask-note", children: "\u0627\u0644\u0645\u0627\u062F\u0629 \u062F\u064A \u0645\u0634 \u0645\u0648\u062C\u0648\u062F\u0629 \u0641\u064A \u0627\u0644\u0646\u0635 \u0627\u0644\u0645\u062D\u0641\u0648\u0638 \u0639\u0646\u062F\u0646\u0627 \u2014 \u0627\u0641\u062A\u062D\u064A \u0646\u0635 \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0645\u0646 \u062A\u0627\u0628 \u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646." }),
+      text.coverage ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "qanun-lawtext-badge is-warn", children: text.coverage }) : null
     ] });
+  }
+
+  // src/calendar.tsx
+  var import_jsx_runtime43 = __toESM(require_jsx_runtime());
+  var MONTHS2 = ["\u064A\u0646\u0627\u064A\u0631", "\u0641\u0628\u0631\u0627\u064A\u0631", "\u0645\u0627\u0631\u0633", "\u0623\u0628\u0631\u064A\u0644", "\u0645\u0627\u064A\u0648", "\u064A\u0648\u0646\u064A\u0648", "\u064A\u0648\u0644\u064A\u0648", "\u0623\u063A\u0633\u0637\u0633", "\u0633\u0628\u062A\u0645\u0628\u0631", "\u0623\u0643\u062A\u0648\u0628\u0631", "\u0646\u0648\u0641\u0645\u0628\u0631", "\u062F\u064A\u0633\u0645\u0628\u0631"];
+  var WEEK = ["\u0627\u0644\u0633\u0628\u062A", "\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629"];
+  var AGENDA_KEY = "janet-agenda-notes-v1";
+  var CAL_URL = "https://calendar.google.com/";
+  function pad3(n) {
+    return n < 10 ? "0" + n : String(n);
+  }
+  function readList(key) {
+    try {
+      const raw = store.getItem(key);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  }
+  function str(v3) {
+    return typeof v3 === "string" ? v3 : "";
+  }
+  function ymd(iso2) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso2 || "");
+    if (!match) return null;
+    return { y: Number(match[1]), m: Number(match[2]), d: Number(match[3]) };
+  }
+  function iso(y, m, d) {
+    return `${y}-${pad3(m)}-${pad3(d)}`;
+  }
+  function dayCount(y, m) {
+    return new Date(Date.UTC(y, m, 0)).getUTCDate();
+  }
+  function arShort(isoDate) {
+    const p = ymd(isoDate);
+    if (!p) return "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F";
+    return `${p.d} ${MONTHS2[p.m - 1]} ${p.y}`;
+  }
+  function itemsOfMonth(y, m) {
+    const out = [];
+    const last = dayCount(y, m);
+    for (const c of readList("janet-cases-v1")) {
+      const s = ymd(str(c.nextSession));
+      if (!s || s.y !== y || s.m !== m) continue;
+      const num2 = str(c.number);
+      const yr2 = str(c.year);
+      const client = str(c.client);
+      out.push({
+        id: "case-" + str(c.id) + "-" + str(c.nextSession),
+        date: iso(y, m, s.d),
+        kind: "\u062C\u0644\u0633\u0629",
+        title: `\u062C\u0644\u0633\u0629 \u0642\u0636\u064A\u0629 ${num2}${yr2 ? " \u0644\u0633\u0646\u0629 " + yr2 : ""}`,
+        meta: [str(c.court), str(c.circuit), client ? "\u0627\u0644\u0645\u0648\u0643\u0644: " + client : "", str(c.status)].filter(Boolean).join(" \xB7 "),
+        to: "/cases"
+      });
+    }
+    const oblRaw = readList("janet-obligations-v1");
+    const oblRows = oblRaw.length ? oblRaw : obligationSeed();
+    for (const raw of readList("janet-cases-v1")) {
+      const v3 = appealView(raw);
+      if (!v3.ok || !v3.dateISO) continue;
+      const p2 = ymd(v3.dateISO);
+      if (!p2 || p2.y !== y || p2.m !== m) continue;
+      const num2 = str(raw.number);
+      const yr2 = str(raw.year);
+      out.push({
+        id: "appeal-" + str(raw.id) + "-" + v3.dateISO,
+        date: v3.dateISO,
+        kind: "\u0637\u0639\u0646",
+        title: (v3.estimated ? "\u0622\u062E\u0631 \u0645\u064A\u0639\u0627\u062F \u0637\u0639\u0646 (\u062A\u0642\u062F\u064A\u0631\u064A) \u2014 " : "\u0622\u062E\u0631 \u0645\u064A\u0639\u0627\u062F \u0637\u0639\u0646 (\u0645\u0639\u062A\u0645\u062F) \u2014 ") + `\u0642\u0636\u064A\u0629 ${num2}${yr2 ? " \u0644\u0633\u0646\u0629 " + yr2 : ""}`,
+        meta: v3.estimated ? "\u0645\u062D\u0633\u0648\u0628 \u0645\u0646 \u062A\u0627\u0631\u064A\u062E \u0627\u0644\u062D\u0643\u0645 \u2014 \u0631\u0627\u062C\u0639\u064A \u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0625\u0639\u0644\u0627\u0646 \u0642\u0628\u0644 \u0627\u0644\u0627\u0639\u062A\u0645\u0627\u062F" : v3.basis || "\u0645\u064A\u0639\u0627\u062F \u0645\u0639\u062A\u0645\u062F",
+        to: "/cases",
+        estimated: v3.estimated
+      });
+    }
+    for (const o of oblRows) {
+      const period = str(o.period) === "annual" ? "annual" : "monthly";
+      const dueMonth = Number(str(o.dueMonth)) || 0;
+      if (period === "annual" && dueMonth !== m) continue;
+      const day = Math.min(Math.max(Number(str(o.dueDay)) || 1, 1), last);
+      out.push({
+        id: "obl-" + str(o.id) + "-" + iso(y, m, day),
+        date: iso(y, m, day),
+        kind: "\u0627\u0644\u062A\u0632\u0627\u0645",
+        title: str(o.title),
+        meta: [period === "annual" ? "\u0633\u0646\u0648\u064A" : "\u0634\u0647\u0631\u064A", str(o.owner), str(o.law)].filter(Boolean).join(" \xB7 "),
+        to: "/obligations"
+      });
+    }
+    for (const k3 of readList("janet-contracts-v1")) {
+      const ends = ymd(str(k3.ends));
+      if (ends) {
+        if (ends.y === y && ends.m === m) {
+          out.push({
+            id: "ctr-end-" + str(k3.id) + "-" + str(k3.ends),
+            date: iso(y, m, ends.d),
+            kind: "\u0639\u0642\u062F",
+            title: `\u0627\u0646\u062A\u0647\u0627\u0621 \u0639\u0642\u062F \u2014 ${str(k3.party) || "\u0628\u062F\u0648\u0646 \u0637\u0631\u0641"}`,
+            meta: [str(k3.kind), str(k3.owner)].filter(Boolean).join(" \xB7 "),
+            to: "/contracts-log"
+          });
+        }
+        const notice = Math.max(Number(str(k3.noticeDays)) || 0, 0);
+        if (notice > 0) {
+          const d = new Date(Date.UTC(ends.y, ends.m - 1, ends.d));
+          d.setUTCDate(d.getUTCDate() - notice);
+          const nd = { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() };
+          if (nd.y === y && nd.m === m) {
+            out.push({
+              id: "ctr-notice-" + str(k3.id) + "-" + iso(nd.y, nd.m, nd.d),
+              date: iso(nd.y, nd.m, nd.d),
+              kind: "\u0639\u0642\u062F",
+              title: `\u0622\u062E\u0631 \u064A\u0648\u0645 \u0644\u0625\u0634\u0639\u0627\u0631 \u0639\u062F\u0645 \u0627\u0644\u062A\u062C\u062F\u064A\u062F \u2014 ${str(k3.party) || "\u0628\u062F\u0648\u0646 \u0637\u0631\u0641"}`,
+              meta: `\u0642\u0628\u0644 \u0627\u0644\u0627\u0646\u062A\u0647\u0627\u0621 \u0628\u0640${notice} \u064A\u0648\u0645\u064B\u0627 \xB7 ${str(k3.kind)}`,
+              to: "/contracts-log"
+            });
+          }
+        }
+      }
+    }
+    return out.sort((a, b) => a.date.localeCompare(b.date));
+  }
+  function kindClass(k3) {
+    if (k3 === "\u062C\u0644\u0633\u0629") return "is-hearing";
+    if (k3 === "\u0627\u0644\u062A\u0632\u0627\u0645") return "is-duty";
+    if (k3 === "\u0637\u0639\u0646") return "is-appeal";
+    return "is-contract";
+  }
+  function Calendar() {
+    const today2 = import_react45.default.useMemo(() => /* @__PURE__ */ new Date(), []);
+    const [cursor, setCursor] = import_react45.default.useState({ y: today2.getFullYear(), m: today2.getMonth() + 1 });
+    const [picked, setPicked] = import_react45.default.useState(today2.getDate());
+    const [showNotes, setShowNotes] = import_react45.default.useState(false);
+    const [notes, setNotes] = import_react45.default.useState(() => readList(AGENDA_KEY).filter((x2) => typeof x2 === "string"));
+    const [draft, setDraft] = import_react45.default.useState("");
+    const items = import_react45.default.useMemo(() => itemsOfMonth(cursor.y, cursor.m), [cursor]);
+    const byDay = import_react45.default.useMemo(() => {
+      const map = {};
+      for (const it3 of items) {
+        const p = ymd(it3.date);
+        if (!p) continue;
+        (map[p.d] = map[p.d] || []).push(it3);
+      }
+      return map;
+    }, [items]);
+    const hearings = items.filter((i) => i.kind === "\u062C\u0644\u0633\u0629").length;
+    const duties = items.filter((i) => i.kind === "\u0627\u0644\u062A\u0632\u0627\u0645").length;
+    const deals = items.filter((i) => i.kind === "\u0639\u0642\u062F").length;
+    const appeals = items.filter((i) => i.kind === "\u0637\u0639\u0646").length;
+    const appealsEst = items.filter((i) => i.kind === "\u0637\u0639\u0646" && i.estimated).length;
+    const isThisMonth = cursor.y === today2.getFullYear() && cursor.m === today2.getMonth() + 1;
+    const move = (delta) => {
+      setCursor((c) => {
+        const m = c.m + delta;
+        if (m < 1) return { y: c.y - 1, m: 12 };
+        if (m > 12) return { y: c.y + 1, m: 1 };
+        return { y: c.y, m };
+      });
+      setPicked(1);
+    };
+    const first = new Date(Date.UTC(cursor.y, cursor.m - 1, 1));
+    const lead = (first.getUTCDay() + 1) % 7;
+    const days = dayCount(cursor.y, cursor.m);
+    const cells = [...Array(lead).fill(null), ...Array.from({ length: days }, (_2, i) => i + 1)];
+    while (cells.length % 7 !== 0) cells.push(null);
+    const dayItems = byDay[picked] || [];
+    const exportMonth = () => {
+      const events = items.filter((it3) => !it3.estimated).map((it3) => ({
+        uid: it3.id,
+        title: it3.title,
+        dateISO: it3.date,
+        description: it3.meta,
+        alarmDaysBefore: it3.kind === "\u062C\u0644\u0633\u0629" ? 1 : 3,
+        sequence: 1
+      }));
+      if (events.length) downloadIcs(`\u0623\u062C\u0646\u062F\u0629-${cursor.y}-${pad3(cursor.m)}`, events);
+    };
+    const saveNotes = (next) => {
+      setNotes(next);
+      store.setItem(AGENDA_KEY, JSON.stringify(next));
+    };
+    return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)(import_jsx_runtime43.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Go, { title: "\u0634\u0627\u0634\u0629 \u0648\u0627\u062D\u062F\u0629 \u0644\u0644\u0634\u0647\u0631", tone: "note", children: "\u0627\u0644\u062A\u0642\u0648\u064A\u0645 \u062F\u0647 \u0628\u064A\u0642\u0631\u0623 \u0645\u0646 \u0627\u0644\u062A\u0627\u0628\u0627\u062A \u0627\u0644\u062A\u0627\u0646\u064A\u0629 \u0646\u0641\u0633\u0647\u0627: \u0627\u0644\u062C\u0644\u0633\u0627\u062A \u0645\u0646 \xAB\u0642\u0636\u0627\u064A\u0627\u064A\xBB\u060C \u0648\u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645\u0627\u062A \u0645\u0646 \xAB\u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645\u0627\u062A \u0627\u0644\u062F\u0648\u0631\u064A\u0629\xBB\u060C \u0648\u0627\u0644\u0645\u0648\u0627\u0639\u064A\u062F \u0645\u0646 \xAB\u0633\u062C\u0644 \u0627\u0644\u0639\u0642\u0648\u062F\xBB. \u0623\u064A \u062A\u0639\u062F\u064A\u0644 \u062A\u0639\u0645\u0644\u064A\u0647 \u0647\u0646\u0627\u0643 \u0628\u064A\u0638\u0647\u0631 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0637\u0648\u0644 \u2014 \u0645\u0641\u064A\u0634 \u0625\u062F\u062E\u0627\u0644 \u0645\u0643\u0631\u0631 \u0647\u0646\u0627." }),
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)(Vo, { label: `${MONTHS2[cursor.m - 1]} ${cursor.y}`, heading: "\u0627\u0644\u0634\u0647\u0631 \u062F\u0647 \u0641\u064A\u0647 \u0625\u064A\u0647", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-cal-bar", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => move(-1), "aria-label": "\u0627\u0644\u0634\u0647\u0631 \u0627\u0644\u0633\u0627\u0628\u0642", children: "\u2039 \u0627\u0644\u0633\u0627\u0628\u0642" }),
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-cal-month", children: [
+            MONTHS2[cursor.m - 1],
+            " ",
+            cursor.y
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => move(1), "aria-label": "\u0627\u0644\u0634\u0647\u0631 \u0627\u0644\u062A\u0627\u0644\u064A", children: "\u0627\u0644\u062A\u0627\u0644\u064A \u203A" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "qanun-cal-sum", children: items.length ? `${items.length} \u0628\u0646\u062F \u0641\u064A ${MONTHS2[cursor.m - 1]}: ${hearings} \u062C\u0644\u0633\u0629 \xB7 ${duties} \u0627\u0644\u062A\u0632\u0627\u0645 \xB7 ${deals} \u0645\u0648\u0639\u062F \u0639\u0642\u062F${appeals ? ` \xB7 ${appeals} \u0645\u064A\u0639\u0627\u062F \u0637\u0639\u0646${appealsEst ? ` (${appealsEst} \u062A\u0642\u062F\u064A\u0631\u064A)` : ""}` : ""}` : `\u0645\u0641\u064A\u0634 \u0623\u064A \u0628\u0646\u062F \u0641\u064A ${MONTHS2[cursor.m - 1]} \u2014 \u0644\u0627 \u062C\u0644\u0633\u0627\u062A \u0648\u0644\u0627 \u0627\u0644\u062A\u0632\u0627\u0645\u0627\u062A \u0648\u0644\u0627 \u0645\u0648\u0627\u0639\u064A\u062F \u0639\u0642\u0648\u062F.` }),
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-cal-grid", role: "grid", "aria-label": `\u062A\u0642\u0648\u064A\u0645 ${MONTHS2[cursor.m - 1]} ${cursor.y}`, children: [
+          WEEK.map((w2) => /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "qanun-cal-wd", children: w2 }, w2)),
+          cells.map((d, i) => {
+            if (d === null) return /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "qanun-cal-cell is-empty" }, "e" + i);
+            const list = byDay[d] || [];
+            const isToday = isThisMonth && d === today2.getDate();
+            const cls = ["qanun-cal-cell"];
+            if (list.length) cls.push("has-items");
+            if (d === picked) cls.push("is-picked");
+            if (isToday) cls.push("is-today");
+            return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("button", { type: "button", className: cls.join(" "), onClick: () => setPicked(d), "aria-label": `${d} ${MONTHS2[cursor.m - 1]}`, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "qanun-cal-num", children: d }),
+              list.length ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "qanun-cal-dots", children: list.slice(0, 3).map((it3, j) => /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("i", { className: kindClass(it3.kind) }, j)) }) : null
+            ] }, d);
+          })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-cal-legend", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("i", { className: "is-hearing" }),
+            " \u062C\u0644\u0633\u0629"
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("i", { className: "is-duty" }),
+            " \u0627\u0644\u062A\u0632\u0627\u0645"
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("i", { className: "is-contract" }),
+            " \u0639\u0642\u062F"
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("i", { className: "is-appeal" }),
+            " \u0645\u064A\u0639\u0627\u062F \u0637\u0639\u0646"
+          ] })
+        ] }),
+        items.length ? /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-ask-row", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: exportMonth, children: "\u0646\u0632\u0651\u0644\u064A \u0627\u0644\u0634\u0647\u0631 \u0643\u0645\u0644\u0641 \u062A\u0642\u0648\u064A\u0645 (.ics)" }),
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "qanun-ask-note", children: "\u0628\u064A\u062A\u062D\u0641\u0638 \u0641\u064A \u062A\u0642\u0648\u064A\u0645 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 \u0628\u062A\u0646\u0628\u064A\u0647 \u0642\u0628\u0644 \u0627\u0644\u062C\u0644\u0633\u0629 \u0628\u064A\u0648\u0645 \u0648\u0642\u0628\u0644 \u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645 \u0648\u0627\u0644\u0639\u0642\u062F \u0628\u062B\u0644\u0627\u062B\u0629 \u0623\u064A\u0627\u0645. \u0645\u0648\u0627\u0639\u064A\u062F \u0627\u0644\u0637\u0639\u0646 \u0627\u0644\u062A\u0642\u062F\u064A\u0631\u064A\u0629 \u0645\u0634 \u0628\u062A\u062A\u0635\u062F\u0651\u0631 \u0647\u0646\u0627 \u2014 \u0644\u0627\u0632\u0645 \u062A\u062A\u0623\u0643\u062F \u0627\u0644\u0623\u0648\u0644 (\u062A\u0627\u0631\u064A\u062E \u0625\u0639\u0644\u0627\u0646 \u0645\u0624\u0643\u062F \u0623\u0648 \u0645\u064A\u0639\u0627\u062F \u062A\u0643\u062A\u0628\u064A\u0647 \u0628\u0625\u064A\u062F\u0643 \u0641\u064A \u0645\u0644\u0641 \u0627\u0644\u0642\u0636\u064A\u0629)." })
+        ] }) : null
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Vo, { label: `${picked} ${MONTHS2[cursor.m - 1]}`, heading: "\u0628\u0646\u0648\u062F \u0627\u0644\u064A\u0648\u0645 \u0627\u0644\u0645\u062E\u062A\u0627\u0631", children: dayItems.length ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "qanun-cal-list", children: dayItems.map((it3) => /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-cal-item " + kindClass(it3.kind), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-cal-item-top", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "qanun-cal-kind", children: it3.kind }),
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "qanun-cal-title", children: it3.title })
+        ] }),
+        it3.meta ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "qanun-cal-meta", children: it3.meta }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Link2, { to: it3.to, className: "qanun-cal-open", children: "\u0627\u0641\u062A\u062D\u064A \u0627\u0644\u062A\u0627\u0628 \u0627\u0644\u0645\u0633\u0624\u0648\u0644" })
+      ] }, it3.id)) }) : /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "qanun-ask-note", children: "\u0645\u0641\u064A\u0634 \u062D\u0627\u062C\u0629 \u0645\u0633\u062C\u0644\u0629 \u0641\u064A \u0627\u0644\u064A\u0648\u0645 \u062F\u0647. \u062F\u0648\u0633\u064A \u0639\u0644\u0649 \u064A\u0648\u0645 \u0641\u064A\u0647 \u0646\u0642\u0637\u0629 \u0639\u0634\u0627\u0646 \u062A\u0634\u0648\u0641\u064A \u0628\u0646\u0648\u062F\u0647." }) }),
+      items.length ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Vo, { label: "\u0643\u0644 \u0627\u0644\u0634\u0647\u0631", heading: `\u0628\u0646\u0648\u062F ${MONTHS2[cursor.m - 1]} \u0628\u0627\u0644\u062A\u0631\u062A\u064A\u0628`, children: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "qanun-cal-list", children: items.map((it3) => /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-cal-item " + kindClass(it3.kind), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-cal-item-top", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "qanun-cal-date", children: arShort(it3.date) }),
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "qanun-cal-kind", children: it3.kind }),
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "qanun-cal-title", children: it3.title })
+        ] }),
+        it3.meta ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "qanun-cal-meta", children: it3.meta }) : null
+      ] }, it3.id)) }) }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)(Vo, { label: "\u0645\u0644\u0627\u062D\u0638\u0627\u062A \u0633\u0631\u064A\u0639\u0629", heading: "\u0645\u0644\u0627\u062D\u0638\u0627\u062A \u0627\u0644\u0623\u062C\u0646\u062F\u0629", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-ask-row", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => setShowNotes((v3) => !v3), children: showNotes ? "\u0625\u062E\u0641\u0627\u0621 \u0627\u0644\u0645\u0644\u0627\u062D\u0638\u0627\u062A" : `\u0627\u0644\u0645\u0644\u0627\u062D\u0638\u0627\u062A (${notes.length})` }),
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("a", { className: "qanun-textbtn", href: CAL_URL, target: "_blank", rel: "noreferrer", children: "\u0627\u0641\u062A\u062D\u064A \u062A\u0642\u0648\u064A\u0645 \u062C\u0648\u062C\u0644" })
+        ] }),
+        showNotes ? /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)(import_jsx_runtime43.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-ask-row", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+              "input",
+              {
+                className: "qanun-ask-input",
+                type: "text",
+                value: draft,
+                onChange: (e2) => setDraft(e2.target.value),
+                onKeyDown: (e2) => {
+                  if (e2.key === "Enter" && draft.trim()) {
+                    saveNotes([draft.trim(), ...notes].slice(0, 200));
+                    setDraft("");
+                  }
+                },
+                placeholder: "\u0645\u062B\u0627\u0644: \u062C\u0644\u0633\u0629 \u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621 \u0661\u0660 \u0635 \u2014 \u0645\u062D\u0643\u0645\u0629 \u0627\u0644\u0623\u0633\u0631\u0629\u060C \u0627\u0644\u0642\u0636\u064A\u0629 \u0631\u0642\u0645 \u2026"
+              }
+            ),
+            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => {
+              if (!draft.trim()) return;
+              saveNotes([draft.trim(), ...notes].slice(0, 200));
+              setDraft("");
+            }, children: "\u0623\u0636\u064A\u0641\u064A" })
+          ] }),
+          notes.length ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "qanun-naqd-list", children: notes.map((n, i) => /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "qanun-naqd-item", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "qanun-naqd-title", children: n }),
+            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => saveNotes(notes.filter((_2, j) => j !== i)), children: "\u0627\u0645\u0633\u062D\u064A" })
+          ] }, i)) }) : /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "qanun-ask-note", children: "\u0645\u0641\u064A\u0634 \u0645\u0644\u0627\u062D\u0638\u0627\u062A \u0644\u0633\u0647." })
+        ] }) : /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Zo, { children: "\u0627\u0644\u0645\u0644\u0627\u062D\u0638\u0627\u062A \u0627\u0644\u0642\u062F\u064A\u0645\u0629 \u0645\u062D\u0641\u0648\u0638\u0629 \u0632\u064A \u0645\u0627 \u0647\u064A \u0641\u064A \u0646\u0641\u0633 \u0645\u0643\u0627\u0646\u0647\u0627 \u2014 \u0627\u0636\u063A\u0637\u064A \xAB\u0627\u0644\u0645\u0644\u0627\u062D\u0638\u0627\u062A\xBB \u062A\u0639\u0631\u0636\u064A\u0647\u0627." })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Zo, { children: "\u0627\u0644\u062A\u0642\u0648\u064A\u0645 \u0628\u064A\u0642\u0631\u0623 \u0645\u0646 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647 \u0628\u0633. \u0644\u0648 \u0641\u062A\u062D\u062A\u064A \u0627\u0644\u0645\u0646\u0635\u0629 \u0645\u0646 \u0645\u0648\u0628\u0627\u064A\u0644 \u062A\u0627\u0646\u064A\u060C \u0627\u0644\u062C\u0644\u0633\u0627\u062A \u0648\u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645\u0627\u062A \u0627\u0644\u0644\u064A \u0645\u062A\u0633\u062C\u0644\u0629 \u0647\u0646\u0627\u0643 \u0647\u064A \u0627\u0644\u0644\u064A \u0647\u062A\u0638\u0647\u0631." })
+    ] });
+  }
+
+  // src/clients.tsx
+  var import_react46 = __toESM(require_react());
+  var import_jsx_runtime44 = __toESM(require_jsx_runtime());
+  var KEY7 = "janet-clients-v1";
+  var CASES_KEY = "janet-cases-v1";
+  function load6() {
+    try {
+      const raw = store.getItem(KEY7);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  }
+  function persist5(list) {
+    store.setItem(KEY7, JSON.stringify(list));
+  }
+  function uid4(p) {
+    return p + Math.random().toString(36).slice(2, 9);
+  }
+  function today() {
+    const d = /* @__PURE__ */ new Date();
+    const p = (n) => n < 10 ? "0" + n : String(n);
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  }
+  function arDate5(iso2) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso2 || "");
+    if (!m) return "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F";
+    const months = ["\u064A\u0646\u0627\u064A\u0631", "\u0641\u0628\u0631\u0627\u064A\u0631", "\u0645\u0627\u0631\u0633", "\u0623\u0628\u0631\u064A\u0644", "\u0645\u0627\u064A\u0648", "\u064A\u0648\u0646\u064A\u0648", "\u064A\u0648\u0644\u064A\u0648", "\u0623\u063A\u0633\u0637\u0633", "\u0633\u0628\u062A\u0645\u0628\u0631", "\u0623\u0643\u062A\u0648\u0628\u0631", "\u0646\u0648\u0641\u0645\u0628\u0631", "\u062F\u064A\u0633\u0645\u0628\u0631"];
+    return `${Number(m[3])} ${months[Number(m[2]) - 1]} ${m[1]}`;
+  }
+  function money3(v3) {
+    try {
+      return new Intl.NumberFormat("ar-EG").format(Math.round(v3)) + " \u062C\u0646\u064A\u0647\u064B\u0627";
+    } catch {
+      return String(Math.round(v3));
+    }
+  }
+  function num(v3) {
+    return Number(String(v3).replace(/[^\d.]/g, "")) || 0;
+  }
+  function keyName(s) {
+    return (s || "").replace(/\s+/g, " ").trim();
+  }
+  function loadCases2() {
+    try {
+      const raw = store.getItem(CASES_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  }
+  var EMPTY6 = { id: "", name: "", phone: "", idNo: "", address: "", notes: "", poas: [], entries: [], updatedAt: "" };
+  function Clients() {
+    const canStore = import_react46.default.useMemo(() => storageAvailable(), []);
+    const [list, setList] = import_react46.default.useState(() => load6());
+    const [cases, setCases] = import_react46.default.useState(() => loadCases2());
+    const [q2, setQ] = import_react46.default.useState("");
+    const [draft, setDraft] = import_react46.default.useState(EMPTY6);
+    const [openId, setOpenId] = import_react46.default.useState("");
+    const [msg, setMsg] = import_react46.default.useState("");
+    const save3 = (next) => {
+      setList(next);
+      persist5(next);
+    };
+    const refreshCases = () => setCases(loadCases2());
+    const editing = draft.id ? draft : null;
+    const startNew = () => {
+      setDraft({ ...EMPTY6, id: uid4("cl") });
+      setMsg("");
+    };
+    const startEdit = (c) => {
+      setDraft({ ...c, poas: [...c.poas], entries: [...c.entries] });
+      setMsg("");
+    };
+    const cancel = () => {
+      setDraft(EMPTY6);
+      setMsg("");
+    };
+    const commit = () => {
+      if (!draft.name.trim()) {
+        setMsg("\u0627\u0633\u0645 \u0627\u0644\u0645\u0648\u0643\u0644 \u0645\u0637\u0644\u0648\u0628 \u2014 \u062F\u0647 \u0627\u0644\u0644\u064A \u0628\u064A\u0631\u0628\u0637 \u0627\u0644\u0633\u062C\u0644 \u0628\u0627\u0644\u0642\u0636\u0627\u064A\u0627.");
+        return;
+      }
+      const rec = { ...draft, name: keyName(draft.name), updatedAt: today() };
+      const exists = list.some((c) => c.id === rec.id);
+      const next = exists ? list.map((c) => c.id === rec.id ? rec : c) : [rec, ...list];
+      save3(next);
+      setDraft(EMPTY6);
+      setMsg(exists ? "\u0627\u062A\u062D\u062F\u0651\u062B\u062A \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u0648\u0643\u0644." : "\u0627\u062A\u0636\u0627\u0641 \u0627\u0644\u0645\u0648\u0643\u0644 \u0644\u0644\u0633\u062C\u0644.");
+      setOpenId(rec.id);
+    };
+    const remove = (id2) => {
+      save3(list.filter((c) => c.id !== id2));
+      if (openId === id2) setOpenId("");
+    };
+    const patch = (id2, fn) => save3(list.map((c) => c.id === id2 ? fn(c) : c));
+    const casesOf = (name) => cases.filter((c) => keyName(c.client) === keyName(name));
+    const feesOf = (name) => {
+      let agreed = 0;
+      let paid = 0;
+      for (const c of casesOf(name)) {
+        agreed += num(c.feesAgreed);
+        for (const p of c.feesPaid || []) paid += num(p.amount);
+      }
+      return { agreed, paid };
+    };
+    const needle = q2.trim();
+    const shown = needle ? list.filter((c) => (c.name + " " + c.phone + " " + c.idNo + " " + c.address + " " + c.notes).includes(needle)) : list;
+    const caseNames = Array.from(new Set(cases.map((c) => keyName(c.client)).filter(Boolean)));
+    const unregistered = caseNames.filter((n) => !list.some((c) => keyName(c.name) === n));
+    return /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)(import_jsx_runtime44.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(Go, { title: "\u0631\u0628\u0637 \u0628\u0627\u0644\u0642\u0636\u0627\u064A\u0627 \u0628\u0627\u0644\u0627\u0633\u0645", tone: "note", children: "\u0627\u0644\u0642\u0636\u064A\u0629 \u0628\u062A\u062A\u0631\u0628\u0637 \u0628\u0627\u0644\u0645\u0648\u0643\u0644 \u0644\u0645\u0627 \u0627\u0633\u0645\u0647 \u0641\u064A \u062A\u0627\u0628 \xAB\u0642\u0636\u0627\u064A\u0627\u064A\xBB \u064A\u0637\u0627\u0628\u0642 \u0627\u0633\u0645\u0647 \u0647\u0646\u0627. \u0644\u0648 \u0627\u0644\u0627\u0633\u0645 \u0645\u0643\u062A\u0648\u0628 \u0628\u0635\u064A\u063A\u0629 \u062A\u0627\u0646\u064A\u0629 \u0641\u064A \u0627\u0644\u0642\u0636\u064A\u0629\u060C \u0639\u062F\u0651\u0644\u064A \u0648\u0627\u062D\u062F \u0645\u0646\u0647\u0645 \u0644\u062D\u062F \u0645\u0627 \u064A\u062A\u0637\u0627\u0628\u0642\u0648\u0627 \u2014 \u0627\u0644\u0633\u062C\u0644 \u0628\u064A\u0642\u0648\u0644\u0643 \u0623\u0633\u0645\u0627\u0621 \u0627\u0644\u0642\u0636\u0627\u064A\u0627 \u0627\u0644\u0644\u064A \u0644\u0633\u0647 \u0645\u0634 \u0645\u062A\u0633\u062C\u0644\u0629 \u0647\u0646\u0627 \u062A\u062D\u062A." }),
+      !canStore ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("div", { className: "qanun-storage-warn qanun-inline-warn", children: storageNoteText() }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)(Vo, { label: `${list.length} \u0645\u0648\u0643\u0644\u064B\u0627`, heading: "\u0633\u062C\u0644 \u0627\u0644\u0645\u0648\u0643\u0644\u064A\u0646", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "qanun-ask-row", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("input", { className: "qanun-filter-input", type: "search", value: q2, onChange: (e2) => setQ(e2.target.value), placeholder: "\u0627\u0628\u062D\u062B \u0628\u0627\u0644\u0627\u0633\u0645 \u0623\u0648 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 \u0623\u0648 \u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0642\u0648\u0645\u064A", "aria-label": "\u0628\u062D\u062B \u0641\u064A \u0627\u0644\u0645\u0648\u0643\u0644\u064A\u0646" }),
+          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: startNew, children: "+ \u0645\u0648\u0643\u0644 \u062C\u062F\u064A\u062F" })
+        ] }),
+        draft.id ? /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "qanun-card-box qanun-client-form", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "qanun-form-grid", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("label", { className: "qanun-field", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "qanun-field-label", children: "\u0627\u0644\u0627\u0633\u0645" }),
+              /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("input", { className: "qanun-ask-input", value: draft.name, onChange: (e2) => setDraft({ ...draft, name: e2.target.value }), placeholder: "\u0627\u0644\u0627\u0633\u0645 \u0632\u064A \u0645\u0627 \u0647\u0648 \u0645\u0643\u062A\u0648\u0628 \u0641\u064A \u0627\u0644\u0642\u0636\u064A\u0629" })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("label", { className: "qanun-field", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "qanun-field-label", children: "\u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644" }),
+              /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("input", { className: "qanun-ask-input", inputMode: "tel", value: draft.phone, onChange: (e2) => setDraft({ ...draft, phone: e2.target.value }) })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("label", { className: "qanun-field", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "qanun-field-label", children: "\u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0642\u0648\u0645\u064A (\u0627\u062E\u062A\u064A\u0627\u0631\u064A)" }),
+              /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("input", { className: "qanun-ask-input", inputMode: "numeric", value: draft.idNo, onChange: (e2) => setDraft({ ...draft, idNo: e2.target.value }) })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("label", { className: "qanun-field", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "qanun-field-label", children: "\u0627\u0644\u0639\u0646\u0648\u0627\u0646 (\u0627\u062E\u062A\u064A\u0627\u0631\u064A)" }),
+              /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("input", { className: "qanun-ask-input", value: draft.address, onChange: (e2) => setDraft({ ...draft, address: e2.target.value }) })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("label", { className: "qanun-field", style: { gridColumn: "1 / -1" }, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "qanun-field-label", children: "\u0645\u0644\u0627\u062D\u0638\u0627\u062A" }),
+              /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("textarea", { className: "qanun-ask-input qanun-textarea", rows: 3, value: draft.notes, onChange: (e2) => setDraft({ ...draft, notes: e2.target.value }) })
+            ] })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "qanun-ask-row", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: commit, children: editing ? "\u0627\u062D\u0641\u0638\u064A \u0627\u0644\u062A\u0639\u062F\u064A\u0644" : "\u0623\u0636\u064A\u0641\u064A \u0627\u0644\u0645\u0648\u0643\u0644" }),
+            /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: cancel, children: "\u0625\u0644\u063A\u0627\u0621" })
+          ] }),
+          msg ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("div", { className: "qanun-ask-note", children: msg }) : null
+        ] }) : msg ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("div", { className: "qanun-ask-note", children: msg }) : null,
+        shown.length ? shown.map((c) => {
+          const open = openId === c.id;
+          const linked = casesOf(c.name);
+          const fees = feesOf(c.name);
+          const received = c.entries.filter((e2) => e2.dir === "\u0648\u0627\u0631\u062F").reduce((s, e2) => s + num(e2.amount), 0);
+          const spent = c.entries.filter((e2) => e2.dir === "\u0645\u0635\u0631\u0648\u0641").reduce((s, e2) => s + num(e2.amount), 0);
+          const balance = fees.agreed - fees.paid - received + spent;
+          return /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "qanun-client" + (open ? " is-open" : ""), children: [
+            /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("button", { type: "button", className: "qanun-client-head", onClick: () => setOpenId(open ? "" : c.id), "aria-expanded": open, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "qanun-client-name", children: c.name }),
+              /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("span", { className: "qanun-client-badges", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("i", { children: [
+                  linked.length,
+                  " \u0642\u0636\u064A\u0629"
+                ] }),
+                /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("i", { children: [
+                  c.poas.length,
+                  " \u062A\u0648\u0643\u064A\u0644"
+                ] }),
+                /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("i", { className: balance > 0 ? "is-due" : "", children: balance > 0 ? "\u0628\u0627\u0642\u064A " + money3(balance) : "\u0645\u0633\u062F\u062F" })
+              ] })
+            ] }),
+            open ? /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "qanun-client-body", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "qanun-client-facts", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("b", { children: "\u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644:" }),
+                  " ",
+                  /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("bdi", { children: c.phone || "\u063A\u064A\u0631 \u0645\u0633\u062C\u0644" })
+                ] }),
+                /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("b", { children: "\u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0642\u0648\u0645\u064A:" }),
+                  " ",
+                  /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("bdi", { children: c.idNo || "\u063A\u064A\u0631 \u0645\u0633\u062C\u0644" })
+                ] }),
+                /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("b", { children: "\u0627\u0644\u0639\u0646\u0648\u0627\u0646:" }),
+                  " ",
+                  c.address || "\u063A\u064A\u0631 \u0645\u0633\u062C\u0644"
+                ] }),
+                c.notes ? /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("b", { children: "\u0645\u0644\u0627\u062D\u0638\u0627\u062A:" }),
+                  " ",
+                  c.notes
+                ] }) : null
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "qanun-client-sec", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "qanun-client-sec-head", children: [
+                  "\u0627\u0644\u062A\u0648\u0643\u064A\u0644\u0627\u062A ",
+                  /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => patch(c.id, (x2) => ({ ...x2, poas: [...x2.poas, { id: uid4("p"), kind: "\u062A\u0648\u0643\u064A\u0644 \u062E\u0627\u0635", number: "", date: "", scope: "" }] })), children: "+ \u062A\u0648\u0643\u064A\u0644" })
+                ] }),
+                c.poas.length ? c.poas.map((p, i) => /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "qanun-client-row", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("select", { className: "qanun-ask-input", value: p.kind, onChange: (e2) => patch(c.id, (x2) => ({ ...x2, poas: x2.poas.map((y, j) => j === i ? { ...y, kind: e2.target.value } : y) })), children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("option", { children: "\u062A\u0648\u0643\u064A\u0644 \u062E\u0627\u0635" }),
+                    /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("option", { children: "\u062A\u0648\u0643\u064A\u0644 \u0639\u0627\u0645" }),
+                    /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("option", { children: "\u062A\u0648\u0643\u064A\u0644 \u0639\u0627\u0645 \u0641\u064A \u0627\u0644\u0642\u0636\u0627\u064A\u0627" }),
+                    /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("option", { children: "\u062A\u0648\u0643\u064A\u0644 \u0628\u0627\u0644\u0628\u064A\u0639" }),
+                    /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("option", { children: "\u062A\u0648\u0643\u064A\u0644 \u0625\u062F\u0627\u0631\u064A" })
+                  ] }),
+                  /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("input", { className: "qanun-ask-input", value: p.number, placeholder: "\u0631\u0642\u0645 \u0627\u0644\u062A\u0648\u0643\u064A\u0644 / \u0627\u0644\u062A\u0648\u062B\u064A\u0642", onChange: (e2) => patch(c.id, (x2) => ({ ...x2, poas: x2.poas.map((y, j) => j === i ? { ...y, number: e2.target.value } : y) })) }),
+                  /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("input", { className: "qanun-ask-input", type: "date", value: p.date, onChange: (e2) => patch(c.id, (x2) => ({ ...x2, poas: x2.poas.map((y, j) => j === i ? { ...y, date: e2.target.value } : y) })) }),
+                  /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("input", { className: "qanun-ask-input", value: p.scope, placeholder: "\u0646\u0637\u0627\u0642 \u0627\u0644\u062A\u0648\u0643\u064A\u0644", onChange: (e2) => patch(c.id, (x2) => ({ ...x2, poas: x2.poas.map((y, j) => j === i ? { ...y, scope: e2.target.value } : y) })) }),
+                  /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => patch(c.id, (x2) => ({ ...x2, poas: x2.poas.filter((y) => y.id !== p.id) })), children: "\u0627\u0645\u0633\u062D\u064A" })
+                ] }, p.id)) : /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("div", { className: "qanun-ask-note", children: "\u0645\u0641\u064A\u0634 \u062A\u0648\u0643\u064A\u0644\u0627\u062A \u0645\u0633\u062C\u0644\u0629." })
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "qanun-client-sec", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("div", { className: "qanun-client-sec-head", children: "\u0627\u0644\u0642\u0636\u0627\u064A\u0627 \u0627\u0644\u0645\u0631\u062A\u0628\u0637\u0629 \u0628\u0627\u0644\u0627\u0633\u0645" }),
+                linked.length ? linked.map((cs2) => /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "qanun-client-row is-case", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("span", { children: [
+                    "\u0642\u0636\u064A\u0629 ",
+                    cs2.number,
+                    cs2.year ? " \u0644\u0633\u0646\u0629 " + cs2.year : ""
+                  ] }),
+                  /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("span", { className: "qanun-cal-meta", children: [
+                    cs2.court,
+                    " \xB7 ",
+                    cs2.status
+                  ] }),
+                  /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { children: num(cs2.feesAgreed) ? "\u0623\u062A\u0639\u0627\u0628 " + money3(num(cs2.feesAgreed)) : "\u0623\u062A\u0639\u0627\u0628 \u063A\u064A\u0631 \u0645\u0633\u062C\u0644\u0629" })
+                ] }, cs2.id)) : /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("div", { className: "qanun-ask-note", children: "\u0645\u0641\u064A\u0634 \u0642\u0636\u064A\u0629 \u0628\u0627\u0644\u0627\u0633\u0645 \u062F\u0647 \u0641\u064A \xAB\u0642\u0636\u0627\u064A\u0627\u064A\xBB. \u0633\u062C\u0651\u0644\u064A \u0627\u0644\u0642\u0636\u064A\u0629 \u0647\u0646\u0627\u0643 \u0628\u0646\u0641\u0633 \u0627\u0644\u0627\u0633\u0645 \u0648\u0647\u062A\u0638\u0647\u0631 \u0647\u0646\u0627 \u0644\u0648\u062D\u062F\u0647\u0627." }),
+                /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("div", { className: "qanun-ask-row", children: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(Link2, { to: "/cases", className: "qanun-textbtn", children: "\u0627\u0641\u062A\u062D\u064A \u0642\u0636\u0627\u064A\u0627\u064A" }) })
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "qanun-client-sec", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "qanun-client-sec-head", children: [
+                  "\u0627\u0644\u062D\u0633\u0627\u0628\u0627\u062A ",
+                  /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => patch(c.id, (x2) => ({ ...x2, entries: [...x2.entries, { id: uid4("e"), date: today(), amount: "", note: "", dir: "\u0648\u0627\u0631\u062F" }] })), children: "+ \u062D\u0631\u0643\u0629" })
+                ] }),
+                /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "qanun-client-sum", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("span", { children: [
+                    "\u0623\u062A\u0639\u0627\u0628 \u0645\u062A\u0641\u0642 \u0639\u0644\u064A\u0647\u0627: ",
+                    /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("b", { children: money3(fees.agreed) })
+                  ] }),
+                  /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("span", { children: [
+                    "\u0645\u062F\u0641\u0648\u0639 \u0641\u064A \u0627\u0644\u0642\u0636\u0627\u064A\u0627: ",
+                    /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("b", { children: money3(fees.paid) })
+                  ] }),
+                  /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("span", { children: [
+                    "\u0648\u0627\u0631\u062F \u0625\u0636\u0627\u0641\u064A: ",
+                    /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("b", { children: money3(received) })
+                  ] }),
+                  /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("span", { children: [
+                    "\u0645\u0635\u0631\u0648\u0641 \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0643\u0644: ",
+                    /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("b", { children: money3(spent) })
+                  ] }),
+                  /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("span", { className: balance > 0 ? "qanun-due" : "", children: [
+                    "\u0627\u0644\u0628\u0627\u0642\u064A: ",
+                    /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("b", { children: money3(balance) })
+                  ] })
+                ] }),
+                c.entries.length ? c.entries.map((en2, i) => /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "qanun-client-row", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("input", { className: "qanun-ask-input", type: "date", value: en2.date, onChange: (e2) => patch(c.id, (x2) => ({ ...x2, entries: x2.entries.map((y, j) => j === i ? { ...y, date: e2.target.value } : y) })) }),
+                  /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("select", { className: "qanun-ask-input", value: en2.dir, onChange: (e2) => patch(c.id, (x2) => ({ ...x2, entries: x2.entries.map((y, j) => j === i ? { ...y, dir: e2.target.value } : y) })), children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("option", { value: "\u0648\u0627\u0631\u062F", children: "\u0648\u0627\u0631\u062F" }),
+                    /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("option", { value: "\u0645\u0635\u0631\u0648\u0641", children: "\u0645\u0635\u0631\u0648\u0641" })
+                  ] }),
+                  /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("input", { className: "qanun-ask-input", inputMode: "numeric", value: en2.amount, placeholder: "\u0627\u0644\u0645\u0628\u0644\u063A", onChange: (e2) => patch(c.id, (x2) => ({ ...x2, entries: x2.entries.map((y, j) => j === i ? { ...y, amount: e2.target.value } : y) })) }),
+                  /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("input", { className: "qanun-ask-input", value: en2.note, placeholder: "\u0627\u0644\u0628\u064A\u0627\u0646", onChange: (e2) => patch(c.id, (x2) => ({ ...x2, entries: x2.entries.map((y, j) => j === i ? { ...y, note: e2.target.value } : y) })) }),
+                  /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => patch(c.id, (x2) => ({ ...x2, entries: x2.entries.filter((y) => y.id !== en2.id) })), children: "\u0627\u0645\u0633\u062D\u064A" })
+                ] }, en2.id)) : null,
+                /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(Zo, { children: "\u0627\u0644\u0623\u062A\u0639\u0627\u0628 \u0627\u0644\u0645\u062A\u0641\u0642 \u0639\u0644\u064A\u0647\u0627 \u0648\u0627\u0644\u0645\u062F\u0641\u0648\u0639 \u0628\u064A\u064A\u062C\u0648\u0627 \u0645\u0646 \u062A\u0627\u0628 \xAB\u0642\u0636\u0627\u064A\u0627\u064A\xBB \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627\u060C \u0648\u0627\u0644\u062D\u0631\u0643\u0627\u062A \u0627\u0644\u0625\u0636\u0627\u0641\u064A\u0629 \u0628\u062A\u062A\u0633\u062C\u0644 \u0647\u0646\u0627 (\u0645\u0635\u0627\u0631\u064A\u0641\u060C \u062A\u062D\u0635\u064A\u0644\u060C \u0633\u062F\u0627\u062F \u062C\u0632\u0626\u064A)." })
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "qanun-ask-row", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => startEdit(c), children: "\u062A\u0639\u062F\u064A\u0644 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A" }),
+                /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => remove(c.id), children: "\u0627\u0645\u0633\u062D\u064A \u0627\u0644\u0645\u0648\u0643\u0644" }),
+                /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("span", { className: "qanun-cite-date", children: [
+                  "\u0622\u062E\u0631 \u062A\u062D\u062F\u064A\u062B: ",
+                  c.updatedAt ? arDate5(c.updatedAt) : "\u063A\u064A\u0631 \u0645\u0633\u062C\u0644"
+                ] })
+              ] })
+            ] }) : null
+          ] }, c.id);
+        }) : /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("div", { className: "qanun-ask-note", children: needle ? "\u0645\u0641\u064A\u0634 \u0645\u0648\u0643\u0644 \u0645\u0637\u0627\u0628\u0642 \u0644\u0644\u0628\u062D\u062B." : "\u0627\u0644\u0633\u062C\u0644 \u0641\u0627\u0636\u064A. \u0627\u0636\u063A\u0637\u064A \xAB+ \u0645\u0648\u0643\u0644 \u062C\u062F\u064A\u062F\xBB \u0648\u0633\u062C\u0651\u0644\u064A \u0623\u0648\u0644 \u0645\u0648\u0643\u0644." })
+      ] }),
+      unregistered.length ? /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)(Vo, { label: `${unregistered.length} \u0627\u0633\u0645\u064B\u0627`, heading: "\u0623\u0633\u0645\u0627\u0621 \u0641\u064A \u0627\u0644\u0642\u0636\u0627\u064A\u0627 \u0645\u0634 \u0645\u062A\u0633\u062C\u0644\u0629 \u0647\u0646\u0627", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("div", { className: "qanun-ask-note", children: "\u0627\u0644\u0623\u0633\u0645\u0627\u0621 \u062F\u064A \u0645\u062A\u0633\u062C\u0644\u0629 \u0643\u0645\u0648\u0643\u0644\u064A\u0646 \u0641\u064A \xAB\u0642\u0636\u0627\u064A\u0627\u064A\xBB \u0648\u0645\u0627\u0644\u0647\u0627\u0634 \u0633\u062C\u0644 \u0647\u0646\u0627. \u0627\u0636\u063A\u0637\u064A \u0627\u0644\u0627\u0633\u0645 \u0639\u0634\u0627\u0646 \u064A\u0628\u062F\u0623 \u0633\u062C\u0644 \u0628\u064A\u0647." }),
+        /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("div", { className: "qanun-filter-chips", children: unregistered.map((n) => /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("button", { type: "button", className: "qanun-chip", onClick: () => {
+          setDraft({ ...EMPTY6, id: uid4("cl"), name: n });
+          setMsg("");
+        }, children: n }, n)) })
+      ] }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(Zo, { children: "\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u062F\u064A \u0645\u062D\u0641\u0648\u0638\u0629 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647 \u0628\u0633 \u062C\u0648\u0647 \u0627\u0644\u0635\u0641\u062D\u0629\u060C \u0648\u0645\u0641\u064A\u0634 \u0631\u0641\u0639 \u0644\u0623\u064A \u0633\u064A\u0631\u0641\u0631 \u063A\u064A\u0631 \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629 \u0627\u0644\u0644\u064A \u0628\u062A\u062A\u0627\u062E\u062F \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643 \u0648\u0627\u0644\u062F\u0631\u0627\u064A\u0641 \u0628\u062D\u0633\u0627\u0628\u0643." })
+    ] });
+  }
+
+  // src/tts.tsx
+  var import_react47 = __toESM(require_react());
+  var import_jsx_runtime45 = __toESM(require_jsx_runtime());
+  var MAX_CHUNK = 180;
+  function splitChunks(text) {
+    const clean = (text || "").replace(/\s+/g, " ").trim();
+    if (!clean) return [];
+    const sentences = clean.split(/(?<=[.!؟?؛:])\s+/);
+    const out = [];
+    let cur = "";
+    for (const s of sentences) {
+      if ((cur + " " + s).trim().length <= MAX_CHUNK) {
+        cur = (cur + " " + s).trim();
+        continue;
+      }
+      if (cur) out.push(cur);
+      if (s.length <= MAX_CHUNK) {
+        cur = s;
+        continue;
+      }
+      let part = "";
+      for (const w2 of s.split(" ")) {
+        if ((part + " " + w2).trim().length <= MAX_CHUNK) part = (part + " " + w2).trim();
+        else {
+          if (part) out.push(part);
+          part = w2;
+        }
+      }
+      cur = part;
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
+  function pickVoice(voices) {
+    if (!voices || !voices.length) return null;
+    const ar2 = voices.filter((v3) => (v3.lang || "").toLowerCase().indexOf("ar") === 0);
+    if (!ar2.length) return null;
+    return ar2.find((v3) => /ar-eg/i.test(v3.lang)) || ar2[0];
+  }
+  function ListenButton({ text, label = "\u0627\u0633\u0645\u0639\u064A", compact }) {
+    const [playing, setPlaying] = import_react47.default.useState(false);
+    const [rate, setRate] = import_react47.default.useState(1);
+    const [msg, setMsg] = import_react47.default.useState("");
+    const idxRef = import_react47.default.useRef(0);
+    const chunksRef = import_react47.default.useRef([]);
+    const rateRef = import_react47.default.useRef(1);
+    const supported = typeof window !== "undefined" && "speechSynthesis" in window;
+    import_react47.default.useEffect(() => {
+      rateRef.current = rate;
+    }, [rate]);
+    import_react47.default.useEffect(() => () => {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+      }
+    }, []);
+    const stop = () => {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+      }
+      setPlaying(false);
+      idxRef.current = 0;
+    };
+    const speakFrom = (chunks, voice) => {
+      const i = idxRef.current;
+      if (i >= chunks.length) {
+        setPlaying(false);
+        idxRef.current = 0;
+        return;
+      }
+      const u = new SpeechSynthesisUtterance(chunks[i]);
+      u.voice = voice;
+      u.lang = voice.lang || "ar-EG";
+      u.rate = rateRef.current;
+      u.onend = () => {
+        idxRef.current = i + 1;
+        speakFrom(chunks, voice);
+      };
+      u.onerror = () => {
+        setPlaying(false);
+        setMsg("\u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0648\u0642\u0641\u062A \u2014 \u062C\u0631\u0651\u0628\u064A \u062A\u0627\u0646\u064A.");
+      };
+      try {
+        window.speechSynthesis.speak(u);
+      } catch {
+        setPlaying(false);
+        setMsg("\u0627\u0644\u062C\u0647\u0627\u0632 \u0645\u0634 \u0642\u0627\u062F\u0631 \u064A\u0634\u063A\u0651\u0644 \u0627\u0644\u0635\u0648\u062A.");
+      }
+    };
+    const start = () => {
+      if (!supported) {
+        setMsg("\u0627\u0644\u0645\u062A\u0635\u0641\u062D \u062F\u0647 \u0645\u0634 \u0628\u064A\u062F\u0639\u0645 \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0627\u0644\u0635\u0648\u062A\u064A\u0629.");
+        return;
+      }
+      const chunks = splitChunks(text);
+      if (!chunks.length) {
+        setMsg("\u0645\u0641\u064A\u0634 \u0646\u0635 \u064A\u062A\u0642\u0631\u0623 \u0647\u0646\u0627.");
+        return;
+      }
+      const synth = window.speechSynthesis;
+      const go2 = (voices2) => {
+        const voice = pickVoice(voices2);
+        if (!voice) {
+          setMsg("\u0627\u0644\u062C\u0647\u0627\u0632 \u0645\u0641\u064A\u0647\u0648\u0634 \u0635\u0648\u062A \u0639\u0631\u0628\u064A \u0645\u062B\u0628\u0651\u062A\u060C \u0641\u0645\u0634 \u0647\u064A\u0646\u0641\u0639 \u064A\u0642\u0631\u0627. \u0646\u0632\u0651\u0644\u064A \u0635\u0648\u062A \u0639\u0631\u0628\u064A \u0645\u0646 \u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0627\u0644\u062C\u0647\u0627\u0632 (\u0627\u0644\u0644\u063A\u0629 \u0648\u0627\u0644\u0646\u0637\u0642) \u0648\u062C\u0631\u0651\u0628\u064A \u062A\u0627\u0646\u064A.");
+          return;
+        }
+        setMsg("");
+        chunksRef.current = chunks;
+        idxRef.current = 0;
+        setPlaying(true);
+        try {
+          synth.cancel();
+        } catch {
+        }
+        speakFrom(chunks, voice);
+      };
+      const voices = synth.getVoices();
+      if (voices && voices.length) {
+        go2(voices);
+        return;
+      }
+      let done = false;
+      const onVoices = () => {
+        if (done) return;
+        done = true;
+        go2(synth.getVoices());
+      };
+      synth.addEventListener("voiceschanged", onVoices, { once: true });
+      setTimeout(() => {
+        if (!done) onVoices();
+      }, 700);
+    };
+    const toggle = () => {
+      if (playing) {
+        stop();
+        return;
+      }
+      start();
+    };
+    const changeRate = (r) => {
+      setRate(r);
+      rateRef.current = r;
+      if (playing) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch {
+        }
+        const synth = window.speechSynthesis;
+        const voice = pickVoice(synth.getVoices());
+        if (voice && chunksRef.current.length) setTimeout(() => speakFrom(chunksRef.current, voice), 60);
+      }
+    };
+    return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: compact ? "qanun-listen is-compact" : "qanun-listen", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: "qanun-textbtn is-back qanun-listen-btn", onClick: toggle, "aria-pressed": playing, children: playing ? "\u0648\u0642\u0641\u064A \u0627\u0644\u0642\u0631\u0627\u0621\u0629" : label }),
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-listen-rates", role: "group", "aria-label": "\u0633\u0631\u0639\u0629 \u0627\u0644\u0642\u0631\u0627\u0621\u0629", children: [0.75, 1, 1.25].map((r) => /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+        "button",
+        {
+          type: "button",
+          className: r === rate ? "qanun-rate is-on" : "qanun-rate",
+          "aria-pressed": r === rate,
+          onClick: () => changeRate(r),
+          children: r === 1 ? "\u0639\u0627\u062F\u064A" : String(r)
+        },
+        r
+      )) }),
+      msg ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "qanun-listen-note", children: msg }) : null
+    ] });
+  }
+
+  // src/photos/wasit-1.jpg
+  var wasit_1_default = "./assets/RKZ4XPCH.jpg";
+
+  // src/photos/wasit-2.jpg
+  var wasit_2_default = "./assets/NNALYSB7.jpg";
+
+  // src/photos/wasit-3.jpg
+  var wasit_3_default = "./assets/4O5XSXFH.jpg";
+
+  // src/booktexts.ts
+  var bookTexts = [
+    {
+      key: "\u0627\u0644\u0648\u0633\u064A\u0637 \u0641\u064A \u0634\u0631\u062D \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0627\u0644\u0645\u062F\u0646\u064A \u2014 \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0623\u0648\u0644: \u0646\u0638\u0631\u064A\u0629 \u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645 \u0628\u0648\u062C\u0647 \u0639\u0627\u0645 (\u0645\u0635\u0627\u062F\u0631 \u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645)",
+      title: "\u0627\u0644\u0648\u0633\u064A\u0637 \u0641\u064A \u0634\u0631\u062D \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0627\u0644\u0645\u062F\u0646\u064A \u2014 \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0623\u0648\u0644: \u0646\u0638\u0631\u064A\u0629 \u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645 \u0628\u0648\u062C\u0647 \u0639\u0627\u0645 (\u0645\u0635\u0627\u062F\u0631 \u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645)",
+      author: "\u0639\u0628\u062F \u0627\u0644\u0631\u0632\u0627\u0642 \u0623\u062D\u0645\u062F \u0627\u0644\u0633\u0646\u0647\u0648\u0631\u064A",
+      source: "\u0645\u0643\u062A\u0628\u0629 \u0627\u0644\u0625\u0633\u0643\u0646\u062F\u0631\u064A\u0629 \u2014 \u0646\u0633\u062E\u0629 \u0645\u0645\u0633\u0648\u062D\u0629 \u0639\u0644\u0649 \u0623\u0631\u0634\u064A\u0641 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A",
+      sourceUrl: "https://archive.org/details/9_20250410",
+      date: "\u0646\u0633\u062E\u0629 \u0645\u0645\u0633\u0648\u062D\u0629",
+      note: "\u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0644\u064A \u0639\u0646\u062F\u0646\u0627 \u0635\u0648\u0631 \u0645\u0645\u0633\u0648\u062D\u0629 \u0645\u0634 \u0646\u0635\u060C \u0641\u0645\u0641\u064A\u0634 \u0632\u0631\u0627\u0631 \u0633\u0645\u0627\u0639 \u0648\u0645\u0641\u064A\u0634 \u0628\u062D\u062B \u062C\u0648\u0647 \u0627\u0644\u0646\u0635. \u062A\u062D\u062A \u0635\u0648\u0631 \u0645\u0646 \u0623\u0648\u0644 \u0627\u0644\u0635\u0641\u062D\u0627\u062A \u0648\u0644\u064A\u0646\u0643 \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0643\u0627\u0645\u0644\u0629 (1336 \u0635\u0641\u062D\u0629). \u0627\u0644\u0645\u0624\u0644\u0641 \u062A\u0648\u0641\u064A 1971\u060C \u0641\u0627\u0644\u062D\u0642\u0648\u0642 \u0627\u0644\u0645\u0627\u0644\u064A\u0629 \u0627\u0646\u062A\u0647\u062A \u0641\u064A \u0645\u0635\u0631 \u0628\u0639\u062F 50 \u0633\u0646\u0629\u060C \u0648\u0627\u0644\u0645\u0635\u062F\u0631 \u0645\u0630\u0643\u0648\u0631.",
+      verified: false,
+      blocks: [],
+      pages: 1336,
+      preview: [wasit_1_default, wasit_2_default, wasit_3_default],
+      downloadUrl: "https://archive.org/download/9_20250410/1-%D9%86%D8%B8%D8%B1%D9%8A%D8%A9-%D8%A7%D9%84%D9%84%D8%AA%D8%B2%D8%A7%D9%85-%D8%A8%D9%88%D8%AC%D9%87-%D8%B9%D8%A7%D9%85-%D9%85%D8%B5%D8%A7%D8%AF%D8%B1-%D8%A7%D9%84%D8%A5%D9%84%D8%AA%D8%B2%D8%A7%D9%85%20(1).pdf",
+      textAvailable: false
+    }
+  ];
+  function findBookText(title) {
+    return bookTexts.find((b) => b.key === title || b.title === title);
+  }
+  function bookTextBody(bt3) {
+    return bt3.blocks.map((b) => b.t || b.h || "").filter(Boolean).join("\n");
   }
 
   // src/profile.tsx
@@ -32626,7 +32874,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 
   // src/profile.tsx
   var import_jsx_runtime46 = __toESM(require_jsx_runtime());
-  var KEY7 = "janet-profile-v1";
+  var KEY8 = "janet-profile-v1";
   var EMPTY7 = {
     name: "\u062C\u0627\u0646\u064A\u062A \u0631\u0624\u0648\u0641 \u0645\u0631\u0642\u0633 \u0628\u0637\u0631\u0633",
     title: "\u0645\u062D\u0627\u0645\u064A\u0629 \u0628\u0627\u0644\u0627\u0633\u062A\u0626\u0646\u0627\u0641 \u0627\u0644\u0639\u0627\u0644\u064A",
@@ -32642,7 +32890,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   };
   function load7() {
     try {
-      const raw = localStorage.getItem(KEY7);
+      const raw = localStorage.getItem(KEY8);
       if (!raw) return { ...EMPTY7 };
       return { ...EMPTY7, ...JSON.parse(raw) };
     } catch {
@@ -32651,7 +32899,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   }
   function save2(p) {
     try {
-      localStorage.setItem(KEY7, JSON.stringify(p));
+      localStorage.setItem(KEY8, JSON.stringify(p));
     } catch {
     }
   }
@@ -33767,4 +34015,4 @@ react-router/dist/development/index.mjs:
    *)
 */
 
-;(function(){try{var l=document.createElement("link");l.rel="stylesheet";l.href="app-app2.css?v=112";document.head.appendChild(l);}catch(e){}})();
+;(function(){try{var l=document.createElement("link");l.rel="stylesheet";l.href="app-app3.css?v=120";document.head.appendChild(l);}catch(e){}})();
