@@ -33766,3 +33766,5 @@ react-router/dist/development/index.mjs:
    * @license MIT
    *)
 */
+
+;(function(){try{var l=document.createElement("link");l.rel="stylesheet";l.href="app-app.css?v=110";document.head.appendChild(l);}catch(e){}})();
