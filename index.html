@@ -39,11 +39,11 @@
 <div id="root"></div>
 <script>
 (function () {
-  var SALT = "C13FI+zfc8wCvnYAqCy7NQ==";
-  var IV = "1TuVDLIGPzyEV4Ow";
-  var CT = "B6bp6b639+XqbujdSkonHeQRReqwYLF5z3yanRg=";
+  var SALT = "j8//EddZedmk0+aL9UAAtw==";
+  var IVTOK = "QlVxuPC9+W45N11e";
+  var CTTOK = "5W2F39Z8rd8beFIhcr9lc7PQVv9yXXQqecJuGCM=";
   var ITER = 250000;
-  var STORE = 'janet-gate-key-v1';
+  var STORE = 'janet-gate-key-v2';
   var started = false;
 
   function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
@@ -55,18 +55,34 @@
     });
   }
 
-  function tryKey(key) {
-    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(IV) }, key, b64(CT));
+  function verify(key) {
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(IVTOK) }, key, b64(CTTOK));
   }
 
-  function loadApp() {
-    if (started) return;
+  function loadApp(key, errBox) {
+    if (started) return Promise.resolve();
     started = true;
-    document.body.classList.add('unlocked');
-    var s = document.createElement('script');
-    s.type = 'module';
-    s.src = 'main-ef49fa99.js';
-    document.body.appendChild(s);
+    return fetch('main-ef49fa99.js', { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('bundle ' + r.status);
+      return r.arrayBuffer();
+    }).then(function (buf) {
+      var all = new Uint8Array(buf);
+      var iv = all.slice(0, 12);
+      var ct = all.slice(12);
+      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, ct);
+    }).then(function (pt) {
+      var blob = new Blob([pt], { type: 'text/javascript' });
+      var url = URL.createObjectURL(blob);
+      document.body.classList.add('unlocked');
+      var s = document.createElement('script');
+      s.src = url;
+      s.onload = function () { URL.revokeObjectURL(url); };
+      document.body.appendChild(s);
+    }).catch(function (e) {
+      started = false;
+      if (errBox) errBox.textContent = 'حصلت مشكلة في فتح اللوحة (' + (e && e.message ? e.message : 'خطأ') + '). حدّثي الصفحة وجرّبي تاني.';
+      document.body.classList.remove('unlocked');
+    });
   }
 
   function saveKey(key) {
@@ -79,12 +95,11 @@
     } catch (e) { return Promise.resolve(); }
   }
 
-  // لو الجهاز فاكر المفتاح، افتحي على طول
   try {
     var saved = localStorage.getItem(STORE);
     if (saved) {
       crypto.subtle.importKey('raw', b64(saved), 'AES-GCM', false, ['decrypt']).then(function (k) {
-        return tryKey(k).then(loadApp).catch(function () { localStorage.removeItem(STORE); });
+        return verify(k).then(function () { return loadApp(k, null); }).catch(function () { localStorage.removeItem(STORE); });
       }).catch(function () { localStorage.removeItem(STORE); });
     }
   } catch (e) {}
@@ -98,16 +113,19 @@
     go.disabled = true;
     go.textContent = 'بيفتح…';
     derive(pw).then(function (k) {
-      return tryKey(k).then(function () {
+      return verify(k).then(function () {
         var rm = document.getElementById('rm');
         var p = rm && rm.checked ? saveKey(k) : Promise.resolve();
-        return p.then(loadApp);
+        return p.then(function () { return loadApp(k, err); });
       });
     }).catch(function () {
       err.textContent = 'كلمة السر غلط. جرّبي تاني.';
       go.disabled = false;
       go.textContent = 'فتح اللوحة';
       var i = document.getElementById('pw'); if (i) { i.value = ''; i.focus(); }
+    }).then(function () {
+      go.disabled = false;
+      go.textContent = 'فتح اللوحة';
     });
   });
 })();
