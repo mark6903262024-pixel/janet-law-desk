@@ -64,27 +64,16 @@
   function loadApp(key, errBox) {
     if (started) return Promise.resolve();
     started = true;
-    return fetch('main-95d3070e.js?v=160').then(function (r) {
-      if (!r.ok) throw new Error('bundle ' + r.status);
-      return r.arrayBuffer();
-    }).then(function (buf) {
-      var all = new Uint8Array(buf);
-      var iv = all.slice(0, 12);
-      var ct = all.slice(12);
-      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, ct);
-    }).then(function (pt) {
-      var blob = new Blob([pt], { type: 'text/javascript' });
-      var url = URL.createObjectURL(blob);
-      document.body.classList.add('unlocked');
-      var s = document.createElement('script');
-      s.src = url;
-      s.onload = function () { URL.revokeObjectURL(url); };
-      document.body.appendChild(s);
-    }).catch(function (e) {
+    document.body.classList.add('unlocked');
+    var s = document.createElement('script');
+    s.src = 'main-182cc094.js?v=161';
+    s.onerror = function () {
       started = false;
-      if (errBox) errBox.textContent = 'حصلت مشكلة في فتح اللوحة (' + (e && e.message ? e.message : 'خطأ') + '). حدّثي الصفحة وجرّبي تاني.';
       document.body.classList.remove('unlocked');
-    });
+      if (errBox) errBox.textContent = 'حصلت مشكلة في فتح اللوحة. حدّثي الصفحة وجرّبي تاني.';
+    };
+    document.body.appendChild(s);
+    return Promise.resolve();
   }
 
   function saveKey(key) {
