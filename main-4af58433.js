@@ -16226,13 +16226,6 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       return { ok: false, restored: 0, message: "\u0627\u0644\u0645\u0644\u0641 \u0645\u0634 JSON \u0635\u0627\u0644\u062D." };
     }
   }
-  function isIosNotInstalled() {
-    const ua2 = navigator.userAgent || "";
-    const ios = /iPad|iPhone|iPod/.test(ua2);
-    if (!ios) return false;
-    const standalone2 = window.navigator.standalone;
-    return !standalone2;
-  }
   var IDB_NAME = "janet-backups";
   var IDB_STORE = "snapshots";
   var KEEP = 7;
@@ -16288,21 +16281,6 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       return { ok: false, day, reason: e2 && e2.message ? e2.message : "\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u0643\u062A\u0628 \u0627\u0644\u0646\u0633\u062E\u0629" };
     }
   }
-  async function lastAutoBackup() {
-    try {
-      const db = await idb();
-      const keys = await new Promise((resolve) => {
-        const r = db.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).getAllKeys();
-        r.onsuccess = () => resolve(r.result || []);
-        r.onerror = () => resolve([]);
-      });
-      db.close();
-      keys.sort();
-      return keys.length ? keys[keys.length - 1] : "";
-    } catch {
-      return "";
-    }
-  }
 
   // src/cloud.ts
   var CLOUD_URL = "https://janet-backup.mark6903262024.workers.dev";
@@ -16352,12 +16330,6 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     } catch {
       return { ok: false, googleLinked: false, lastBackupAt: "" };
     }
-  }
-  async function cloudAutoUpload() {
-    if (!cloudKey()) return null;
-    const last = lastCloudUpload();
-    if (last && last.slice(0, 10) === (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)) return null;
-    return cloudUpload();
   }
 
   // src/autosync.ts
@@ -18746,24 +18718,12 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     ] });
   }
   var MIRROR_URL = "https://mark6903262024-pixel.github.io/janet-law-desk/";
-  function BackupBar() {
+  function Settings() {
     const [msg, setMsg] = import_react49.default.useState("");
-    const [autoDay, setAutoDay] = import_react49.default.useState("");
-    const [ios, setIos] = import_react49.default.useState(false);
-    import_react49.default.useEffect(() => {
-      setIos(isIosNotInstalled());
-      runAutoBackup().then(async (r) => {
-        const last = await lastAutoBackup();
-        setAutoDay(last);
-        if (!r.ok) setMsg("\u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u062A\u0644\u0642\u0627\u0626\u064A\u0629 \u0645\u0634 \u0628\u062A\u062A\u0643\u062A\u0628: " + (r.reason || "\u0627\u0644\u062A\u062E\u0632\u064A\u0646 \u0645\u0642\u0641\u0648\u0644"));
-      });
-    }, []);
     const [ckey, setCkey] = import_react49.default.useState(() => cloudKey());
     const [ckeyInput, setCkeyInput] = import_react49.default.useState("");
     const [cloudMsg, setCloudMsg] = import_react49.default.useState("");
-    const [cloudBusy, setCloudBusy] = import_react49.default.useState(false);
     const [linked, setLinked] = import_react49.default.useState(null);
-    const [lastUp, setLastUp] = import_react49.default.useState(() => lastCloudUpload());
     import_react49.default.useEffect(() => {
       installAutoSync();
       if (!cloudKey()) {
@@ -18771,12 +18731,6 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         return;
       }
       cloudHealth().then((h2) => setLinked(h2.googleLinked));
-      cloudAutoUpload().then((r) => {
-        if (r) {
-          setCloudMsg(r.message);
-          if (r.ok) setLastUp(lastCloudUpload());
-        }
-      });
     }, []);
     const importFile = (file) => {
       if (!file) return;
@@ -18787,53 +18741,43 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       };
       r.readAsText(file);
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-backup", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-backup-text", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { children: "\u0646\u0633\u062E\u0629 \u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629 \u062A\u0644\u0642\u0627\u0626\u064A\u0629 \u064A\u0648\u0645\u064A\u0629" }),
-        " \u2014 \u0628\u062A\u062A\u0639\u0645\u0644 \u0644\u0648\u062D\u062F\u0647\u0627 \u0641\u064A \u0645\u062E\u0632\u0646 \u062A\u0627\u0646\u064A \u0639\u0644\u0649 \u0646\u0641\u0633 \u0627\u0644\u062C\u0647\u0627\u0632",
-        autoDay ? ` (\u0622\u062E\u0631 \u0646\u0633\u062E\u0629: ${autoDay})` : "",
-        "\u060C \u0648\u0628\u0646\u0633\u064A\u0628 \u0622\u062E\u0631 \u0667 \u0623\u064A\u0627\u0645. \u0627\u0644\u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0645\u0646 \u0645\u0644\u0641 \u0645\u062A\u0627\u062D \u0644\u0648 \u0627\u062D\u062A\u062C\u062A\u064A\u0647.",
-        ios ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "qanun-backup-ios", children: "\u0639\u0644\u0649 \u0627\u0644\u0622\u064A\u0641\u0648\u0646: \u0636\u064A\u0641\u064A \u0627\u0644\u0635\u0641\u062D\u0629 \u0644\u0644\u0634\u0627\u0634\u0629 \u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629 \u0645\u0646 Safari\u060C \u0644\u0623\u0646 \u0633\u0641\u0627\u0631\u064A \u0628\u064A\u0645\u0633\u062D \u062A\u062E\u0632\u064A\u0646 \u0627\u0644\u0645\u0648\u0627\u0642\u0639 \u0627\u0644\u0644\u064A \u0645\u0634 \u0645\u0636\u0627\u0641\u0629 \u0628\u0639\u062F \u0667 \u0623\u064A\u0627\u0645 \u0645\u0646 \u063A\u064A\u0631 \u0627\u0633\u062A\u062E\u062F\u0627\u0645." }) : null,
-        msg ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "qanun-backup-msg", children: msg }) : null
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-cloud", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-cloud-top", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { children: "\u0646\u0633\u062E\u0629 \u0639\u0644\u0649 Google Drive" }),
-          linked === true ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "qanun-cloud-ok", children: "\u0645\u0631\u0628\u0648\u0637" }) : null,
-          linked === false ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "qanun-cloud-off", children: "\u0645\u0634 \u0645\u0631\u0628\u0648\u0637" }) : null
-        ] }),
-        ckey ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-cloud-line", children: [
-          "\u0627\u0644\u0631\u0641\u0639 \u062A\u0644\u0642\u0627\u0626\u064A: \u0623\u064A \u062A\u0639\u062F\u064A\u0644 \u0641\u064A \u0628\u064A\u0627\u0646\u0627\u062A\u0643 \u0628\u064A\u062A\u0631\u0641\u0639 \u0644\u0648\u062D\u062F\u0647 \u0628\u0639\u062F \u062F\u0642\u064A\u0642\u062A\u064A\u0646 \u0645\u0646 \u0622\u062E\u0631 \u062A\u0639\u062F\u064A\u0644\u060C \u0648\u0628\u0646\u0633\u062E\u0629 \u0648\u0627\u062D\u062F\u0629 \u0643\u0644 \u0631\u0628\u0639 \u0633\u0627\u0639\u0629 \u0643\u062D\u062F \u0623\u0642\u0635\u0649 \u2014 \u0645\u0646 \u063A\u064A\u0631 \u0623\u064A \u0632\u0631\u0627\u0631.",
-          lastUp ? ` \u0622\u062E\u0631 \u0631\u0641\u0639: ${lastUp.slice(0, 10)} \u0627\u0644\u0633\u0627\u0639\u0629 ${lastUp.slice(11, 16)}` : ""
-        ] }) : /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-cloud-line", children: [
-          "\u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0628\u064A\u062A\u0643\u062A\u0628 \u0645\u0631\u0629 \u0648\u0627\u062D\u062F\u0629 \u0628\u0633 \u0648\u0628\u064A\u062A\u062D\u0641\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647.",
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("input", { className: "qanun-cloud-key", type: "password", placeholder: "\u0645\u0641\u062A\u0627\u062D \u0627\u0644\u0646\u0633\u062E \u0627\u0644\u0633\u062D\u0627\u0628\u064A", value: ckeyInput, onChange: (e2) => setCkeyInput(e2.currentTarget.value) })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-ask-row", children: [
-          ckey ? null : /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => {
-            setCloudKey(ckeyInput);
-            setCkey(ckeyInput.trim());
-            setCloudMsg("");
-            cloudHealth().then((h2) => setLinked(h2.googleLinked));
-          }, children: "\u062D\u0641\u0638 \u0627\u0644\u0645\u0641\u062A\u0627\u062D" }),
-          ckey ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => {
+    return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-settings", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Fo, { title: "\u0625\u0639\u062F\u0627\u062F\u0627\u062A", intro: "\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0645\u062A\u0642\u062F\u0645\u0629 \u2014 \u0645\u0634 \u0645\u062D\u062A\u0627\u062C\u0629 \u062A\u0641\u062A\u062D\u064A\u0647\u0627 \u0641\u064A \u0627\u0644\u0634\u063A\u0644 \u0627\u0644\u064A\u0648\u0645\u064A." }),
+      /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-card-box", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "qanun-ask-head", children: "\u0627\u0644\u0646\u0633\u062E \u0627\u0644\u0633\u062D\u0627\u0628\u064A" }),
+        ckey ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(import_jsx_runtime47.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "qanun-ask-note", children: "\u0645\u0631\u0628\u0648\u0637. \u0627\u0644\u0646\u0633\u062E \u0628\u064A\u062D\u0635\u0644 \u0641\u064A \u0627\u0644\u062E\u0644\u0641\u064A\u0629 \u0645\u0646 \u063A\u064A\u0631 \u0623\u064A \u0625\u0634\u0639\u0627\u0631." }),
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "qanun-ask-row", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: () => {
             setCloudKey("");
             setCkey("");
             setCkeyInput("");
             setCloudMsg("\u0627\u062A\u0645\u0633\u062D \u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0645\u0646 \u0627\u0644\u062C\u0647\u0627\u0632.");
             setLinked(null);
-          }, children: "\u0627\u0645\u0633\u062D\u064A \u0627\u0644\u0645\u0641\u062A\u0627\u062D" }) : null
+          }, children: "\u0627\u0645\u0633\u062D\u064A \u0627\u0644\u0645\u0641\u062A\u0627\u062D" }) })
+        ] }) : /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(import_jsx_runtime47.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "qanun-ask-note", children: "\u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0628\u064A\u062A\u0643\u062A\u0628 \u0645\u0631\u0629 \u0648\u0627\u062D\u062F\u0629 \u0628\u0633 \u0648\u0628\u064A\u062A\u062D\u0641\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647." }),
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("input", { className: "qanun-cloud-key", type: "password", placeholder: "\u0645\u0641\u062A\u0627\u062D \u0627\u0644\u0646\u0633\u062E \u0627\u0644\u0633\u062D\u0627\u0628\u064A", value: ckeyInput, onChange: (e2) => setCkeyInput(e2.currentTarget.value) }),
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "qanun-ask-row", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { type: "button", className: "qanun-textbtn", onClick: () => {
+            setCloudKey(ckeyInput);
+            setCkey(ckeyInput.trim());
+            setCloudMsg("");
+            cloudHealth().then((h2) => setLinked(h2.googleLinked));
+          }, children: "\u062D\u0641\u0638 \u0627\u0644\u0645\u0641\u062A\u0627\u062D" }) })
         ] }),
         cloudMsg ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "qanun-backup-msg", children: cloudMsg }) : null
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "qanun-ask-row", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("label", { className: "qanun-textbtn is-back qanun-file-label", children: [
-        "\u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0645\u0646 \u0646\u0633\u062E\u0629",
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("input", { type: "file", accept: "application/json,.json", onChange: (e2) => {
-          const f3 = e2.currentTarget.files && e2.currentTarget.files[0];
-          importFile(f3 || null);
-          e2.currentTarget.value = "";
-        } })
-      ] }) })
+      /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-card-box", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "qanun-ask-head", children: "\u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0645\u0646 \u0646\u0633\u062E\u0629" }),
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "qanun-ask-row", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("label", { className: "qanun-textbtn is-back qanun-file-label", children: [
+          "\u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0645\u0646 \u0645\u0644\u0641",
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("input", { type: "file", accept: "application/json,.json", onChange: (e2) => {
+            const f3 = e2.currentTarget.files && e2.currentTarget.files[0];
+            importFile(f3 || null);
+            e2.currentTarget.value = "";
+          } })
+        ] }) }),
+        msg ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "qanun-backup-msg", children: msg }) : null
+      ] })
     ] });
   }
   var lawSections = ["\u0627\u0644\u062F\u0633\u062A\u0648\u0631 \u0648\u0627\u0644\u0642\u0636\u0627\u0621", "\u0627\u0644\u0645\u062F\u0646\u064A \u0648\u0627\u0644\u062A\u062C\u0627\u0631\u064A", "\u0627\u0644\u062C\u0646\u0627\u0626\u064A", "\u0627\u0644\u0623\u0633\u0631\u0629", "\u0627\u0644\u0639\u0645\u0644 \u0648\u0627\u0644\u0636\u0631\u0627\u0626\u0628 \u0648\u0627\u0644\u062A\u0623\u0645\u064A\u0646", "\u0627\u0644\u0625\u064A\u062C\u0627\u0631"];
@@ -19368,6 +19312,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         return null;
       }
     }, []);
+    import_react49.default.useEffect(() => {
+      installAutoSync();
+      runAutoBackup().catch(() => {
+      });
+    }, []);
     return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(cu, { dir: "rtl", lang: "ar", children: [
       /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-hero", children: [
         /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-hero-text", children: [
@@ -19410,9 +19359,9 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(NavLink2, { to: "/naqd", children: "\u0623\u062D\u0643\u0627\u0645 \u0627\u0644\u0646\u0642\u0636" }),
         /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(NavLink2, { to: "/agenda", children: "\u0623\u062C\u0646\u062F\u062A\u064A" }),
         /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(NavLink2, { to: "/me", children: "\u0628\u064A\u0627\u0646\u0627\u062A\u064A" }),
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(NavLink2, { to: "/settings", children: "\u0625\u0639\u062F\u0627\u062F\u0627\u062A" }),
         /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(NavLink2, { to: "/library", children: "\u0627\u0644\u0645\u0643\u062A\u0628\u0629" })
       ] }),
-      canStore ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(BackupBar, {}) : null,
       !canStore ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-storage-warn", children: [
         /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-warn-text", children: [
           /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { children: "\u0627\u0644\u062D\u0641\u0638 \u0648\u0627\u0644\u0623\u0648\u0641\u0644\u0627\u064A\u0646 \u0645\u0634 \u0634\u063A\u0627\u0644\u064A\u0646 \u0641\u064A \u0627\u0644\u0639\u0631\u0636 \u062F\u0647." }),
@@ -19447,6 +19396,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Route2, { path: "/agenda", element: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Calendar, {}) }),
         /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Route2, { path: "/clients", element: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Clients, {}) }),
         /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Route2, { path: "/me", element: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Profile, {}) }),
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Route2, { path: "/settings", element: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Settings, {}) }),
         /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Route2, { path: "/library", element: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Library, {}) }),
         /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Route2, { path: "/mawarith", element: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Mawarith, {}) }),
         /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Route2, { path: "/scan", element: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Ocr, {}) }),
