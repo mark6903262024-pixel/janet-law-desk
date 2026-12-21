@@ -19224,6 +19224,17 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     const month = arMonths[Number(m[2]) - 1] || "";
     return `${day} ${month} ${m[1]}`;
   }
+  var NAQD_CREDIT_TEXT = "\u0627\u0644\u0645\u0635\u062F\u0631: \u0645\u0631\u0643\u0632 \u0627\u0644\u0630\u0627\u0643\u0631\u0629 \u0648\u0627\u0644\u0645\u0639\u0631\u0641\u0629 \u0644\u0644\u062F\u0631\u0627\u0633\u0627\u062A \u2014 mksegypt.org \u2014 \u0645\u0631\u062E\u0651\u0635 CC BY-SA 4.0";
+  var NAQD_LICENSE_URL = "https://creativecommons.org/licenses/by-sa/4.0/deed.ar";
+  function NaqdCredit() {
+    return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-credit", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { children: NAQD_CREDIT_TEXT }),
+      /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-credit-links", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(rn, { href: NAQD_LICENSE_URL, children: "\u0646\u0635 \u0627\u0644\u062A\u0631\u062E\u064A\u0635" }),
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(rn, { href: "https://mksegypt.org", children: "mksegypt.org" })
+      ] })
+    ] });
+  }
   function NaqdTexts() {
     const [years2, setYears] = import_react49.default.useState(() => naqdTextYears());
     const [year, setYear] = import_react49.default.useState("all");
@@ -19274,7 +19285,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     const total = years2.reduce((n, y) => n + y.n, 0);
     return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-ask", children: [
       /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "qanun-ask-head", children: "\u0646\u0635\u0648\u0635 \u0627\u0644\u0623\u062D\u0643\u0627\u0645 \u0627\u0644\u0643\u0627\u0645\u0644\u0629" }),
-      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "qanun-ask-note", children: "\u0646\u0635\u0648\u0635 \u0623\u062D\u0643\u0627\u0645 \u0646\u0642\u0636 \u0645\u0646\u0634\u0648\u0631\u0629 \u0639\u0644\u0649 mksegypt.org \u0644\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0627\u0644\u0639\u0627\u0645\u060C \u0644\u0643\u0644 \u062D\u0643\u0645 \u0645\u0635\u062F\u0631\u0647 \u0645\u0643\u062A\u0648\u0628 \u062A\u062D\u062A\u0647. \u0627\u0644\u0646\u0635\u0648\u0635 \u0628\u062A\u062A\u062D\u0645\u0651\u0644 \u0639\u0646\u062F \u0627\u0644\u0637\u0644\u0628 \u2014 \u0627\u062E\u062A\u0627\u0631\u064A \u0633\u0646\u0629 \u0627\u0644\u0623\u0648\u0644 \u0639\u0634\u0627\u0646 \u062A\u0641\u062A\u062D \u0628\u0633\u0631\u0639\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644." }),
+      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "qanun-ask-note", children: "\u0646\u0635\u0648\u0635 \u0623\u062D\u0643\u0627\u0645 \u0646\u0642\u0636 \u0645\u0646\u0634\u0648\u0631\u0629 \u0639\u0644\u0649 mksegypt.org. \u0627\u0644\u0646\u0635\u0648\u0635 \u0628\u062A\u062A\u062D\u0645\u0651\u0644 \u0639\u0646\u062F \u0627\u0644\u0637\u0644\u0628 \u2014 \u0627\u062E\u062A\u0627\u0631\u064A \u0633\u0646\u0629 \u0627\u0644\u0623\u0648\u0644 \u0639\u0634\u0627\u0646 \u062A\u0641\u062A\u062D \u0628\u0633\u0631\u0639\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644." }),
+      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(NaqdCredit, {}),
       /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-ask-row", children: [
         /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("input", { className: "qanun-ask-input", type: "search", value: q2, onChange: (e2) => setQ(e2.target.value), placeholder: "\u0643\u0644\u0645\u0629 \u062C\u0648\u0647 \u0627\u0644\u0646\u0635\u0648\u0635 (\u0645\u062B\u0627\u0644: \u0628\u0637\u0644\u0627\u0646\u060C \u0625\u064A\u062C\u0627\u0631\u060C \u062A\u0641\u062A\u064A\u0634)" }),
         /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { type: "button", className: "qanun-chip", onClick: searchAll, disabled: !needle, children: "\u0627\u0628\u062D\u062B\u064A \u0641\u064A \u0643\u0644 \u0627\u0644\u0633\u0646\u064A\u0646" })
@@ -19312,7 +19324,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       open ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-reader", role: "dialog", "aria-label": "\u0642\u0631\u0627\u0621\u0629 \u0627\u0644\u062D\u0643\u0645", children: [
         /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-reader-bar", children: [
           /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { type: "button", className: "qanun-chip", onClick: () => setOpen(null), children: "\u0625\u063A\u0644\u0627\u0642" }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "qanun-reader-src", children: "\u0627\u0644\u0645\u0635\u062F\u0631: mksegypt.org" })
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "qanun-reader-src", children: "\u0627\u0644\u0645\u0635\u062F\u0631: \u0645\u0631\u0643\u0632 \u0627\u0644\u0630\u0627\u0643\u0631\u0629 \u0648\u0627\u0644\u0645\u0639\u0631\u0641\u0629 \u0644\u0644\u062F\u0631\u0627\u0633\u0627\u062A \u2014 mksegypt.org \u2014 CC BY-SA 4.0" })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-reader-body", children: [
           /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h3", { className: "qanun-reader-title", children: open.t || "\u062D\u0643\u0645 \u0646\u0642\u0636" }),
@@ -19325,7 +19337,13 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
             open.d ? " \xB7 \u062C\u0644\u0633\u0629 " + arDate6(open.d) : ""
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "qanun-reader-text", children: open.x.split("\n").map((ln2, i) => /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { children: ln2 }, i)) }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(rn, { href: open.src, children: "\u0627\u0644\u0635\u0641\u062D\u0629 \u0627\u0644\u0623\u0635\u0644\u064A\u0629 \u0639\u0644\u0649 mksegypt" })
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-credit", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { children: NAQD_CREDIT_TEXT }),
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-credit-links", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(rn, { href: open.src, children: "\u0627\u0644\u0635\u0641\u062D\u0629 \u0627\u0644\u0623\u0635\u0644\u064A\u0629 \u0639\u0644\u0649 mksegypt" }),
+              /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(rn, { href: NAQD_LICENSE_URL, children: "\u0646\u0635 \u0627\u0644\u062A\u0631\u062E\u064A\u0635 (CC BY-SA 4.0)" })
+            ] })
+          ] })
         ] })
       ] }) : null
     ] });
