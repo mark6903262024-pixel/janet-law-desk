@@ -16234,6 +16234,13 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       return { ok: false, restored: 0, message: "\u0627\u0644\u0645\u0644\u0641 \u0645\u0634 JSON \u0635\u0627\u0644\u062D." };
     }
   }
+  function isIosNotInstalled() {
+    const ua2 = navigator.userAgent || "";
+    const ios = /iPad|iPhone|iPod/.test(ua2);
+    if (!ios) return false;
+    const standalone2 = window.navigator.standalone;
+    return !standalone2;
+  }
   var IDB_NAME = "janet-backups";
   var IDB_STORE = "snapshots";
   var KEEP = 7;
@@ -16399,6 +16406,12 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       schedule(DEBOUNCE_MS);
     });
     if (store.getItem(DIRTY) === "1") schedule(2e4);
+  }
+  function kickSync() {
+    if (!cloudKey()) return;
+    if (!hasRealData()) return;
+    store.setItem(DIRTY, "1");
+    schedule(5e3);
   }
 
   // src/photos/mirror-qr.png
@@ -18737,6 +18750,27 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     ] });
   }
   var MIRROR_URL = "https://mark6903262024-pixel.github.io/janet-law-desk/";
+  function IosHint() {
+    const [show, setShow] = import_react49.default.useState(false);
+    import_react49.default.useEffect(() => {
+      try {
+        if (!isIosNotInstalled()) return;
+        if (store.getItem("janet-ios-hint-v1") === "1") return;
+        setShow(true);
+      } catch {
+      }
+    }, []);
+    if (!show) return null;
+    const done = () => {
+      store.setItem("janet-ios-hint-v1", "1");
+      setShow(false);
+    };
+    return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-card-box", style: { marginBottom: 14 }, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "qanun-ask-head", children: "\u0636\u064A\u0641\u064A \u0627\u0644\u0644\u0648\u062D\u0629 \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629 \u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629" }),
+      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "qanun-ask-note", children: "\u0639\u0644\u0649 \u0627\u0644\u0622\u064A\u0641\u0648\u0646\u060C \u0633\u0641\u0627\u0631\u064A \u0628\u064A\u0645\u0633\u062D \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u0648\u0627\u0642\u0639 \u0627\u0644\u0644\u064A \u0645\u0634 \u0645\u0636\u0627\u0641\u0629 \u0628\u0639\u062F \u062D\u0648\u0627\u0644\u064A \u0667 \u0623\u064A\u0627\u0645 \u0645\u0646 \u063A\u064A\u0631 \u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u2014 \u0648\u062F\u0647 \u0645\u0645\u0643\u0646 \u064A\u0645\u0633\u062D \u0634\u063A\u0644\u0643 \u0627\u0644\u0645\u062D\u0641\u0648\u0638. \u0645\u0646 \u0632\u0631\u0627\u0631 \u0627\u0644\u0645\u0634\u0627\u0631\u0643\u0629 \u0641\u064A \u0633\u0641\u0627\u0631\u064A \u0627\u062E\u062A\u0627\u0631\u064A \xAB\u0625\u0636\u0627\u0641\u0629 \u0625\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629 \u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629\xBB\u060C \u0648\u0627\u0641\u062A\u062D\u064A \u0627\u0644\u0644\u0648\u062D\u0629 \u0645\u0646 \u0627\u0644\u0623\u064A\u0642\u0648\u0646\u0629 \u0628\u0639\u062F \u0643\u062F\u0647." }),
+      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "qanun-ask-row", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { type: "button", className: "qanun-textbtn is-back", onClick: done, children: "\u062A\u0645\u0627\u0645\u060C \u0641\u0647\u0645\u062A" }) })
+    ] });
+  }
   function Settings() {
     const [msg, setMsg] = import_react49.default.useState("");
     const [ckey, setCkey] = import_react49.default.useState(() => cloudKey());
@@ -18780,6 +18814,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
             setCloudKey(ckeyInput);
             setCkey(ckeyInput.trim());
             setCloudMsg("");
+            kickSync();
             cloudHealth().then((h2) => setLinked(h2.googleLinked));
           }, children: "\u062D\u0641\u0638 \u0627\u0644\u0645\u0641\u062A\u0627\u062D" }) })
         ] }),
@@ -19337,6 +19372,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       });
     }, []);
     return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(cu, { dir: "rtl", lang: "ar", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(IosHint, {}),
       /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-hero", children: [
         /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-hero-text", children: [
           /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "qanun-hello", children: me3 && me3.name ? "\u0645\u0631\u062D\u0628\u0627\u064B \u0623/ " + me3.name : "\u0645\u0631\u062D\u0628\u0627\u064B" }),
