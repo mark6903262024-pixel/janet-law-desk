@@ -2,11 +2,11 @@
    الغرض: تفتح من غير نت، وتشتغل القوانين وقضاياي وحاسبة المواعيد.
    كل التطبيق جوه index.html (صفحة مشفّرة بتتفك على الجهاز)، فمفيش أي طلب شبكة غير الملفات الأساسية. */
 
-const CACHE = 'janet-desk-202612210255-appeal';
+const CACHE = 'janet-desk-202612210300-bk';
 const CORE = [
     './',
     './index.html',
-    './main-799fa301.js',
+    './main-58df33ad.js',
     './app-app4.css',
     './manifest.webmanifest',
     './assets/icon-192.png',

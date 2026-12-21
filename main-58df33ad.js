@@ -16186,6 +16186,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   // src/backup.ts
   var PREFIX = "janet-";
   var LAST_KEY = "janet-backup-last-v1";
+  var DEVICE_KEYS = ["janet-cloud-key-v1", "janet-gate-key-v2", "janet-dirty-v1"];
   function backupKeys() {
     const keys = [];
     try {
@@ -16200,6 +16201,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   function buildBackup() {
     const data2 = {};
     for (const k3 of backupKeys()) {
+      if (DEVICE_KEYS.indexOf(k3) >= 0) continue;
       const v3 = store.getItem(k3);
       if (v3 !== null) data2[k3] = v3;
     }
@@ -16210,13 +16212,19 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   }
   function restoreBackup(text) {
     try {
-      const parsed = JSON.parse(text);
+      const raw = JSON.parse(text);
+      let parsed = raw;
+      const wrapped = raw.data;
+      if (wrapped && wrapped.kind === "janet-backup" && wrapped.data) {
+        parsed = { kind: "janet-backup", version: 1, exportedAt: "", data: wrapped.data };
+      }
       if (!parsed || parsed.kind !== "janet-backup" || !parsed.data) {
         return { ok: false, restored: 0, message: "\u0627\u0644\u0645\u0644\u0641 \u0645\u0634 \u0646\u0633\u062E\u0629 \u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629 \u0645\u0646 \u0627\u0644\u0644\u0648\u062D\u0629." };
       }
       let n = 0;
       for (const [k3, v3] of Object.entries(parsed.data)) {
         if (k3.indexOf(PREFIX) !== 0) continue;
+        if (DEVICE_KEYS.indexOf(k3) >= 0) continue;
         store.setItem(k3, v3);
         n++;
       }
@@ -16340,7 +16348,15 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   var timer = null;
   var installed = false;
   function ignored(key) {
-    return key === "janet-cloud-last-v1" || key === "janet-backup-last-v1" || key === DIRTY || key === "janet-gate-key-v2";
+    return key === "janet-cloud-last-v1" || key === "janet-backup-last-v1" || key === DIRTY || key === "janet-gate-key-v2" || key === "janet-cloud-key-v1";
+  }
+  function hasRealData() {
+    try {
+      const b = buildBackup();
+      return Object.keys(b.data).some((k3) => !ignored(k3));
+    } catch {
+      return false;
+    }
   }
   function sinceLast() {
     const last = lastCloudUpload();
@@ -16356,6 +16372,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   async function run(attempt = 0) {
     timer = null;
     if (!cloudKey()) return;
+    if (!hasRealData()) return;
     const gap = sinceLast();
     if (gap < MIN_GAP_MS) {
       schedule(MIN_GAP_MS - gap + 5e3);
