@@ -19270,6 +19270,12 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   function Naqd() {
     const [q2, setQ] = import_react49.default.useState("");
     const [chamber, setChamber] = import_react49.default.useState("\u0627\u0644\u0643\u0644");
+    const [year, setYear] = import_react49.default.useState("\u0627\u0644\u0643\u0644");
+    const years = import_react49.default.useMemo(() => {
+      const set = /* @__PURE__ */ new Map();
+      for (const it3 of naqdItems) if (it3.year) set.set(it3.year, (set.get(it3.year) || 0) + 1);
+      return Array.from(set.entries()).sort((a, b) => Number(b[0]) - Number(a[0]));
+    }, []);
     const chambers = import_react49.default.useMemo(() => {
       const set = /* @__PURE__ */ new Map();
       for (const it3 of naqdItems) set.set(it3.chamber, (set.get(it3.chamber) || 0) + 1);
@@ -19278,10 +19284,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     const needle = q2.trim();
     const shown = import_react49.default.useMemo(() => naqdItems.filter((it3) => {
       if (chamber !== "\u0627\u0644\u0643\u0644" && it3.chamber !== chamber) return false;
+      if (year !== "\u0627\u0644\u0643\u0644" && it3.year !== year) return false;
       if (!needle) return true;
       const hay = `${it3.title} ${it3.appeal} ${it3.year} ${it3.chamber}`;
       return hay.indexOf(needle) >= 0;
-    }), [needle, chamber]);
+    }), [needle, chamber, year]);
     return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-ask", children: [
       /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "qanun-ask-head", children: "\u0641\u0647\u0631\u0633 \u0623\u062D\u0643\u0627\u0645 \u0648\u0645\u0628\u0627\u062F\u0626 \u0645\u062D\u0643\u0645\u0629 \u0627\u0644\u0646\u0642\u0636" }),
       /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-ask-note", children: [
@@ -19302,6 +19309,18 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         ),
         /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(rn, { href: naqdSearchUrl, children: "\u0627\u0644\u0628\u062D\u062B \u0627\u0644\u0631\u0633\u0645\u064A \u0639\u0644\u0649 \u0645\u0648\u0642\u0639 \u0627\u0644\u0645\u062D\u0643\u0645\u0629" })
       ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "qanun-filter-chips", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("label", { className: "qanun-field", style: { minWidth: 150 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "qanun-field-label", children: "\u0627\u0644\u0633\u0646\u0629 \u0627\u0644\u0642\u0636\u0627\u0626\u064A\u0629" }),
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("select", { className: "qanun-ask-input", value: year, onChange: (e2) => setYear(e2.currentTarget.value), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("option", { value: "\u0627\u0644\u0643\u0644", children: "\u0643\u0644 \u0627\u0644\u0633\u0646\u0648\u0627\u062A" }),
+          years.map(([y, n]) => /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("option", { value: y, children: [
+            y,
+            " (",
+            n,
+            ")"
+          ] }, y))
+        ] })
+      ] }) }),
       /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-filter-chips", children: [
         /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("button", { type: "button", className: chamber === "\u0627\u0644\u0643\u0644" ? "qanun-chip is-on" : "qanun-chip", onClick: () => setChamber("\u0627\u0644\u0643\u0644"), children: [
           "\u0627\u0644\u0643\u0644 (",
