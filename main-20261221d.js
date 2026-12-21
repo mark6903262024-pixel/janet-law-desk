@@ -19290,7 +19290,12 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         err,
         ")."
       ] }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "qanun-ask-note", children: busy || (total ? `${shown.length} \u062D\u0643\u0645 ${year === "all" ? "\u0645\u062D\u0641\u0648\u0638" : "\u0641\u064A \u0633\u0646\u0629 " + year} \u0645\u0646 ${total}` : "\u0628\u0646\u062C\u0647\u0651\u0632 \u0627\u0644\u0646\u0635\u0648\u0635\u2026") }),
+      !total && !busy && !err ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-ask-note", children: [
+        "\u0627\u0644\u0646\u0635\u0648\u0635 \u0627\u0644\u0643\u0627\u0645\u0644\u0629 (\u0661\u0665 \u0645\u064A\u062C\u0627) \u0645\u0634 \u0645\u0636\u0645\u0651\u0646\u0629 \u0641\u064A \u0639\u0631\u0636 \u0627\u0644\u0645\u0644\u0641 \u0639\u0634\u0627\u0646 \u0627\u0644\u0635\u0641\u062D\u0629 \u062A\u0641\u0636\u0644 \u0633\u0631\u064A\u0639\u0629. \u0627\u0641\u062A\u062D\u064A\u0647\u0627 \u0645\u0646 \u0646\u0633\u062E\u0629 \u0627\u0644\u0645\u064A\u0631\u0648\u0631: ",
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(rn, { href: MIRROR_URL, children: "\u0644\u0648\u062D\u0629 \u0639\u0645\u0644 \u062C\u0627\u0646\u064A\u062A" }),
+        " \u2014 \u0647\u0646\u0627\u0643 \u0627\u0644\u0646\u0635\u0648\u0635 \u0628\u062A\u062A\u062D\u0645\u0651\u0644 \u0639\u0646\u062F \u0627\u0644\u0637\u0644\u0628 \u0648\u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0648\u0627\u0644\u0628\u062D\u062B \u0634\u063A\u0627\u0644\u064A\u0646."
+      ] }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "qanun-ask-note", children: busy || (total ? `${shown.length} \u062D\u0643\u0645 ${year === "all" ? "\u0645\u062D\u0641\u0648\u0638" : "\u0641\u064A \u0633\u0646\u0629 " + year} \u0645\u0646 ${total}` : "") }),
       /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "qanun-naqd-list", children: shown.slice(0, 200).map((r) => /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-naqd-item", children: [
         /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "qanun-naqd-title", children: r.t || "\u062D\u0643\u0645 \u0628\u062F\u0648\u0646 \u0639\u0646\u0648\u0627\u0646" }),
         /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "qanun-hit-meta", children: [
